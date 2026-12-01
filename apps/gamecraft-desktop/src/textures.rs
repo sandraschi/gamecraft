@@ -40,14 +40,12 @@ impl TexCache {
     pub fn sync(&mut self, scene: Option<&Path>, source: Option<&SceneFile>) {
         let key = (
             scene.map(Path::to_path_buf),
-            source
-                .map(|file| {
-                    file.ext_resources
-                        .iter()
-                        .map(|ext| (ext.id.clone(), ext.path.clone()))
-                        .collect()
-                })
-                .unwrap_or_default(),
+            source.map_or_default(|file| {
+                file.ext_resources
+                    .iter()
+                    .map(|ext| (ext.id.clone(), ext.path.clone()))
+                    .collect()
+            }),
         );
         if self.key.as_ref() == Some(&key) {
             return;

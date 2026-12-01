@@ -1137,10 +1137,7 @@ fn breakout_tick(sim: &mut BreakoutSim) -> bool {
         sim.vel_x = vx * scale;
         sim.vel_z = vz * scale;
     }
-    if sim.ball_z > 5.5 {
-        return false;
-    }
-    true
+    sim.ball_z <= 5.5
 }
 
 /// Brick layout: 2 rows of 10.

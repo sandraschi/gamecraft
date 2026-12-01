@@ -1139,9 +1139,8 @@ pub fn generate_with_textures(
     root: &Path,
     catalog: Option<&Path>,
 ) -> Result<String, String> {
-    let names: Vec<String> = catalog
-        .map(|dir| texture_catalog(dir).into_keys().collect())
-        .unwrap_or_default();
+    let names: Vec<String> =
+        catalog.map_or_else(Vec::new, |dir| texture_catalog(dir).into_keys().collect());
     let prompt = crate::llm::spec_prompt_with(idea, names.as_slice());
     let mut last_error = String::new();
     for attempt in 0..2 {

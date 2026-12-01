@@ -69,7 +69,7 @@ fn run_lines(game: &GameEntry) -> Value {
 #[must_use]
 pub fn describe(game: &GameEntry) -> Value {
     let sheet = sheet_of(game);
-    let rows = sheet.as_deref().map(sheet_rows).unwrap_or_default();
+    let rows = sheet.as_deref().map_or_default(sheet_rows);
     let goal = rows_like(&rows, &["goal", "objective"]);
     let controls = rows_like(&rows, &["controls", "play", "move", "reveal", "click"]);
     let playable = catalog::playable(game);
@@ -96,15 +96,12 @@ pub fn describe_text(game: &GameEntry) -> String {
     let d = describe(game);
     let text = |k: &str| d.get(k).and_then(Value::as_str).unwrap_or("").to_string();
     let list = |k: &str| -> Vec<String> {
-        d.get(k)
-            .and_then(Value::as_array)
-            .map(|a| {
-                a.iter()
-                    .filter_map(Value::as_str)
-                    .map(str::to_string)
-                    .collect()
-            })
-            .unwrap_or_default()
+        d.get(k).and_then(Value::as_array).map_or_default(|a| {
+            a.iter()
+                .filter_map(Value::as_str)
+                .map(str::to_string)
+                .collect()
+        })
     };
     let mut out = format!("{} ({}, {})\n", text("title"), text("kind"), text("group"));
     if !game.description.is_empty() {
@@ -416,13 +413,11 @@ mod tests {
         fixture(root.as_path());
         let games = catalog::discover(root.as_path());
         let tiles = catalog::find(&games, "tiles", None);
-        let text = tiles.map(describe_text).unwrap_or_default();
+        let text = tiles.map_or_default(describe_text);
         assert!(text.contains("Goal: Order the tiles"), "{text}");
         assert!(text.contains("Controls: Click a tile"), "{text}");
         assert!(text.contains("gamecraft-cli demo tiles"), "{text}");
-        let case = catalog::find(&games, "case", None)
-            .map(describe_text)
-            .unwrap_or_default();
+        let case = catalog::find(&games, "case", None).map_or_default(describe_text);
         assert!(case.contains("NOT PLAYABLE"), "{case}");
         assert!(!case.contains("gamecraft-cli play case"), "{case}");
         let _ = std::fs::remove_dir_all(&root);

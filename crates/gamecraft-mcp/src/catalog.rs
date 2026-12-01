@@ -389,18 +389,16 @@ pub fn report(game: &GameEntry) -> Value {
             "lint": read_json(game.dir.join("lint.json").as_path()),
         })),
     };
-    let shots: Vec<String> = std::fs::read_dir(game.dir.join("shots"))
-        .map(|d| {
-            d.flatten()
-                .filter_map(|e| e.file_name().to_str().map(str::to_string))
-                .filter(|n| {
-                    Path::new(n)
-                        .extension()
-                        .is_some_and(|x| x.eq_ignore_ascii_case("png"))
-                })
-                .collect()
-        })
-        .unwrap_or_default();
+    let shots: Vec<String> = std::fs::read_dir(game.dir.join("shots")).map_or_default(|d| {
+        d.flatten()
+            .filter_map(|e| e.file_name().to_str().map(str::to_string))
+            .filter(|n| {
+                Path::new(n)
+                    .extension()
+                    .is_some_and(|x| x.eq_ignore_ascii_case("png"))
+            })
+            .collect()
+    });
     json!({
         "game": game,
         "cheatsheet": text("CHEATSHEET.md"),
@@ -600,13 +598,12 @@ fn bevy_recipe(dir: &Path) -> Option<BevyRecipe> {
         args: meta
             .get("gate_args")
             .and_then(Value::as_array)
-            .map(|a| {
+            .map_or_default(|a| {
                 a.iter()
                     .filter_map(Value::as_str)
                     .map(str::to_string)
                     .collect()
-            })
-            .unwrap_or_default(),
+            }),
     })
 }
 

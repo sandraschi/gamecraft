@@ -630,9 +630,7 @@ fn sheet_uri(kind: &str, slug: &str) -> String {
 
 /// Every cheat sheet in the catalog, as `gamecraft://games/<kind>/<slug>/cheatsheet`.
 fn resource_list() -> Value {
-    let games = catalog::find_root(None)
-        .map(|root| catalog::discover(root.as_path()))
-        .unwrap_or_default();
+    let games = catalog::find_root(None).map_or_default(|root| catalog::discover(root.as_path()));
     let resources: Vec<Value> = games
         .iter()
         .filter(|g| g.dir.join("CHEATSHEET.md").is_file())
@@ -714,14 +712,11 @@ mod tests {
 
     #[test]
     fn registry_tools_are_listed_and_run_the_same_code_as_run_command() {
-        let names: Vec<String> = tool_list()
-            .as_array()
-            .map(|a| {
-                a.iter()
-                    .filter_map(|t| t["name"].as_str().map(String::from))
-                    .collect()
-            })
-            .unwrap_or_default();
+        let names: Vec<String> = tool_list().as_array().map_or_default(|a| {
+            a.iter()
+                .filter_map(|t| t["name"].as_str().map(String::from))
+                .collect()
+        });
         for n in [
             "replay_record",
             "replay_verify",
@@ -852,7 +847,7 @@ mod tests {
     #[test]
     fn every_tool_has_title_annotations_and_output_schema() {
         let tools = tool_list();
-        let list = tools.as_array().map(Vec::as_slice).unwrap_or_default();
+        let list = tools.as_array().map_or_default(Vec::as_slice);
         assert_eq!(list.len(), 23);
         for t in list {
             assert!(

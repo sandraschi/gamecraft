@@ -683,11 +683,10 @@ pub fn cli_describe(id: &str, json: bool) -> CliOutput {
         let choices = a
             .get("choices")
             .and_then(Value::as_array)
-            .map(|c| {
+            .map_or_default(|c| {
                 let names: Vec<&str> = c.iter().filter_map(Value::as_str).collect();
                 format!(" one of {}", names.join("|"))
-            })
-            .unwrap_or_default();
+            });
         let _ = writeln!(
             s,
             "  {}{} ({}{choices}): {}",
@@ -896,13 +895,9 @@ mod tests {
         assert_eq!(list.code, 0);
         let parsed: Value = serde_json::from_str(&list.stdout).unwrap_or_default();
         assert_eq!(parsed["count"], COMMANDS.len());
-        let text = cli_args(&args(&["commands"]))
-            .map(|o| o.stdout)
-            .unwrap_or_default();
+        let text = cli_args(&args(&["commands"])).map_or_default(|o| o.stdout);
         assert!(text.contains("replay.verify"));
-        let d = cli_args(&args(&["describe", "replay.record"]))
-            .map(|o| o.stdout)
-            .unwrap_or_default();
+        let d = cli_args(&args(&["describe", "replay.record"])).map_or_default(|o| o.stdout);
         assert!(d.contains("game*"), "{d}");
         assert_eq!(
             cli_args(&args(&["describe", "nope.x"])).map(|o| o.code),
@@ -925,8 +920,7 @@ mod tests {
         ]));
         assert_eq!(ok.as_ref().map(|o| o.code), Some(1));
         assert!(ok
-            .map(|o| o.stdout)
-            .unwrap_or_default()
+            .map_or_default(|o| o.stdout)
             .contains("\"success\": false"));
         assert!(cli_args(&args(&["lint"])).is_none());
         assert!(cli_args(&[]).is_none());

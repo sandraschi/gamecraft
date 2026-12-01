@@ -379,9 +379,7 @@ use gamecraft_mcp::launch::{self, Mode};
 
 /// `describe <slug>` describes a game; anything else is looked up as a registry command id.
 fn cmd_describe(id: &str, json: bool) {
-    let games = catalog::find_root(None)
-        .map(|root| catalog::discover(root.as_path()))
-        .unwrap_or_default();
+    let games = catalog::find_root(None).map_or_default(|root| catalog::discover(root.as_path()));
     if let Some(game) = catalog::find(&games, id, None) {
         if json {
             println!(
@@ -399,9 +397,7 @@ fn cmd_describe(id: &str, json: bool) {
 
 /// `help [topic]`: generated from the repo; works without a repo for the overview.
 fn cmd_help(topic: Option<&str>) {
-    let games = catalog::find_root(None)
-        .map(|root| catalog::discover(root.as_path()))
-        .unwrap_or_default();
+    let games = catalog::find_root(None).map_or_default(|root| catalog::discover(root.as_path()));
     match gamecraft_mcp::guide::help_text(&games, topic) {
         Ok(text) => println!("{}", text.trim_end()),
         Err(message) => {
