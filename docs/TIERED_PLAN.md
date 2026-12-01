@@ -37,8 +37,8 @@ Tier 1: Core Engine ──> Tier 2: MCP / CLI ──> Tier 3: Desktop UI ──>
 - [x] Interactive scene tree, replay scrubber, and spatial query visualizer.
 
 ### Tier 4 — Craft Menu Bar Standard, Help Suite & Hardened Verification
-- [ ] Universal 8-menu bar (`File`, `Edit`, `View`, `Insert`, `Modify`, `Commands`, `Window`, `Help`) with `switch_on_hover`.
-- [ ] Mandatory 5-dialog Help suite (`Command Palette...`, `Keyboard Shortcuts...`, `Project Files & Docs...`, `Licenses & Notices...`, `About GameCraft`).
+- [x] Universal 8-menu bar with `switch_on_hover` (2026-12-02: `File`, `Edit`, `View`, `Insert`, `Game`, `Commands`, `Window`, `Help`; `Game` instead of `Modify`, see `docs/DESKTOP_CONFORMANCE.md`).
+- [x] Mandatory 5-dialog Help suite (2026-12-02, plus the GameCraft Guide on F1) (`Command Palette...`, `Keyboard Shortcuts...`, `Project Files & Docs...`, `Licenses & Notices...`, `About GameCraft`).
 - [ ] Fleet UI/UX Pattern 2 adherence: viewport-centric navigation, top button row mapped to View toggles, panel visibility managed via `View` / `Window`.
 - [ ] Tofu Guard verification (100% font glyph coverage, zero tofu placeholder boxes).
 - [ ] Headless `--smoke` parity validation.

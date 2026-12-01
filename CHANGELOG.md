@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **Desktop: craft menu bar and Help suite.** File, Edit, View, Insert, Game, Commands, Window,
+  Help; shortcuts printed in the menus from one table that also drives the keys. Help has the
+  five standard items plus a ten-page GameCraft Guide on making games (walkthrough, Godot from a
+  prompt or spec, three.js, Bevy, demo runs, gates and replays, CLI and MCP). File > New Game >
+  From spec file builds through `game.create`; File > Open Recent is persisted.
+- **Desktop: games sidebar.** One narrow, retractable column (Ctrl+B) with one tier of foldable
+  categories, in Library and Editor mode; folded categories also leave the grid and the arrow order.
+- **Desktop: removed the Security > Basic Auth menu**, which accepted any credentials and
+  protected nothing.
+- **Rust 1.100 clippy**: `needless_bool` and `map_unwrap_or` fixes across forge, mcp, cli and
+  desktop so the `-D warnings` gate is green again.
+- Conformance audit: `docs/DESKTOP_CONFORMANCE.md`.
+
 ## 0.14.0 - 2026-11-07 (Toy railway, Bevy wave, arcade fixes)
 
 - **Toy railway** (`gamecraft-bevy-railway`, Bevy): a two-level model railway. Talheim below,

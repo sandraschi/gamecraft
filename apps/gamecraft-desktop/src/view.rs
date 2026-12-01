@@ -1,159 +1,13 @@
-//! Side panels: command palette, scene tree, inspector, lint list, trace bar.
+//! Panels and dialogs: settings windows, top bar, scene tree, inspector, lint list, trace bar.
+//! The menu bar lives in `menu.rs`, the help windows in `help.rs`, the games sidebar in
+//! `sidebar.rs`.
 
-use crate::state::{DesktopState, Dialog, GameKind};
+use crate::state::{DesktopState, Dialog};
 use gamecraft_core::NodeId;
 use std::path::PathBuf;
 
-/// Node types offered by the Edit > Add node submenu.
-const ADDABLE: [&str; 5] = [
-    "Node3D",
-    "StaticBody3D",
-    "RigidBody3D",
-    "CollisionShape3D",
-    "MeshInstance3D",
-];
-
-/// File menu: open, reload, save as, export glTF, quit.
-fn file_menu(state: &mut DesktopState, menu: &mut egui::Ui) {
-    if menu.button("Open scene").clicked() {
-        if let Some(path) = pick_scene() {
-            state.load_from_path(path.as_path());
-        }
-        menu.close();
-    }
-    let can_reload = state.scene_path.is_some();
-    if menu
-        .add_enabled(can_reload, egui::Button::new("Reload"))
-        .clicked()
-    {
-        state.reload();
-        menu.close();
-    }
-    if menu.button("Save as").clicked() {
-        if let Some(path) = save_scene_as(state.scene_path.as_ref()) {
-            state.save_to_path(path.as_path());
-        }
-        menu.close();
-    }
-    if menu
-        .button("Export glTF")
-        .on_hover_text("The scene as it is now (edits included) as .glb, or .gltf text")
-        .clicked()
-    {
-        if let Some(path) = export_gltf_as(state.scene_path.as_ref()) {
-            state.export_gltf(path.as_path());
-        }
-        menu.close();
-    }
-    menu.separator();
-    if menu.button("Quit").clicked() {
-        menu.ctx().send_viewport_cmd(egui::ViewportCommand::Close);
-    }
-}
-
-/// Menu bar: File / Edit / View / Help.
-pub(crate) fn menu_bar(state: &mut DesktopState, ui: &mut egui::Ui) {
-    egui::MenuBar::new().ui(ui, |bar| {
-        bar.menu_button("File", |menu| file_menu(state, menu));
-        bar.menu_button("Edit", |menu| {
-            let can_undo = state.stack.undo_len() > 0;
-            if menu
-                .add_enabled(can_undo, egui::Button::new("Undo"))
-                .clicked()
-            {
-                state.undo();
-                menu.close();
-            }
-            let can_redo = state.stack.redo_len() > 0;
-            if menu
-                .add_enabled(can_redo, egui::Button::new("Redo"))
-                .clicked()
-            {
-                state.redo();
-                menu.close();
-            }
-            menu.separator();
-            let mut chosen: Option<&'static str> = None;
-            menu.menu_button("Add node", |add| {
-                for node_type in ADDABLE {
-                    if add.button(node_type).clicked() {
-                        chosen = Some(node_type);
-                    }
-                }
-            });
-            if let Some(node_type) = chosen {
-                state.add_node(node_type);
-                menu.close();
-            }
-            menu.separator();
-            if menu.button("Reset camera").clicked() {
-                state.reset_camera();
-                menu.close();
-            }
-        });
-        bar.menu_button("View", |menu| {
-            menu.checkbox(&mut state.show_meshes, "Meshes (shaded)");
-            menu.checkbox(&mut state.show_boxes, "AABB boxes (wireframe)");
-            menu.checkbox(&mut state.show_collision, "Collision colours");
-            menu.checkbox(&mut state.show_frustum, "Frustum");
-            menu.checkbox(&mut state.show_axes, "Ground axes");
-            menu.separator();
-            menu.checkbox(&mut state.recording, "Record trace");
-            menu.checkbox(&mut state.follow, "Follow newest frame");
-            if menu
-                .button("Reset layout")
-                .on_hover_text("Forget dragged panel sizes")
-                .clicked()
-            {
-                state.layout_gen = state.layout_gen.wrapping_add(1);
-            }
-        });
-        bar.menu_button("Commands", |menu| {
-            if menu.button("Command palette  Ctrl+Shift+P").clicked() {
-                state.palette.open = true;
-                menu.close();
-            }
-        });
-        bar.menu_button("Settings", |menu| {
-            if menu.button("App settings").clicked() {
-                state.dialog = Some(Dialog::AppSettings);
-                menu.close();
-            }
-            if menu
-                .add_enabled(
-                    state.selected_game.is_some(),
-                    egui::Button::new("Game settings"),
-                )
-                .clicked()
-            {
-                state.dialog = Some(Dialog::GameOverlay);
-                menu.close();
-            }
-        });
-        bar.menu_button("Security", |menu| {
-            if state.is_authenticated {
-                menu.label(format!("Operator: {}", state.auth_username));
-                if menu.button("Sign Out").clicked() {
-                    state.is_authenticated = false;
-                    state.status = "Signed out".to_string();
-                    menu.close();
-                }
-            } else if menu.button("Basic Auth Login...").clicked() {
-                state.dialog = Some(Dialog::BasicAuth);
-                menu.close();
-            }
-        });
-        bar.menu_button("Help", |menu| {
-            if menu.button("About / controls").clicked() {
-                state.dialog = Some(Dialog::About);
-                menu.close();
-            }
-        });
-    });
-}
-
 /// Native open dialog, starting in the depot when it can be found.
-fn pick_scene() -> Option<PathBuf> {
+pub(crate) fn pick_scene() -> Option<PathBuf> {
     let mut dialog = rfd::FileDialog::new()
         .set_title("Open Godot scene")
         .add_filter("Godot scene", &["tscn", "tres"]);
@@ -164,7 +18,7 @@ fn pick_scene() -> Option<PathBuf> {
 }
 
 /// Native save dialog, defaulting to the current path or `scene.tscn`.
-fn save_scene_as(current: Option<&PathBuf>) -> Option<PathBuf> {
+pub(crate) fn save_scene_as(current: Option<&PathBuf>) -> Option<PathBuf> {
     let mut dialog = rfd::FileDialog::new()
         .set_title("Save scene as")
         .add_filter("Godot scene", &["tscn"]);
@@ -182,7 +36,7 @@ fn save_scene_as(current: Option<&PathBuf>) -> Option<PathBuf> {
 }
 
 /// Native save dialog for a glTF export, defaulting next to the scene.
-fn export_gltf_as(current: Option<&PathBuf>) -> Option<PathBuf> {
+pub(crate) fn export_gltf_as(current: Option<&PathBuf>) -> Option<PathBuf> {
     let mut dialog = rfd::FileDialog::new()
         .set_title("Export glTF")
         .add_filter("glTF binary", &["glb"])
@@ -243,82 +97,18 @@ fn model_presets(provider: &str) -> &'static [(&'static str, &'static str)] {
     }
 }
 
-/// Modal windows opened from the menu bar.
+/// Settings windows opened from the menu bar (Edit > Preferences, Game > Game Settings).
 pub(crate) fn dialogs(state: &mut DesktopState, ctx: &egui::Context) {
     let Some(dialog) = state.dialog else {
         return;
     };
     let mut open = true;
     match dialog {
-        Dialog::About => about_window(state, ctx, &mut open),
         Dialog::AppSettings => app_settings_window(state, ctx, &mut open),
         Dialog::GameOverlay => game_overlay_window(state, ctx, &mut open),
-        Dialog::BasicAuth => basic_auth_window(state, ctx, &mut open),
     }
     if !open {
         state.dialog = None;
-    }
-}
-
-/// About window.
-fn about_window(state: &mut DesktopState, ctx: &egui::Context, open: &mut bool) {
-    egui::Window::new("About GameCraft")
-        .collapsible(false)
-        .resizable(false)
-        .open(open)
-        .show(ctx, |ui| {
-            ui.strong(format!("GameCraft {}", env!("CARGO_PKG_VERSION")));
-            ui.label("Spatial compiler and scene verifier for Godot 4.");
-            ui.separator();
-            ui.monospace(format!("scene: {}", state.scene_uid));
-            ui.monospace(format!("nodes: {}", state.graph.nodes.len()));
-            ui.monospace(format!("findings: {}", state.diags.len()));
-            ui.monospace(format!("renderer: {}", state.adapter_label));
-            ui.separator();
-            ui.label("Drag the viewport to orbit, scroll to zoom.");
-            ui.label("Click a finding to select its node.");
-            ui.label("Ctrl+Z / Ctrl+Y undo and redo. Esc clears the palette.");
-        });
-}
-
-/// App settings window: provider, model, keys, binaries.
-fn basic_auth_window(state: &mut DesktopState, ctx: &egui::Context, open: &mut bool) {
-    let mut close = false;
-    egui::Window::new("Security: Basic Authentication")
-        .collapsible(false)
-        .resizable(false)
-        .open(open)
-        .show(ctx, |ui| {
-            ui.label("Log in with your operator credentials:");
-            ui.add_space(6.0);
-            ui.horizontal(|row| {
-                row.label("Username:");
-                row.text_edit_singleline(&mut state.auth_username);
-            });
-            ui.horizontal(|row| {
-                row.label("Password:");
-                row.add(egui::TextEdit::singleline(&mut state.auth_password_input).password(true));
-            });
-            ui.add_space(8.0);
-            ui.horizontal(|row| {
-                if row.button("Login").clicked() {
-                    if !state.auth_username.is_empty() && !state.auth_password_input.is_empty() {
-                        state.is_authenticated = true;
-                        state.status = format!("Authenticated as {}", state.auth_username);
-                        state.auth_password_input.clear();
-                        close = true;
-                    } else {
-                        state.status = "Username and password required".to_string();
-                    }
-                }
-                if row.button("Cancel").clicked() {
-                    state.auth_password_input.clear();
-                    close = true;
-                }
-            });
-        });
-    if close {
-        *open = false;
     }
 }
 
@@ -341,7 +131,7 @@ fn app_settings_window(state: &mut DesktopState, ctx: &egui::Context, open: &mut
             ui.text_edit_singleline(&mut state.app_cfg.model);
             ui.label("Model presets (fills the field above)");
             egui::ComboBox::from_id_salt("app_model_preset")
-                .selected_text("Pick a preset…")
+                .selected_text("Pick a presetâ€¦")
                 .show_ui(ui, |combo| {
                     for (label, id) in model_presets(state.app_cfg.provider.as_str()) {
                         if combo.button(*label).clicked() {
@@ -438,7 +228,7 @@ enum PaletteKind {
 /// Top bar: input, undo/redo, findings, status, palette dropdown, shortcuts.
 pub(crate) fn top_bar(state: &mut DesktopState, ui: &mut egui::Ui) {
     egui::containers::Panel::top("topbar").show(ui, |ui| {
-        menu_bar(state, ui);
+        crate::menu::menu_bar(state, ui);
         ui.horizontal(|row| {
             row.label("GameCraft");
             row.selectable_value(&mut state.library, true, "Library")
@@ -570,18 +360,7 @@ fn palette_keys(state: &mut DesktopState, ui: &mut egui::Ui) {
             }
         }
     }
-    if ui
-        .ctx()
-        .input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::Z))
-    {
-        state.undo();
-    }
-    if ui
-        .ctx()
-        .input_mut(|input| input.consume_key(egui::Modifiers::COMMAND, egui::Key::Y))
-    {
-        state.redo();
-    }
+    // Ctrl+Z / Ctrl+Y live in the shortcuts table (shortcuts.rs) with the menus.
 }
 
 /// All palette actions with labels.
@@ -631,170 +410,16 @@ fn run_palette(state: &mut DesktopState, kind: &PaletteKind) {
     }
 }
 
-/// Groups of one runtime in display order: the known ones first, then any new ones.
-fn ordered_groups(state: &DesktopState, kind: GameKind, known: &[&str]) -> Vec<String> {
-    let mut groups: Vec<String> = known.iter().map(|g| (*g).to_string()).collect();
-    for game in state.depot_games.iter().filter(|g| g.kind == kind) {
-        if !groups.contains(&game.group) {
-            groups.push(game.group.clone());
-        }
-    }
-    groups
-}
-
-/// Does a game pass the sidebar filter? Matches title, slug or group, any case.
-fn matches(game: &crate::state::DepotGame, filter: &str) -> bool {
-    filter.is_empty()
-        || [game.title.as_str(), game.slug.as_str(), game.group.as_str()]
-            .iter()
-            .any(|text| text.to_lowercase().contains(filter))
-}
-
-/// One depot row: thumbnail and selectable title. Returns true when clicked.
-fn depot_row(state: &DesktopState, ui: &mut egui::Ui, index: usize) -> bool {
-    let Some(game) = state.depot_games.get(index) else {
-        return false;
-    };
-    let selected = state.selected_game == Some(index);
-    let mut clicked = false;
-    // horizontal_top + fixed height + thumb placeholder: rows with and without
-    // thumbnails share the same height, so the left list stacks vertically
-    // instead of stairstepping when thumbnails pop in late.
-    ui.horizontal_top(|row| {
-        row.set_min_height(30.0);
-        if let Some(thumb) = state.thumbs.get(game.slug.as_str()) {
-            row.add(
-                egui::Image::new(&thumb.texture).fit_to_exact_size(egui::Vec2::new(48.0, 27.0)),
-            );
-        } else {
-            // Same footprint as a thumb: keeps every row 30px tall.
-            let (rect, _) =
-                row.allocate_exact_size(egui::Vec2::new(48.0, 27.0), egui::Sense::hover());
-            row.painter()
-                .rect_filled(rect, 2.0, row.visuals().faint_bg_color);
-        }
-        clicked = row
-            .selectable_label(selected, game.title.as_str())
-            .clicked();
-    });
-    clicked
-}
-
-/// The depot list: runtime sections, each with collapsible groups. Returns the clicked game.
-fn depot_list(state: &DesktopState, ui: &mut egui::Ui) -> Option<usize> {
-    let filter = state.depot_filter.trim().to_lowercase();
-    let mut pick: Option<usize> = None;
-    egui::ScrollArea::vertical()
-        .id_salt("depot_list")
-        .auto_shrink([false, false])
-        .show(ui, |scroll| {
-            if state.depot_games.is_empty() {
-                scroll.label("no depot found next to the working directory");
-            }
-            for kind in GameKind::ALL {
-                let (label, known) = (kind.label(), kind.groups());
-                let in_kind: Vec<usize> = (0..state.depot_games.len())
-                    .filter(|&i| {
-                        state
-                            .depot_games
-                            .get(i)
-                            .is_some_and(|g| g.kind == kind && matches(g, filter.as_str()))
-                    })
-                    .collect();
-                if in_kind.is_empty() {
-                    continue;
-                }
-                let mut header =
-                    egui::CollapsingHeader::new(format!("{label} ({})", in_kind.len()))
-                        .id_salt(("depot_kind", label))
-                        .default_open(true);
-                if !filter.is_empty() {
-                    header = header.open(Some(true));
-                }
-                header.show(scroll, |section| {
-                    for group in ordered_groups(state, kind, known) {
-                        let members: Vec<usize> = in_kind
-                            .iter()
-                            .copied()
-                            .filter(|&i| state.depot_games.get(i).is_some_and(|g| g.group == group))
-                            .collect();
-                        if members.is_empty() {
-                            continue;
-                        }
-                        // closed by default, except the group holding the current game; a filter opens all
-                        let holds_selected =
-                            state.selected_game.is_some_and(|s| members.contains(&s));
-                        let mut sub =
-                            egui::CollapsingHeader::new(format!("{group} ({})", members.len()))
-                                .id_salt(("depot_group", label, group.as_str()))
-                                .default_open(holds_selected);
-                        if !filter.is_empty() {
-                            sub = sub.open(Some(true));
-                        }
-                        sub.show(section, |list| {
-                            for &index in &members {
-                                if depot_row(state, list, index) {
-                                    pick = Some(index);
-                                }
-                            }
-                        });
-                    }
-                });
-            }
-            if !filter.is_empty()
-                && !state
-                    .depot_games
-                    .iter()
-                    .any(|g| matches(g, filter.as_str()))
-            {
-                scroll.weak("nothing matches");
-            }
-        });
-    pick
-}
-
-/// The resizable left panel; the app and the tests share this one definition.
+/// The resizable scene-tree panel (Editor mode); the games list is the sidebar.
 pub(crate) fn left_panel(state: &mut DesktopState, ui: &mut egui::Ui) {
     egui::containers::Panel::left(("scene_tree", state.layout_gen))
         .resizable(true)
-        .default_size(240.0)
-        .size_range(160.0..=600.0)
-        .show(ui, |inner| left_tree(state, inner));
+        .default_size(220.0)
+        .size_range(140.0..=600.0)
+        .show(ui, |inner| scene_section(state, inner));
 }
 
-/// Left panel: depot quick-select (runtime, then collapsible groups) above the scene tree.
-pub(crate) fn left_tree(state: &mut DesktopState, ui: &mut egui::Ui) {
-    egui::containers::Panel::bottom(("scene_split", state.layout_gen))
-        .resizable(true)
-        .default_size(200.0)
-        .size_range(60.0..=f32::INFINITY)
-        .show(ui, |pane| scene_section(state, pane));
-    ui.heading(format!("Depot ({})", state.depot_games.len()));
-    crate::library::filter_box(state, ui, 170.0);
-    let can_start = state.selected_game.is_some();
-    ui.horizontal(|ui| {
-        if ui
-            .add_enabled(can_start, egui::Button::new("Play"))
-            .on_hover_text("Launch the game with you in control")
-            .clicked()
-        {
-            state.start_game();
-        }
-        if ui
-            .add_enabled(can_start, egui::Button::new("Watch demo"))
-            .on_hover_text("Launch with the built-in autoplay driving")
-            .clicked()
-        {
-            state.start_game_demo();
-        }
-    });
-    ui.separator();
-    if let Some(index) = depot_list(state, ui) {
-        state.load_depot(index);
-    }
-}
-
-/// Scene tree section, shown in the draggable bottom pane of the left panel.
+/// Scene tree section of the left panel.
 fn scene_section(state: &mut DesktopState, ui: &mut egui::Ui) {
     ui.heading("Scene");
     ui.separator();
@@ -973,57 +598,4 @@ pub(crate) fn bottom_trace(state: &mut DesktopState, ui: &mut egui::Ui) {
             ));
         }
     });
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use egui_kittest::kittest::Queryable;
-
-    /// Top edge of the "Scene" heading, which sits at the top of the draggable pane.
-    fn scene_top(harness: &egui_kittest::Harness<'_, DesktopState>) -> f32 {
-        harness.get_by_label("Scene").rect().min.y
-    }
-
-    #[test]
-    fn scene_divider_drags_and_reset_restores() {
-        let mut state = DesktopState::from_text(
-            "[gd_scene format=3]\n\n[node name=\"Root\" type=\"Node3D\"]\n",
-            "uid://divider",
-        );
-        state.library = false;
-        let mut harness = egui_kittest::Harness::builder()
-            .with_size(egui::vec2(900.0, 700.0))
-            .build_ui_state(
-                |ui, s: &mut DesktopState| {
-                    left_panel(s, ui);
-                    egui::containers::CentralPanel::default().show(ui, |_| {});
-                },
-                state,
-            );
-        harness.run();
-        let before = scene_top(&harness);
-        let x = harness.get_by_label("Scene").rect().min.x + 20.0;
-        let edge = egui::pos2(x, before - 9.0);
-        harness.hover_at(edge);
-        harness.run();
-        harness.drag_at(edge);
-        harness.run();
-        harness.hover_at(egui::pos2(x, edge.y - 120.0));
-        harness.run();
-        harness.drop_at(egui::pos2(x, edge.y - 120.0));
-        harness.run();
-        let after = scene_top(&harness);
-        assert!(
-            before - after > 80.0,
-            "divider drag should grow the scene pane: before {before}, after {after}"
-        );
-        harness.state_mut().layout_gen += 1;
-        harness.run();
-        let reset = scene_top(&harness);
-        assert!(
-            (reset - before).abs() < 2.0,
-            "reset layout should restore the default: {reset} vs {before}"
-        );
-    }
 }

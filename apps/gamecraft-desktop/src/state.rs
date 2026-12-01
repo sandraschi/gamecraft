@@ -138,32 +138,39 @@ pub(crate) struct DesktopState {
     pub(crate) light: bool,
     /// Gate running in the background, if any.
     pub(crate) verify_job: Option<VerifyJob>,
-    /// Whether authenticated via Basic Auth.
-    pub(crate) is_authenticated: bool,
-    /// Operator / username for Basic Auth.
-    pub(crate) auth_username: String,
-    /// Working input buffer for Basic Auth password.
-    pub(crate) auth_password_input: String,
+    /// Games sidebar shown (Ctrl+B toggles; a thin strip stays to reopen it).
+    pub(crate) sidebar_open: bool,
+    /// Game categories folded in the sidebar; folded ones are also hidden in the
+    /// library grid and skipped by the arrow keys. Ignored while a filter is typed.
+    pub(crate) collapsed: HashSet<String>,
+    /// Scenes opened through File > Open, newest first (persisted, at most 8).
+    pub(crate) recent: Vec<PathBuf>,
+    /// Help windows: guide, shortcuts, docs, licenses, about.
+    pub(crate) help: crate::help::Help,
     /// Cheat sheet of the selected game: (slug, text), read once per selection.
     pub(crate) sheet: Option<(String, String)>,
     /// Scroll the selected card into view on the next frame (keyboard navigation).
     pub(crate) scroll_to_selected: bool,
 }
 
-/// Modal dialogs owned by the menu bar.
-///
-/// Open and Save use native file dialogs, so only About needs a window.
+/// Settings dialogs owned by the menu bar (Help windows live in [`crate::help`];
+/// Open and Save use native file dialogs).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Dialog {
-    /// About / controls.
-    About,
-    /// Provider, model, keys, binaries.
+    /// Provider, model, keys, binaries (Edit > Preferences).
     AppSettings,
-    /// Per-game overlay: speed, gravity, jump, autoplay.
+    /// Per-game overlay: speed, gravity, jump, autoplay (Game > Game settings).
     GameOverlay,
-    /// Basic Auth login dialog.
-    BasicAuth,
 }
+
+/// Storage keys for the shell's own persisted view state.
+const KEY_SIDEBAR: &str = "gamecraft.sidebar_open";
+/// Folded categories, one per line.
+const KEY_COLLAPSED: &str = "gamecraft.collapsed";
+/// Recent scenes, one path per line.
+const KEY_RECENT: &str = "gamecraft.recent";
+/// Most recent scenes kept.
+const RECENT_CAP: usize = 8;
 
 pub(crate) use gamecraft_mcp::catalog::GameKind;
 
@@ -318,7 +325,92 @@ impl DesktopState {
             state.scene_path = Some(path);
             state.status = format!("loaded {FIXTURE_PATH}");
         }
+        if let Some(storage) = ctx.storage {
+            state.restore_view(storage);
+        }
         state
+    }
+
+    /// Restore sidebar, folded categories and recent scenes from eframe storage.
+    pub(crate) fn restore_view(&mut self, storage: &dyn eframe::Storage) {
+        if let Some(open) = storage.get_string(KEY_SIDEBAR) {
+            self.sidebar_open = open != "0";
+        }
+        if let Some(text) = storage.get_string(KEY_COLLAPSED) {
+            self.collapsed = text
+                .lines()
+                .filter(|l| !l.is_empty())
+                .map(str::to_string)
+                .collect();
+        }
+        if let Some(text) = storage.get_string(KEY_RECENT) {
+            self.recent = text
+                .lines()
+                .filter(|l| !l.is_empty())
+                .map(PathBuf::from)
+                .take(RECENT_CAP)
+                .collect();
+        }
+    }
+
+    /// Persist sidebar, folded categories and recent scenes (eframe calls this).
+    pub(crate) fn save_view(&self, storage: &mut dyn eframe::Storage) {
+        storage.set_string(
+            KEY_SIDEBAR,
+            if self.sidebar_open { "1" } else { "0" }.to_string(),
+        );
+        let mut folded: Vec<&str> = self.collapsed.iter().map(String::as_str).collect();
+        folded.sort_unstable();
+        storage.set_string(KEY_COLLAPSED, folded.join("\n"));
+        let recent: Vec<String> = self
+            .recent
+            .iter()
+            .map(|p| p.to_string_lossy().into_owned())
+            .collect();
+        storage.set_string(KEY_RECENT, recent.join("\n"));
+    }
+
+    /// Put a scene at the top of File > Open Recent.
+    pub(crate) fn remember_recent(&mut self, path: &Path) {
+        self.recent.retain(|p| p != path);
+        self.recent.insert(0, path.to_path_buf());
+        self.recent.truncate(RECENT_CAP);
+    }
+
+    /// Sidebar categories in display order: each runtime's known groups, then any
+    /// new ones, each name once (Godot and Bevy both have "Puzzles"), only those
+    /// that hold at least one game.
+    #[must_use]
+    pub(crate) fn categories(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for kind in GameKind::ALL {
+            let mut names: Vec<String> = kind.groups().iter().map(|g| (*g).to_string()).collect();
+            for game in self.depot_games.iter().filter(|g| g.kind == kind) {
+                if !names.contains(&game.group) {
+                    names.push(game.group.clone());
+                }
+            }
+            for name in names {
+                let used = self.depot_games.iter().any(|g| g.group == name);
+                if used && !out.contains(&name) {
+                    out.push(name);
+                }
+            }
+        }
+        out
+    }
+
+    /// Is this category folded? A typed filter unfolds everything.
+    #[must_use]
+    pub(crate) fn is_folded(&self, category: &str) -> bool {
+        self.depot_filter.trim().is_empty() && self.collapsed.contains(category)
+    }
+
+    /// Fold or unfold one category.
+    pub(crate) fn toggle_category(&mut self, category: &str) {
+        if !self.collapsed.remove(category) {
+            self.collapsed.insert(category.to_string());
+        }
     }
 
     /// Build shell state from scene text (test seam; no window needed).
@@ -384,9 +476,10 @@ impl DesktopState {
             palette: crate::palette::Palette::default(),
             light: false,
             verify_job: None,
-            is_authenticated: false,
-            auth_username: "gamecrafter".to_string(),
-            auth_password_input: String::new(),
+            sidebar_open: true,
+            collapsed: HashSet::new(),
+            recent: Vec::new(),
+            help: crate::help::Help::default(),
             sheet: None,
             scroll_to_selected: false,
         };
@@ -961,8 +1054,7 @@ fn bun_binary() -> String {
 /// walking up from the working directory and the executable.
 fn discover_depot() -> Vec<DepotGame> {
     gamecraft_mcp::catalog::find_root(None)
-        .map(|root| gamecraft_mcp::catalog::discover(root.as_path()))
-        .unwrap_or_default()
+        .map_or_default(|root| gamecraft_mcp::catalog::discover(root.as_path()))
 }
 
 /// Was the gate result a pass? Web results carry `verify.pass`, Godot ones `won`.
@@ -975,8 +1067,8 @@ fn gate_passed(value: &serde_json::Value) -> bool {
 }
 
 impl DesktopState {
-    /// Games passing the filter, grouped as the sidebar and the grid show them:
-    /// runtime, then group (known groups first), then title.
+    /// Games passing the filter, grouped as the library grid shows them: runtime,
+    /// then group (known groups first), then title. Folded categories are left out.
     #[must_use]
     pub(crate) fn visible_sections(&self) -> Vec<(GameKind, String, Vec<usize>)> {
         let filter = self.depot_filter.trim().to_lowercase();
@@ -990,6 +1082,9 @@ impl DesktopState {
                 }
             }
             for group in groups {
+                if self.is_folded(group.as_str()) {
+                    continue;
+                }
                 let members: Vec<usize> = (0..self.depot_games.len())
                     .filter(|&i| {
                         self.depot_games.get(i).is_some_and(|g| {
@@ -1138,16 +1233,12 @@ impl DesktopState {
     /// Write the current graph (edits included) as glTF: `.gltf` gives text with
     /// the buffer embedded, anything else binary `.glb`.
     pub(crate) fn export_gltf(&mut self, path: &Path) {
-        let subs: Vec<gamecraft_gltf::SubRes> = self
-            .source
-            .as_ref()
-            .map(|file| {
-                file.sub_resources
-                    .iter()
-                    .map(gamecraft_gltf::SubRes::from)
-                    .collect()
-            })
-            .unwrap_or_default();
+        let subs: Vec<gamecraft_gltf::SubRes> = self.source.as_ref().map_or_default(|file| {
+            file.sub_resources
+                .iter()
+                .map(gamecraft_gltf::SubRes::from)
+                .collect()
+        });
         let text_form = path
             .extension()
             .is_some_and(|ext| ext.eq_ignore_ascii_case("gltf"));
@@ -1271,8 +1362,7 @@ mod tests {
         let slug = |s: &DesktopState| {
             s.selected_game
                 .and_then(|i| s.depot_games.get(i))
-                .map(|g| g.slug.clone())
-                .unwrap_or_default()
+                .map_or_else(String::new, |g| g.slug.clone())
         };
         state.step_selection(1);
         assert_eq!(slug(&state), "pong");

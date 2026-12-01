@@ -12,7 +12,7 @@ const THUMB_H: f32 = 110.0;
 /// Fixed card height: thumb 110 + gaps 8 + title ~20 + status ~14 +
 /// frame margins 12, rounded up with slack. Every card must be exactly
 /// this tall: the grid uses `horizontal_wrapped`, which vertically
-/// centers each card in the row — equal heights make that a no-op, so
+/// centers each card in the row - equal heights make that a no-op, so
 /// cards align instead of stairstepping. A fixed height also keeps the
 /// wrap's minimum width at one card, so narrowing the central panel
 /// wraps cards instead of blocking the detail divider.
@@ -148,8 +148,11 @@ fn card(state: &DesktopState, ui: &mut egui::Ui, index: usize) -> (bool, bool) {
 pub(crate) fn grid(state: &mut DesktopState, ui: &mut egui::Ui) {
     ui.horizontal(|row| {
         row.heading(format!("Library ({})", state.depot_games.len()));
-        row.add_space(12.0);
-        filter_box(state, row, 220.0);
+        // The sidebar carries the filter when it is open; one box, one focus id.
+        if !state.sidebar_open {
+            row.add_space(12.0);
+            filter_box(state, row, 220.0);
+        }
     });
     ui.add_space(4.0);
     let sections = state.visible_sections();
@@ -446,6 +449,9 @@ mod tests {
             ),
         ];
         state.selected_game = Some(3);
+        // The goldens show the grid on its own, filter box included (it moves into the
+        // sidebar when the sidebar is open, and the sidebar is not part of this shot).
+        state.sidebar_open = false;
         state.sheet = Some((
             "where-is-benny".to_string(),
             "# Where is Benny?: cheat sheet\n\n| What | Value |\n| Click | find the GSD |"

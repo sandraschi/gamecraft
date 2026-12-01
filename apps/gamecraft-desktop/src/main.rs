@@ -1,9 +1,14 @@
 //! `gamecraft-desktop`: `egui`/`wgpu` game library and viewport shell, in-process on L1.
 //!
-//! Library mode (the default): every game as a card grouped by runtime and
+//! A workbench for making games, not just a depot. Top: the craft-standard menu bar
+//! (File, Edit, View, Insert, Game, Commands, Window, Help; see `menu.rs`) and the
+//! Help suite with the `GameCraft` guide (`help.rs`). Left: the games sidebar, one
+//! foldable tier of categories, retractable with Ctrl+B (`sidebar.rs`).
+//!
+//! Library mode (F2, the default): every game as a card grouped by runtime and
 //! category, a detail card with description, last gate result, cheat sheet and
 //! Play / Watch demo / Run tests / Open folder. Keyboard: `/` filter, arrows,
-//! Enter. Ctrl+wheel zooms the UI; the top bar switches light/dark.
+//! Enter. Ctrl+wheel zooms the UI; View > Interface Theme switches light/dark.
 //!
 //! Editor mode: left scene tree with lint badges, center `wgpu` viewport with AABB and
 //! collision overlays plus frustum, right inspector with the live lint list,
@@ -14,10 +19,14 @@
 //! returns to the scene root. Keyboard and mouse stay fully functional.
 
 mod gamepad;
+mod help;
 mod library;
+mod menu;
 mod mesh;
 mod palette;
 mod raster;
+mod shortcuts;
+mod sidebar;
 mod state;
 mod textures;
 mod view;
@@ -72,8 +81,13 @@ impl DesktopState {
 }
 
 impl eframe::App for DesktopState {
+    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+        self.save_view(storage);
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         view::top_bar(self, ui);
+        sidebar::show(self, ui);
         let generation = self.layout_gen;
         if self.library {
             egui::containers::Panel::right(("game_detail", generation))
@@ -103,6 +117,8 @@ impl eframe::App for DesktopState {
             });
         }
         view::dialogs(self, ui.ctx());
+        help::windows(self, ui.ctx());
+        shortcuts::handle(self, ui.ctx());
         library::keys(self, ui.ctx());
         palette::keys(self, ui.ctx());
         palette::window(self, ui.ctx());
