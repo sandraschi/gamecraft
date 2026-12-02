@@ -342,64 +342,13 @@ pub fn build_maze_with(
 // Sokoban
 // ---------------------------------------------------------------------------
 
-/// One hand-designed Sokoban level, drawn as text. Rows run along +z, columns
-/// along +x. `#` wall, ` ` floor, `$` crate, `.` target, `*` crate already on a
-/// target, `@` player, `+` player on a target, `_` outside the building
-/// (nothing is drawn there). The forge refuses a level that is not walled in,
-/// has a crate/target mismatch, or that the solver cannot finish.
-struct SokoLevel {
-    /// Depot folder name.
-    slug: &'static str,
-    /// Window and catalog title.
-    title: &'static str,
-    /// Reported seed (levels are hand-made; the seed only tags the build).
-    seed: u32,
-    /// The map.
-    rows: &'static [&'static str],
-}
-
-/// A warehouse with a dividing wall: crates have to come round through a
-/// single gap and a back corridor.
-const WAREHOUSE: SokoLevel = SokoLevel {
-    slug: "sokoban",
-    title: "GameCraft Sokoban: Warehouse",
-    seed: 10,
-    rows: &[
-        "##########",
-        "#    #   #",
-        "# $  #   #",
-        "#  $   . #",
-        "##  ##.  #",
-        "#  $  .# #",
-        "#@  #    #",
-        "##########",
-    ],
-};
-
-/// The vault: two rooms, a pillar block and a dead-end store room. Four crates.
-const VAULT: SokoLevel = SokoLevel {
-    slug: "sokoban-vault",
-    title: "GameCraft Sokoban Vault",
-    seed: 11,
-    rows: &[
-        "############",
-        "#     #    #",
-        "# $   #  . #",
-        "#  #  $  . #",
-        "## # ###   #",
-        "#  $     ..#",
-        "# @## $    #",
-        "#   #  #####",
-        "#      #____",
-        "########____",
-    ],
-};
-
 /// Time the solver gets per level (per strategy) when the forge builds a game.
 const SOLVE_LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
 
-/// One level of the Sokoban pack: a name and its text map (same symbols as
-/// [`SokoLevel`]).
+/// One level of the Sokoban pack: a name and its text map. Rows run along +z,
+/// columns along +x: `#` wall, ` ` floor, `$` crate, `.` target, `*` crate on a
+/// target, `@` player, `+` player on a target, `_` outside the building. The forge
+/// refuses a level that is not walled in or has a crate/target mismatch.
 pub struct PackLevel {
     /// Shown in the HUD and the level list.
     pub name: &'static str,
@@ -482,7 +431,16 @@ pub const SOKO_PACK: [PackLevel; 10] = [
     },
     PackLevel {
         name: "Warehouse",
-        rows: WAREHOUSE.rows,
+        rows: &[
+            "##########",
+            "#    #   #",
+            "# $  #   #",
+            "#  $   . #",
+            "##  ##.  #",
+            "#  $  .# #",
+            "#@  #    #",
+            "##########",
+        ],
         fewest: sim::Fewest::Moves,
     },
     PackLevel {
@@ -501,7 +459,18 @@ pub const SOKO_PACK: [PackLevel; 10] = [
     },
     PackLevel {
         name: "The Vault",
-        rows: VAULT.rows,
+        rows: &[
+            "############",
+            "#     #    #",
+            "# $   #  . #",
+            "#  #  $  . #",
+            "## # ###   #",
+            "#  $     ..#",
+            "# @## $    #",
+            "#   #  #####",
+            "#      #____",
+            "########____",
+        ],
         fewest: sim::Fewest::Moves,
     },
     PackLevel {
@@ -616,6 +585,7 @@ fn parse_soko(rows: &[&str]) -> Result<SokoMap, String> {
 }
 
 /// Walls that are not part of the outer shell: the architecture of the level.
+#[cfg(test)]
 fn inner_walls(map: &SokoMap) -> usize {
     map.walls
         .iter()
@@ -631,147 +601,9 @@ fn inner_walls(map: &SokoMap) -> usize {
         .count()
 }
 
-/// A shaded material: the sun and the walls' shadows only show on lit surfaces.
-fn lit_material(forge: &mut Forge, id: &str, rgb: [f32; 3]) -> String {
-    forge.sub.push((
-        "StandardMaterial3D".to_string(),
-        id.to_string(),
-        vec![
-            (
-                "albedo_color".to_string(),
-                format!("Color({}, {}, {}, 1)", rgb[0], rgb[1], rgb[2]),
-            ),
-            ("roughness".to_string(), "0.85".to_string()),
-        ],
-    ));
-    id.to_string()
-}
-
 /// Lossless small int to float for coordinates.
 fn small_f(n: i32) -> f32 {
     f32::from(i16::try_from(n).unwrap_or(0))
-}
-
-/// Floor tiles on every floor cell and solid wall blocks, sharing meshes and materials.
-fn soko_room(forge: &mut Forge, root: gamecraft_core::NodeId, map: &SokoMap) -> Result<(), String> {
-    // Floor: shared meshes and materials, one tile per floor cell only.
-    let tile_mesh = forge.box_mesh("Tile", [1.0, 0.1, 1.0]);
-    let tile_a = lit_material(forge, "TileA_lit", [0.58, 0.54, 0.46]);
-    let tile_b = lit_material(forge, "TileB_lit", [0.51, 0.47, 0.40]);
-    for &(x, z) in &map.floor {
-        let id = forge
-            .place(
-                format!("Tile{x}_{z}").as_str(),
-                "MeshInstance3D",
-                Some(root),
-                [small_f(x), -0.05, small_f(z)],
-            )
-            .map_err(|err| err.to_string())?;
-        let material = if (x + z) % 2 == 0 { &tile_a } else { &tile_b };
-        forge
-            .set_prop(id, "mesh", Forge::sub_ref(tile_mesh.as_str()))
-            .map_err(|err| err.to_string())?;
-        forge
-            .set_prop(id, "material_override", Forge::sub_ref(material.as_str()))
-            .map_err(|err| err.to_string())?;
-    }
-    // Walls: solid, lint-clean bodies sharing one mesh, shape and material.
-    let wall_mesh = forge.box_mesh("Wall", [1.0, 1.0, 1.0]);
-    let wall_shape = forge.box_shape("Wall", [1.0, 1.0, 1.0]);
-    let wall_mat = lit_material(forge, "Wall_lit", [0.40, 0.38, 0.42]);
-    for (serial, &(x, z)) in map.walls.iter().enumerate() {
-        let id = forge
-            .place(
-                format!("Wall{serial}").as_str(),
-                "StaticBody3D",
-                Some(root),
-                [small_f(x), 0.5, small_f(z)],
-            )
-            .map_err(|err| err.to_string())?;
-        forge
-            .mesh_child("Mesh", id, wall_mesh.as_str(), wall_mat.as_str())
-            .map_err(|err| err.to_string())?;
-        forge
-            .shape_child("Shape", id, wall_shape.as_str())
-            .map_err(|err| err.to_string())?;
-    }
-    Ok(())
-}
-
-/// The Godot scene of one level: lit floor and walls, targets, crates, the walker
-/// with the solver's plan as its demo.
-fn soko_scene(map: &SokoMap, moves: &[(i32, i32)]) -> Result<Forge, String> {
-    let mut forge = Forge::new();
-    let root = forge
-        .add_node("World", "Node3D", None)
-        .map_err(|err| err.to_string())?;
-    forge
-        .set_prop(root, "script", Forge::ext_ref("1_runtime"))
-        .map_err(|err| err.to_string())?;
-    forge.ext_resource("Script", "res://scripts/gamecraft_runtime.gd", "1_runtime");
-    forge.ext_resource("Script", "res://scripts/grid_walker.gd", "2_walker");
-    forge
-        .bg_color(root, 0.07, 0.08, 0.11)
-        .map_err(|err| err.to_string())?;
-    forge
-        .sun(root, -0.95, 0.55, 1.15)
-        .map_err(|err| err.to_string())?;
-    // Three-quarter view from the south so walls read as walls, not squares.
-    let span = small_f(map.w.max(map.h));
-    let (cx, cz) = ((small_f(map.w) - 1.0) / 2.0, (small_f(map.h) - 1.0) / 2.0);
-    let pitch = 0.98_f32;
-    let dist = span * 0.85 + 2.0;
-    forge
-        .camera_look(
-            "Camera3D",
-            Some(root),
-            [cx, dist * pitch.sin(), cz + dist * pitch.cos()],
-            -pitch,
-            50.0,
-        )
-        .map_err(|err| err.to_string())?;
-    soko_room(&mut forge, root, map)?;
-    for (index, &(x, z)) in map.targets.iter().enumerate() {
-        target_pad(&mut forge, root, format!("Target{index}").as_str(), x, z)?;
-    }
-    // Crates: each its own material, so the walker can turn a crate gold on a target.
-    let crate_mesh = forge.box_mesh("Crate", [0.86, 0.86, 0.86]);
-    for (index, &(x, z)) in map.crates.iter().enumerate() {
-        let name = format!("Crate{index}");
-        let id = forge
-            .place(
-                name.as_str(),
-                "Node3D",
-                Some(root),
-                [small_f(x), 0.45, small_f(z)],
-            )
-            .map_err(|err| err.to_string())?;
-        let material = lit_material(
-            &mut forge,
-            format!("{name}_wood").as_str(),
-            [0.62, 0.40, 0.20],
-        );
-        forge
-            .mesh_child("Mesh", id, crate_mesh.as_str(), material.as_str())
-            .map_err(|err| err.to_string())?;
-    }
-    let walker = walker_node(
-        &mut forge,
-        root,
-        "soko",
-        [small_f(map.player.0), 0.5, small_f(map.player.1)],
-        map.w,
-        map.h,
-    )?;
-    let plan = delta_codes(moves);
-    forge
-        .set_prop(
-            walker,
-            "autoplay_plan",
-            gamecraft_core::PropertyValue::Raw(format!("[{plan}]")),
-        )
-        .map_err(|err| err.to_string())?;
-    Ok(forge)
 }
 
 /// GIF frames, static glyphs (walls and targets) and the push count.
@@ -816,59 +648,6 @@ fn soko_trace(map: &SokoMap, moves: &[(i32, i32)], slug: &str) -> Result<SokoTra
         })
         .collect();
     Ok((frames, statics, pushes))
-}
-
-/// Build one Sokoban level into a depot game.
-fn build_soko(level: &SokoLevel) -> Result<GameParts, String> {
-    let map = parse_soko(level.rows)?;
-    let solved = sim::solve_sokoban_xsb(level.rows, sim::Fewest::Moves, SOLVE_LIMIT)
-        .map_err(|e| format!("{}: {e}", level.slug))?;
-    let moves = solved.moves;
-    if moves.len() > 600 {
-        let n = moves.len();
-        return Err(format!(
-            "{}: solution too long for the gate: {n}",
-            level.slug
-        ));
-    }
-    let forge = soko_scene(&map, moves.as_slice())?;
-    let (frames, statics, pushes) = soko_trace(&map, moves.as_slice(), level.slug)?;
-    let used = frames.len();
-    let n = map.crates.len();
-    let slug = level.slug;
-    Ok(GameParts {
-        slug,
-        title: level.title,
-        controls: "Arrows walk and push (one crate at a time, never pull). U undoes, R restarts.",
-        win_text: "Every crate on a target; crates turn gold when they are home.",
-        seed: level.seed,
-        scene_text: export_scene(&forge, slug)?,
-        scripts: vec![
-            ("gamecraft_runtime.gd", crate::scripts::RUNTIME),
-            ("grid_walker.gd", crate::scripts::WALKER),
-        ],
-        trace_json: format!(
-            "{{\"game\":\"{slug}\",\"win\":true,\"frames\":{used},\"moves\":{},\"pushes\":{pushes}}}",
-            moves.len()
-        ),
-        commands_json: commands_json(&forge),
-        statics,
-        frames,
-        view: View {
-            x: -1.0,
-            y: -1.0,
-            w: small_f(map.w) + 1.0,
-            h: small_f(map.h) + 1.0,
-        },
-        readme_body: format!(
-            "A hand-designed {}x{} level with {n} crates and {} interior wall blocks.\nBFS over (player, crates) proves it solvable; the shortest solution is\n{} moves and {pushes} pushes, and the GIF replays exactly that trace.\n",
-            map.w,
-            map.h,
-            inner_walls(&map),
-            moves.len()
-        ),
-        summary: format!("{slug}: solved in {} moves ({pushes} pushes), lint clean", moves.len()),
-    })
 }
 
 /// Level shown in the depot GIF and thumbnail (index into [`SOKO_PACK`]).
@@ -1070,15 +849,6 @@ pub fn build_sokoban_pack() -> Result<GameParts, String> {
             "sokoban: {n} levels solved optimally ({total_moves} moves, {total_pushes} pushes in all), lint clean"
         ),
     })
-}
-
-/// Build the sokoban-vault depot game (four crates, two rooms).
-///
-/// # Errors
-///
-/// Returns a message when the level is malformed or unsolvable, or a node is invalid.
-pub fn build_sokoban_9x9() -> Result<GameParts, String> {
-    build_soko(&VAULT)
 }
 
 /// One GIF frame: player plus crates.
@@ -1511,23 +1281,6 @@ mod soko_tests {
     use super::*;
 
     #[test]
-    fn levels_parse_and_have_real_architecture() {
-        for level in [&WAREHOUSE, &VAULT] {
-            let map = parse_soko(level.rows);
-            assert!(map.is_ok(), "{}: {:?}", level.slug, map.err());
-            if let Ok(map) = map {
-                assert!(map.w >= 10 && map.h >= 8, "{} is too small", level.slug);
-                assert!(
-                    inner_walls(&map) >= 6,
-                    "{} has no interior walls",
-                    level.slug
-                );
-                assert!(map.crates.len() >= 3, "{} has too few crates", level.slug);
-            }
-        }
-    }
-
-    #[test]
     fn malformed_levels_are_refused() {
         assert!(
             parse_soko(&["#####", "#@$.", "#####"]).is_err(),
@@ -1545,12 +1298,6 @@ mod soko_tests {
             parse_soko(&["#####", "#$$.#", "#####"]).is_err(),
             "no player"
         );
-    }
-
-    #[test]
-    fn vault_builds_and_its_trace_ends_solved() {
-        let built = build_sokoban_9x9();
-        assert!(built.is_ok(), "{:?}", built.err());
     }
 
     #[test]

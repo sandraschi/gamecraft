@@ -21,7 +21,7 @@ const TEMPLATE = join(HERE, "dashboard.template.html");
 const GODOT_GROUP = {
   breakout: "Arcade", flappy: "Arcade", pong: "Arcade", runner: "Arcade", "topdown-shooter": "Arcade",
   platformer: "Action", driving: "Action", flight: "Action",
-  maze: "Puzzles", sokoban: "Puzzles", "sokoban-vault": "Puzzles", "chessboard-move": "Puzzles", "tower-place": "Puzzles",
+  maze: "Puzzles", sokoban: "Puzzles", "chessboard-move": "Puzzles", "tower-place": "Puzzles",
   "night-forest": "Worlds and sims", "snowy-mountain-pass": "Worlds and sims", "talk-inventory": "Worlds and sims",
 };
 const GROUP_ALIAS = { Worlds: "Worlds and sims", Puzzle: "Puzzles", Detective: "Mystery" };
