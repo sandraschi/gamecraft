@@ -289,37 +289,7 @@ pub struct SokoState {
     pub crates: Vec<(i32, i32)>,
 }
 
-/// Squares from which a lone crate can still be pushed onto some target.
-///
-/// Computed backwards: from each target, a crate could have come from `c - d`
-/// when a player stood at `c - 2d`. A crate pushed anywhere else is stuck for
-/// good (a corner, or along a wall with no target), so the solver never goes there.
-#[must_use]
-pub fn live_squares<S: std::hash::BuildHasher>(
-    targets: &[(i32, i32)],
-    walls: &HashSet<(i32, i32), S>,
-    w: i32,
-    h: i32,
-) -> HashSet<(i32, i32)> {
-    let open = |c: (i32, i32)| c.0 >= 0 && c.1 >= 0 && c.0 < w && c.1 < h && !walls.contains(&c);
-    let mut live: HashSet<(i32, i32)> = targets.iter().copied().filter(|&c| open(c)).collect();
-    let mut queue: VecDeque<(i32, i32)> = live.iter().copied().collect();
-    while let Some(c) = queue.pop_front() {
-        for d in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-            let from = (c.0 - d.0, c.1 - d.1);
-            let stand = (c.0 - 2 * d.0, c.1 - 2 * d.1);
-            if open(from) && open(stand) && live.insert(from) {
-                queue.push_back(from);
-            }
-        }
-    }
-    live
-}
-
 /// BFS crate-pushing solution. Returns move steps (dx, dy) or `None`.
-///
-/// Pushes onto dead squares (see [`live_squares`]) are skipped: they can never
-/// lead to a solution, so the shortest solution is unchanged.
 #[must_use]
 #[allow(clippy::too_many_arguments)]
 pub fn solve_sokoban(
@@ -333,7 +303,6 @@ pub fn solve_sokoban(
 ) -> Option<Vec<(i32, i32)>> {
     let wall_set: HashSet<(i32, i32)> = walls.iter().copied().collect();
     let target_set: HashSet<(i32, i32)> = targets.iter().copied().collect();
-    let live = live_squares(targets, &wall_set, w, h);
     let mut start_crates: Vec<(i32, i32)> = crates.to_vec();
     start_crates.sort_unstable();
     let start = SokoState {
@@ -376,7 +345,6 @@ pub fn solve_sokoban(
                     || beyond.1 >= h
                     || wall_set.contains(&beyond)
                     || next.crates.contains(&beyond)
-                    || !live.contains(&beyond)
                 {
                     continue;
                 }
@@ -395,229 +363,146 @@ pub fn solve_sokoban(
     None
 }
 
-/// One push-search state: sorted crate cells plus the top-left-most cell the
-/// player can reach (every reachable cell is the same state).
-type PushState = (Vec<(i32, i32)>, (i32, i32));
-
-/// How a push state was reached: parent state, crate cell pushed, direction.
-type PushLink = (PushState, (i32, i32), (i32, i32));
-
-/// Board helper for the push solver.
-struct PushBoard<'a> {
-    walls: &'a HashSet<(i32, i32)>,
-    w: i32,
-    h: i32,
+/// What a Sokoban solution minimises.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Fewest {
+    /// Fewest player steps.
+    Moves,
+    /// Fewest crate pushes (for levels too large for a move-optimal search).
+    Pushes,
 }
 
-impl PushBoard<'_> {
-    fn open(&self, c: (i32, i32)) -> bool {
-        c.0 >= 0 && c.1 >= 0 && c.0 < self.w && c.1 < self.h && !self.walls.contains(&c)
-    }
-
-    /// Cells the player reaches from `from` without moving a crate, with the
-    /// step that first reached each one (for path reconstruction).
-    fn reach(
-        &self,
-        from: (i32, i32),
-        crates: &[(i32, i32)],
-    ) -> HashMap<(i32, i32), Option<(i32, i32)>> {
-        let mut seen: HashMap<(i32, i32), Option<(i32, i32)>> = HashMap::new();
-        let mut queue = VecDeque::new();
-        seen.insert(from, None);
-        queue.push_back(from);
-        while let Some(c) = queue.pop_front() {
-            for d in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                let n = (c.0 + d.0, c.1 + d.1);
-                if self.open(n) && !crates.contains(&n) && !seen.contains_key(&n) {
-                    seen.insert(n, Some(d));
-                    queue.push_back(n);
-                }
-            }
-        }
-        seen
-    }
-
-    /// Two crates side by side along a wall (or four in a square) can never
-    /// move again; a state with such a block off-target is dead.
-    fn frozen_pair(
-        &self,
-        crates: &[(i32, i32)],
-        moved: (i32, i32),
-        targets: &HashSet<(i32, i32)>,
-    ) -> bool {
-        for (dx, dz) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-            let other = (moved.0 + dx, moved.1 + dz);
-            if !crates.contains(&other) {
-                continue;
-            }
-            if targets.contains(&moved) && targets.contains(&other) {
-                continue;
-            }
-            // Perpendicular to the pair: both crates blocked on the same side.
-            let (px, pz) = (dz, dx);
-            for side in [1, -1] {
-                let a = (moved.0 + px * side, moved.1 + pz * side);
-                let b = (other.0 + px * side, other.1 + pz * side);
-                if !self.open(a) && !self.open(b) {
-                    return true;
-                }
-            }
-        }
-        false
-    }
+/// A solved Sokoban level.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SokoSolution {
+    /// Player steps `(dx, dy)`: `+x` right, `+y` down the rows.
+    pub moves: Vec<(i32, i32)>,
+    /// How many of the steps push a crate.
+    pub pushes: usize,
+    /// What the solution minimises (it is proven optimal for that).
+    pub fewest: Fewest,
 }
 
-/// Push-optimal Sokoban solver for levels too big for [`solve_sokoban`].
+/// Solve a level given as text rows with the `soukoban` crate (A* with deadlock
+/// detection and tunnel macros). Rows use the XSB symbols `#` wall, ` ` floor,
+/// `$` crate, `.` target, `*` crate on target, `@` player, `+` player on target;
+/// `_` marks outside cells and is read as blank.
 ///
-/// Searches over crate arrangements (the player is any cell of its reachable
-/// region), skips pushes onto dead squares ([`live_squares`]) and frozen wall
-/// pairs, then rebuilds the full move list by walking the player between pushes.
-/// Returns move steps `(dx, dy)`, or `None` when no solution exists within
-/// `max_states` arrangements.
-#[must_use]
-#[allow(clippy::too_many_arguments)]
-pub fn solve_sokoban_pushes(
-    player: (i32, i32),
-    crates: &[(i32, i32)],
-    targets: &[(i32, i32)],
-    walls: &[(i32, i32)],
-    w: i32,
-    h: i32,
-    max_states: usize,
-) -> Option<Vec<(i32, i32)>> {
-    let wall_set: HashSet<(i32, i32)> = walls.iter().copied().collect();
-    let target_set: HashSet<(i32, i32)> = targets.iter().copied().collect();
-    let board = PushBoard {
-        walls: &wall_set,
-        w,
-        h,
+/// The search is optimal for `fewest` and deterministic. It never falls back to a
+/// non-optimal search on a timeout: a result that depended on the clock would make
+/// the forge's double build differ.
+///
+/// # Errors
+///
+/// Returns a message when the map cannot be parsed, the level has no solution,
+/// or neither search finishes in time.
+pub fn solve_sokoban_xsb(
+    rows: &[&str],
+    fewest: Fewest,
+    limit: std::time::Duration,
+) -> Result<SokoSolution, String> {
+    use soukoban::direction::Direction;
+    use soukoban::solver::{Algorithm, Solver, Strategy};
+    use std::str::FromStr;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::Arc;
+
+    let text = rows
+        .iter()
+        .map(|r| r.replace('_', " "))
+        .collect::<Vec<String>>()
+        .join("\n");
+    let map = soukoban::map::Map::from_str(&text).map_err(|e| format!("map: {e}"))?;
+    // soukoban 0.1.5 panics (missing min-cost entry) instead of reporting no
+    // solution when a crate starts on a dead square; answer that case here.
+    let probe = Solver::new(map.clone(), Strategy::Quick);
+    let stuck = map
+        .box_positions()
+        .iter()
+        .any(|b| !map.goal_positions().contains(b) && probe.context().is_dead_position(*b));
+    if stuck {
+        return Err("the level has no solution (a crate starts on a dead square)".to_string());
+    }
+    let strategy = match fewest {
+        Fewest::Moves => Strategy::MoveOptimal,
+        Fewest::Pushes => Strategy::PushOptimal,
     };
-    let live = live_squares(targets, &wall_set, w, h);
-    let norm = |p: (i32, i32), cs: &[(i32, i32)]| -> (i32, i32) {
-        board
-            .reach(p, cs)
-            .keys()
-            .copied()
-            .min_by_key(|c| (c.1, c.0))
-            .unwrap_or(p)
-    };
-    let mut start_crates = crates.to_vec();
-    start_crates.sort_unstable();
-    let start: PushState = (start_crates.clone(), norm(player, &start_crates));
-    // state -> (parent, crate pushed from, direction)
-    let mut prev: HashMap<PushState, PushLink> = HashMap::new();
-    let mut seen: HashSet<PushState> = HashSet::new();
-    let mut queue: VecDeque<PushState> = VecDeque::new();
-    seen.insert(start.clone());
-    queue.push_back(start.clone());
-    let mut goal: Option<PushState> = None;
-    while let Some(state) = queue.pop_front() {
-        if state.0.iter().all(|c| target_set.contains(c)) {
-            goal = Some(state);
-            break;
-        }
-        if seen.len() > max_states {
-            return None;
-        }
-        let reach = board.reach(state.1, &state.0);
-        for (i, &c) in state.0.iter().enumerate() {
-            for d in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
-                let stand = (c.0 - d.0, c.1 - d.1);
-                let to = (c.0 + d.0, c.1 + d.1);
-                if !reach.contains_key(&stand)
-                    || !board.open(to)
-                    || state.0.contains(&to)
-                    || !live.contains(&to)
-                {
-                    continue;
+    {
+        let solver = Solver::new(map.clone(), strategy);
+        let stopper = solver.clone();
+        let done = Arc::new(AtomicBool::new(false));
+        let done_flag = Arc::clone(&done);
+        let watchdog = std::thread::spawn(move || {
+            let started = std::time::Instant::now();
+            while !done_flag.load(Ordering::Relaxed) {
+                if started.elapsed() >= limit {
+                    stopper.request_stop();
+                    return;
                 }
-                let mut next = state.0.clone();
-                next[i] = to;
-                if board.frozen_pair(&next, to, &target_set) {
-                    continue;
-                }
-                next.sort_unstable();
-                let player_at = norm(c, &next);
-                let key: PushState = (next, player_at);
-                if seen.insert(key.clone()) {
-                    prev.insert(key.clone(), (state.clone(), c, d));
-                    queue.push_back(key);
-                }
+                std::thread::sleep(std::time::Duration::from_millis(20));
             }
+        });
+        let result = solver.search(Algorithm::AStar);
+        done.store(true, Ordering::Relaxed);
+        let _ = watchdog.join();
+        match result {
+            Ok(actions) => {
+                let moves: Vec<(i32, i32)> = actions
+                    .0
+                    .iter()
+                    .map(|a| match a.direction() {
+                        Direction::Up => (0, -1),
+                        Direction::Right => (1, 0),
+                        Direction::Down => (0, 1),
+                        Direction::Left => (-1, 0),
+                    })
+                    .collect();
+                return Ok(SokoSolution {
+                    moves,
+                    pushes: actions.shifts(),
+                    fewest,
+                });
+            }
+            Err(soukoban::error::SearchError::NoSolution) => {
+                return Err("the level has no solution".to_string());
+            }
+            Err(soukoban::error::SearchError::Interrupted) => {}
         }
     }
-    let goal = goal?;
-    let mut pushes: Vec<((i32, i32), (i32, i32))> = Vec::new();
-    let mut cursor = goal;
-    while let Some((parent, from, dir)) = prev.get(&cursor) {
-        pushes.push((*from, *dir));
-        cursor = parent.clone();
-    }
-    pushes.reverse();
-    // Replay: walk to the cell behind each crate, then push.
-    let mut moves: Vec<(i32, i32)> = Vec::new();
-    let mut at = player;
-    let mut boxes = crates.to_vec();
-    for (from, dir) in pushes {
-        let stand = (from.0 - dir.0, from.1 - dir.1);
-        let reach = board.reach(at, &boxes);
-        let mut path: Vec<(i32, i32)> = Vec::new();
-        let mut c = stand;
-        while let Some(Some(step)) = reach.get(&c) {
-            path.push(*step);
-            c = (c.0 - step.0, c.1 - step.1);
-        }
-        if c != at {
-            return None;
-        }
-        path.reverse();
-        moves.extend(path);
-        moves.push(dir);
-        let slot = boxes.iter().position(|b| *b == from)?;
-        boxes[slot] = (from.0 + dir.0, from.1 + dir.1);
-        at = from;
-    }
-    Some(moves)
+    Err(format!(
+        "no optimal solution found within {} s",
+        limit.as_secs()
+    ))
 }
 
 #[cfg(test)]
 mod tests {
 
     #[test]
-    fn push_solver_moves_replay_to_a_solved_board() {
-        // A room with an inner wall; the player has to walk round to push.
+    fn soukoban_solves_and_reports_a_replayable_optimal_path() {
         let rows = [
             "#######", "#     #", "# #$# #", "#  @  #", "# # # #", "#  .  #", "#######",
         ];
-        let mut walls = Vec::new();
-        let (mut crates, mut targets, mut player) = (Vec::new(), Vec::new(), (0, 0));
-        for (z, row) in (0..).zip(rows.iter()) {
-            for (x, ch) in (0..).zip(row.chars()) {
-                match ch {
-                    '#' => walls.push((x, z)),
-                    '$' => crates.push((x, z)),
-                    '.' => targets.push((x, z)),
-                    '@' => player = (x, z),
-                    _ => {}
-                }
-            }
-        }
-        let moves = solve_sokoban_pushes(player, &crates, &targets, &walls, 7, 7, 100_000);
-        assert!(moves.is_some(), "solvable room reported unsolvable");
-        let moves = moves.unwrap_or_default();
-        let (mut p, mut c) = (player, crates[0]);
-        for (dx, dz) in moves {
-            let n = (p.0 + dx, p.1 + dz);
-            assert!(!walls.contains(&n), "walked into a wall");
+        let solved = solve_sokoban_xsb(&rows, Fewest::Moves, std::time::Duration::from_secs(10));
+        assert!(solved.is_ok(), "{solved:?}");
+        let Ok(solved) = solved else { return };
+        assert_eq!(solved.fewest, Fewest::Moves);
+        assert_eq!(solved.pushes, 3);
+        let (mut p, mut c) = ((3, 3), (3, 2));
+        for (dx, dy) in solved.moves {
+            let n = (p.0 + dx, p.1 + dy);
             if n == c {
-                c = (c.0 + dx, c.1 + dz);
-                assert!(!walls.contains(&c), "pushed into a wall");
+                c = (c.0 + dx, c.1 + dy);
             }
             p = n;
         }
-        assert_eq!(c, targets[0]);
-        let corner = solve_sokoban_pushes((3, 3), &[(1, 1)], &[(5, 5)], &walls, 7, 7, 100_000);
-        assert!(corner.is_none(), "a cornered crate was reported solvable");
+        assert_eq!(c, (3, 5));
+        let stuck = solve_sokoban_xsb(
+            &["#####", "#$ .#", "# @ #", "#   #", "#####"],
+            Fewest::Moves,
+            std::time::Duration::from_secs(5),
+        );
+        assert!(stuck.is_err(), "a cornered crate was solved");
     }
     use super::*;
 

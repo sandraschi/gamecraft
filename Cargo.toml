@@ -52,6 +52,10 @@ gif = "0.13"
 [profile.dev.package.gamecraft-sim]
 opt-level = 3
 
+# The Sokoban solver proves every pack level at forge time; unoptimized it is ~10x slower.
+[profile.dev.package.soukoban]
+opt-level = 3
+
 # Playable Bevy binaries: own code at 1, dependencies (Bevy, wgpu) at 3, as Bevy recommends.
 [profile.play]
 inherits = "dev"

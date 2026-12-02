@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Sokoban level pack.** `sokoban` is now ten original levels (9x6 up to 14x10), ordered by
+  optimal push count (2 to 64). Each level is built at runtime from its text map; solving one
+  unlocks the next; best moves and pushes are saved; par shown in the HUD; N/P switch levels;
+  Watch Demo plays the optimal solution of every level in turn. Godot headless: all ten solve
+  in-engine with the forge's exact par counts.
+- **Solver replaced by the `soukoban` crate** (MIT OR Apache-2.0): `gamecraft-sim::solve_sokoban_xsb`,
+  A* with deadlock detection, move-optimal per level, deterministic (a timeout is an error, never a
+  fallback, so the forge's double build stays byte-identical). Guards a `soukoban` 0.1.5 panic when a
+  crate starts on a dead square. My hand-written push solver is gone; `soukoban` is built with
+  opt-level 3 in dev. The solver caught four impossible level drafts during design.
 - **Grid games: Play no longer runs the demo.** The forge baked `autoplay = true` into Sokoban,
   Sokoban Vault, Maze, Chessboard and Talk & Key, and the grid walker never checked for a demo
   request. It now plays itself only with `GAMECRAFT_AUTOPLAY=1` (gate, Watch Demo) or the game

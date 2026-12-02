@@ -1,4 +1,4 @@
-# GameCraft Sokoban: Warehouse
+# GameCraft Sokoban
 
 ## Install
 
@@ -17,11 +17,11 @@ regenerate with `gamecraft-cli forge --game sokoban`.
 
 ## Controls
 
-Arrows walk and push (one crate at a time, never pull). U undoes, R restarts.
+Arrows walk and push (one crate at a time, never pull). U undo, R restart, N / P next or previous unlocked level, Enter after a solve. Pad: X undo, Y restart, LB / RB levels.
 
 ## Win condition
 
-Every crate on a target; crates turn gold when they are home.
+Every crate on a target in all ten levels; solving a level unlocks the next, and your best moves and pushes are kept.
 
 ## Seed
 
@@ -29,7 +29,7 @@ Every crate on a target; crates turn gold when they are home.
 
 ## Trace
 
-{"game":"sokoban","win":true,"frames":69,"moves":68,"pushes":13}
+{"game":"sokoban","win":true,"levels":10,"frames":34,"moves":520,"pushes":198}
 
 ## Verification
 
@@ -38,7 +38,21 @@ Every crate on a target; crates turn gold when they are home.
 - `commands.jsonl`: every scene mutation as an undoable command.
 - `play.gif`: the verified trace, rasterized frame by frame.
 
-A hand-designed 10x8 level with 3 crates and 7 interior wall blocks.
-BFS over (player, crates) proves it solvable; the shortest solution is
-68 moves and 13 pushes, and the GIF replays exactly that trace.
+A pack of 10 original levels, easiest first. Every level is solved at forge time
+by the `soukoban` crate (A* with deadlock detection); the solution is optimal for
+the column below, replay-checked on our own model, and baked in as the level's
+par and its demo. The GIF shows level 4 (Pillar Hall).
+
+| # | Level | Size | Crates | Par moves | Par pushes | Optimal for |
+|---|---|---|---|---|---|---|
+| 1 | First Shift | 9x6 | 2 | 4 | 2 | moves |
+| 2 | Corner Office | 9x7 | 2 | 25 | 7 | moves |
+| 3 | Narrow Stair | 10x7 | 3 | 33 | 10 | moves |
+| 4 | Pillar Hall | 12x9 | 4 | 33 | 10 | moves |
+| 5 | Loading Bay | 10x7 | 3 | 33 | 13 | moves |
+| 6 | Warehouse | 10x8 | 3 | 35 | 15 | moves |
+| 7 | Twin Racks | 11x8 | 3 | 45 | 16 | moves |
+| 8 | The Vault | 12x10 | 4 | 57 | 23 | moves |
+| 9 | Switchback | 13x9 | 3 | 109 | 38 | moves |
+| 10 | Clearance | 14x10 | 4 | 146 | 64 | moves |
 

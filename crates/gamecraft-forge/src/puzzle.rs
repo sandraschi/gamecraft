@@ -356,8 +356,6 @@ struct SokoLevel {
     seed: u32,
     /// The map.
     rows: &'static [&'static str],
-    /// Push-solver budget (crate arrangements explored).
-    max_visits: usize,
 }
 
 /// A warehouse with a dividing wall: crates have to come round through a
@@ -376,7 +374,6 @@ const WAREHOUSE: SokoLevel = SokoLevel {
         "#@  #    #",
         "##########",
     ],
-    max_visits: 500_000,
 };
 
 /// The vault: two rooms, a pillar block and a dead-end store room. Four crates.
@@ -396,8 +393,149 @@ const VAULT: SokoLevel = SokoLevel {
         "#      #____",
         "########____",
     ],
-    max_visits: 3_000_000,
 };
+
+/// Time the solver gets per level (per strategy) when the forge builds a game.
+const SOLVE_LIMIT: std::time::Duration = std::time::Duration::from_secs(60);
+
+/// One level of the Sokoban pack: a name and its text map (same symbols as
+/// [`SokoLevel`]).
+pub struct PackLevel {
+    /// Shown in the HUD and the level list.
+    pub name: &'static str,
+    /// The map.
+    pub rows: &'static [&'static str],
+    /// What the reference solution minimises: moves where the solver can prove
+    /// that within the limit, pushes for the largest level.
+    pub fewest: sim::Fewest,
+}
+
+/// The Sokoban level pack, ordered by the optimal push count (a fair proxy for
+/// difficulty: 2, 7, 10, 10, 13, 15, 16, 23, 38, 64). All original designs; the
+/// forge refuses the pack if any level is malformed or the solver cannot finish it.
+pub const SOKO_PACK: [PackLevel; 10] = [
+    PackLevel {
+        name: "First Shift",
+        rows: &[
+            "#########",
+            "#   .   #",
+            "#   $   #",
+            "#.$ @   #",
+            "#   ##  #",
+            "#########",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Corner Office",
+        rows: &[
+            "_######__",
+            "_#    #__",
+            "##$## ###",
+            "# .  .  #",
+            "# $  #  #",
+            "#   @####",
+            "######___",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Narrow Stair",
+        rows: &[
+            "__#####___",
+            "###   #___",
+            "#  $# ####",
+            "#    .   #",
+            "# $ #.## #",
+            "#  @ $ . #",
+            "##########",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Pillar Hall",
+        rows: &[
+            "############",
+            "#    ##    #",
+            "# $  ..  $ #",
+            "#  #    #  #",
+            "#  # $$ #  #",
+            "#  #    #  #",
+            "#    ..    #",
+            "#     @    #",
+            "############",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Loading Bay",
+        rows: &[
+            "##########",
+            "#  #     #",
+            "#  $  #  #",
+            "## ## .. #",
+            "#   $  # #",
+            "# @ $  . #",
+            "##########",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Warehouse",
+        rows: WAREHOUSE.rows,
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Twin Racks",
+        rows: &[
+            "###########",
+            "#    #    #",
+            "# $$ # .. #",
+            "#    $    #",
+            "###  #  ###",
+            "__#  .  #__",
+            "__#  @  #__",
+            "__#######__",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "The Vault",
+        rows: VAULT.rows,
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Switchback",
+        rows: &[
+            "#############",
+            "#  @  #     #",
+            "# $ $ # .   #",
+            "#  #  #  #  #",
+            "#  #     #. #",
+            "## ### ### ##",
+            "#   $   .   #",
+            "#     #     #",
+            "#############",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+    PackLevel {
+        name: "Clearance",
+        rows: &[
+            "##############",
+            "#      #     #",
+            "# $$   #  .. #",
+            "#   ##       #",
+            "## ##  #     #",
+            "#    $ ##  ###",
+            "#  #   #  .  #",
+            "# $#      .  #",
+            "#    @   ##  #",
+            "##############",
+        ],
+        fewest: sim::Fewest::Moves,
+    },
+];
 
 /// A parsed level.
 struct SokoMap {
@@ -683,18 +821,9 @@ fn soko_trace(map: &SokoMap, moves: &[(i32, i32)], slug: &str) -> Result<SokoTra
 /// Build one Sokoban level into a depot game.
 fn build_soko(level: &SokoLevel) -> Result<GameParts, String> {
     let map = parse_soko(level.rows)?;
-    let mut blocked = map.walls.clone();
-    blocked.extend(map.outside.iter().copied());
-    let moves = sim::solve_sokoban_pushes(
-        map.player,
-        &map.crates,
-        &map.targets,
-        &blocked,
-        map.w,
-        map.h,
-        level.max_visits,
-    )
-    .ok_or_else(|| format!("{}: level unsolvable within the solver budget", level.slug))?;
+    let solved = sim::solve_sokoban_xsb(level.rows, sim::Fewest::Moves, SOLVE_LIMIT)
+        .map_err(|e| format!("{}: {e}", level.slug))?;
+    let moves = solved.moves;
     if moves.len() > 600 {
         let n = moves.len();
         return Err(format!(
@@ -742,13 +871,205 @@ fn build_soko(level: &SokoLevel) -> Result<GameParts, String> {
     })
 }
 
-/// Build the sokoban depot game (the Warehouse level).
+/// Level shown in the depot GIF and thumbnail (index into [`SOKO_PACK`]).
+const PACK_FEATURE: usize = 3;
+
+/// One verified pack level: its parsed map and the optimal solution.
+struct PackSolved {
+    map: SokoMap,
+    solution: sim::SokoSolution,
+}
+
+/// Solve and replay-check every pack level. The forge refuses the pack when any
+/// level is malformed, unsolvable, or its solution does not replay to a solved board.
+fn solve_pack() -> Result<Vec<PackSolved>, String> {
+    let mut out = Vec::new();
+    for level in &SOKO_PACK {
+        let map = parse_soko(level.rows).map_err(|e| format!("{}: {e}", level.name))?;
+        let solution = sim::solve_sokoban_xsb(level.rows, level.fewest, SOLVE_LIMIT)
+            .map_err(|e| format!("{}: {e}", level.name))?;
+        if solution.moves.len() > 1100 {
+            let n = solution.moves.len();
+            return Err(format!(
+                "{}: {n} moves is too long for the gate",
+                level.name
+            ));
+        }
+        // Replays the moves on our own model and refuses a trace that ends unsolved.
+        soko_trace(&map, solution.moves.as_slice(), level.name)?;
+        out.push(PackSolved { map, solution });
+    }
+    Ok(out)
+}
+
+/// `PackedStringArray("a", "b")` for a scene file (pack strings hold no quotes).
+fn packed_strings<I: IntoIterator<Item = String>>(items: I) -> PropertyValue {
+    let body: Vec<String> = items.into_iter().map(|s| format!("\"{s}\"")).collect();
+    PropertyValue::Raw(format!("PackedStringArray({})", body.join(", ")))
+}
+
+/// `PackedInt32Array(1, 2)` for a scene file.
+fn packed_ints<I: IntoIterator<Item = usize>>(items: I) -> PropertyValue {
+    let body: Vec<String> = items.into_iter().map(|n| n.to_string()).collect();
+    PropertyValue::Raw(format!("PackedInt32Array({})", body.join(", ")))
+}
+
+/// The pack scene: environment, sun, a camera (re-framed per level by the script)
+/// and the `Player` node carrying maps, names, pars and demo plans.
+fn pack_scene(solved: &[PackSolved]) -> Result<Forge, String> {
+    let mut forge = Forge::new();
+    let root = forge
+        .add_node("World", "Node3D", None)
+        .map_err(|err| err.to_string())?;
+    forge
+        .set_prop(root, "script", Forge::ext_ref("1_runtime"))
+        .map_err(|err| err.to_string())?;
+    forge.ext_resource("Script", "res://scripts/gamecraft_runtime.gd", "1_runtime");
+    forge.ext_resource("Script", "res://scripts/sokoban_pack.gd", "3_pack");
+    forge
+        .bg_color(root, 0.07, 0.08, 0.11)
+        .map_err(|err| err.to_string())?;
+    forge
+        .sun(root, -0.95, 0.55, 1.15)
+        .map_err(|err| err.to_string())?;
+    // Placed for the first level; the script re-frames it for every level.
+    let first = solved.first().map(|s| &s.map).ok_or("empty pack")?;
+    let span = small_f(first.w.max(first.h));
+    let (cx, cz) = (
+        (small_f(first.w) - 1.0) / 2.0,
+        (small_f(first.h) - 1.0) / 2.0,
+    );
+    let pitch = 0.98_f32;
+    let dist = span * 0.85 + 2.0;
+    forge
+        .camera_look(
+            "Camera3D",
+            Some(root),
+            [cx, dist * pitch.sin(), cz + dist * pitch.cos()],
+            -pitch,
+            50.0,
+        )
+        .map_err(|err| err.to_string())?;
+    let pack = forge
+        .place("Player", "Node3D", Some(root), [0.0, 0.0, 0.0])
+        .map_err(|err| err.to_string())?;
+    if let Some(node) = forge.graph.get_mut(pack) {
+        node.unique_name = true;
+    }
+    let props = [
+        ("script", Forge::ext_ref("3_pack")),
+        (
+            "levels",
+            packed_strings(SOKO_PACK.iter().map(|l| l.rows.join("|"))),
+        ),
+        (
+            "names",
+            packed_strings(SOKO_PACK.iter().map(|l| l.name.to_string())),
+        ),
+        (
+            "par_moves",
+            packed_ints(solved.iter().map(|s| s.solution.moves.len())),
+        ),
+        (
+            "par_pushes",
+            packed_ints(solved.iter().map(|s| s.solution.pushes)),
+        ),
+        (
+            "plans",
+            packed_strings(
+                solved
+                    .iter()
+                    .map(|s| delta_codes(s.solution.moves.as_slice()).replace(", ", "")),
+            ),
+        ),
+    ];
+    for (key, value) in props {
+        forge
+            .set_prop(pack, key, value)
+            .map_err(|err| err.to_string())?;
+    }
+    Ok(forge)
+}
+
+/// The README table of levels with their pars.
+fn pack_table(solved: &[PackSolved]) -> String {
+    use std::fmt::Write as _;
+    let mut table = String::from(
+        "| # | Level | Size | Crates | Par moves | Par pushes | Optimal for |\n|---|---|---|---|---|---|---|\n",
+    );
+    for (i, (level, s)) in SOKO_PACK.iter().zip(solved).enumerate() {
+        let fewest = match s.solution.fewest {
+            sim::Fewest::Moves => "moves",
+            sim::Fewest::Pushes => "pushes",
+        };
+        let _ = writeln!(
+            table,
+            "| {} | {} | {}x{} | {} | {} | {} | {fewest} |",
+            i + 1,
+            level.name,
+            s.map.w,
+            s.map.h,
+            s.map.crates.len(),
+            s.solution.moves.len(),
+            s.solution.pushes,
+        );
+    }
+    table
+}
+
+/// Build the sokoban depot game: the whole level pack in one scene. The level
+/// geometry is built by `sokoban_pack.gd` from the text maps; the scene carries
+/// the maps, the names, the par of each level and its optimal solution as demo.
 ///
 /// # Errors
 ///
-/// Returns a message when the level is malformed or unsolvable, or a node is invalid.
-pub fn build_sokoban() -> Result<GameParts, String> {
-    build_soko(&WAREHOUSE)
+/// Returns a message when a level is malformed or unsolvable, or a node is invalid.
+pub fn build_sokoban_pack() -> Result<GameParts, String> {
+    let solved = solve_pack()?;
+    let forge = pack_scene(&solved)?;
+    let feature = solved.get(PACK_FEATURE).ok_or("feature level missing")?;
+    let feature_name = SOKO_PACK.get(PACK_FEATURE).map_or("", |l| l.name);
+    let (frames, statics, _) = soko_trace(
+        &feature.map,
+        feature.solution.moves.as_slice(),
+        feature_name,
+    )?;
+    let used = frames.len();
+    let total_moves: usize = solved.iter().map(|s| s.solution.moves.len()).sum();
+    let total_pushes: usize = solved.iter().map(|s| s.solution.pushes).sum();
+    let table = pack_table(&solved);
+    let n = SOKO_PACK.len();
+    Ok(GameParts {
+        slug: "sokoban",
+        title: "GameCraft Sokoban",
+        controls: "Arrows walk and push (one crate at a time, never pull). U undo, R restart, N / P next or previous unlocked level, Enter after a solve. Pad: X undo, Y restart, LB / RB levels.",
+        win_text: "Every crate on a target in all ten levels; solving a level unlocks the next, and your best moves and pushes are kept.",
+        seed: 10,
+        scene_text: export_scene(&forge, "sokoban")?,
+        scripts: vec![
+            ("gamecraft_runtime.gd", crate::scripts::RUNTIME),
+            ("sokoban_pack.gd", crate::scripts::SOKO_PACK),
+        ],
+        trace_json: format!(
+            "{{\"game\":\"sokoban\",\"win\":true,\"levels\":{n},\"frames\":{used},\"moves\":{total_moves},\"pushes\":{total_pushes}}}"
+        ),
+        commands_json: commands_json(&forge),
+        statics,
+        frames,
+        view: View {
+            x: -1.0,
+            y: -1.0,
+            w: small_f(feature.map.w) + 1.0,
+            h: small_f(feature.map.h) + 1.0,
+        },
+        readme_body: format!(
+            "A pack of {n} original levels, easiest first. Every level is solved at forge time\nby the `soukoban` crate (A* with deadlock detection); the solution is optimal for\nthe column below, replay-checked on our own model, and baked in as the level's\npar and its demo. The GIF shows level {} ({feature_name}).\n\n{table}",
+            PACK_FEATURE + 1
+        ),
+        summary: format!(
+            "sokoban: {n} levels solved optimally ({total_moves} moves, {total_pushes} pushes in all), lint clean"
+        ),
+    })
 }
 
 /// Build the sokoban-vault depot game (four crates, two rooms).
@@ -1227,8 +1548,40 @@ mod soko_tests {
     }
 
     #[test]
-    fn warehouse_builds_and_its_trace_ends_solved() {
-        let built = build_sokoban();
+    fn vault_builds_and_its_trace_ends_solved() {
+        let built = build_sokoban_9x9();
         assert!(built.is_ok(), "{:?}", built.err());
+    }
+
+    #[test]
+    fn pack_levels_parse_have_walls_and_unique_names() {
+        let mut names = std::collections::HashSet::new();
+        for level in &SOKO_PACK {
+            assert!(names.insert(level.name), "{} appears twice", level.name);
+            let map = parse_soko(level.rows);
+            assert!(map.is_ok(), "{}: {:?}", level.name, map.err());
+            if let Ok(map) = map {
+                assert!(inner_walls(&map) >= 2, "{} has no inner walls", level.name);
+            }
+        }
+    }
+
+    #[test]
+    #[ignore = "prints the pack's solver results; run with --release --ignored --nocapture"]
+    fn probe_pack() {
+        for level in &SOKO_PACK {
+            let parsed =
+                parse_soko(level.rows).map(|m| (m.w, m.h, m.crates.len(), inner_walls(&m)));
+            let t0 = std::time::Instant::now();
+            let solved = sim::solve_sokoban_xsb(level.rows, sim::Fewest::Moves, SOLVE_LIMIT);
+            let summary = solved.map(|s| (s.moves.len(), s.pushes, s.fewest));
+            println!(
+                "{:14} {:?} {:?} {:?}",
+                level.name,
+                parsed,
+                summary,
+                t0.elapsed()
+            );
+        }
     }
 }

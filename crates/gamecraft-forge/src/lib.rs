@@ -70,7 +70,7 @@ pub const GAMES: [GameDef; 13] = [
     },
     GameDef {
         slug: "sokoban",
-        build: puzzle::build_sokoban,
+        build: puzzle::build_sokoban_pack,
     },
     GameDef {
         slug: "sokoban-vault",

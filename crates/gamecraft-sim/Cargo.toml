@@ -6,6 +6,7 @@ license.workspace = true
 description = "L1 deterministic gameplay sims: kinematic stepper, BFS maze/crate solvers"
 
 [dependencies]
+soukoban = "0.1.5"
 
 [lints]
 workspace = true

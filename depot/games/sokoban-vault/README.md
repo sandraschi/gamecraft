@@ -29,7 +29,7 @@ Every crate on a target; crates turn gold when they are home.
 
 ## Trace
 
-{"game":"sokoban-vault","win":true,"frames":122,"moves":121,"pushes":23}
+{"game":"sokoban-vault","win":true,"frames":58,"moves":57,"pushes":23}
 
 ## Verification
 
@@ -40,5 +40,5 @@ Every crate on a target; crates turn gold when they are home.
 
 A hand-designed 12x10 level with 4 crates and 12 interior wall blocks.
 BFS over (player, crates) proves it solvable; the shortest solution is
-121 moves and 23 pushes, and the GIF replays exactly that trace.
+57 moves and 23 pushes, and the GIF replays exactly that trace.
 
