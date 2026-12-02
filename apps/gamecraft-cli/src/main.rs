@@ -110,7 +110,8 @@ enum Commands {
         #[arg(long)]
         json: bool,
     },
-    /// Convert a Godot scene to glTF 2.0 (`.glb`, or `.gltf` with the buffer embedded).
+    /// Convert a Godot scene to glTF 2.0 (`.glb`, or `.gltf` with the buffer embedded),
+    /// or to Wavefront OBJ + MTL for Unity/Unreal import (`.obj` writes a sibling `.mtl`).
     Gltf {
         /// Scene file, e.g. `depot/games/platformer/main.tscn`. Omit with `--depot-out`.
         input: Option<PathBuf>,
@@ -582,6 +583,12 @@ fn emit(out: &gamecraft_mcp::registry::CliOutput) {
 
 /// Convert one scene file and print what went in.
 fn write_gltf(input: &Path, target: &Path) -> Result<(), String> {
+    if target
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("obj"))
+    {
+        return write_obj(input, target);
+    }
     let gltf =
         gamecraft_gltf::from_tscn_file(input).map_err(|e| format!("{}: {e}", input.display()))?;
     let text_form = target
@@ -617,6 +624,30 @@ fn write_gltf(input: &Path, target: &Path) -> Result<(), String> {
             s.textures, s.textures_skipped
         );
     }
+    Ok(())
+}
+
+/// Convert one scene file to Wavefront OBJ + a sibling MTL (Unity/Unreal bridge).
+fn write_obj(input: &Path, target: &Path) -> Result<(), String> {
+    let mtl_target = target.with_extension("mtl");
+    let mtl_name = mtl_target.file_name().map_or_else(
+        || "scene.mtl".to_string(),
+        |n| n.to_string_lossy().into_owned(),
+    );
+    let exp = gamecraft_gltf::obj_from_tscn_file(input, mtl_name.as_str())
+        .map_err(|e| format!("{}: {e}", input.display()))?;
+    std::fs::write(target, &exp.obj)
+        .map_err(|e| format!("cannot write {}: {e}", target.display()))?;
+    std::fs::write(&mtl_target, &exp.mtl)
+        .map_err(|e| format!("cannot write {}: {e}", mtl_target.display()))?;
+    println!(
+        "{} (+ {}): {} objects, {} materials, {} triangles",
+        target.display(),
+        mtl_target.display(),
+        exp.objects,
+        exp.materials,
+        exp.triangles
+    );
     Ok(())
 }
 

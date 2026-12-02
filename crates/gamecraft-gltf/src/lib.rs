@@ -35,7 +35,7 @@
 pub mod geometry;
 
 use gamecraft_core::{NodeId, PropertyValue, SceneGraph, SceneNode, Transform};
-use glam::Vec3;
+use glam::{Mat4, Vec3};
 use serde_json::{json, Map, Value};
 use std::collections::BTreeMap;
 use std::path::{Component, Path, PathBuf};
@@ -163,6 +163,365 @@ impl Gltf {
         }
         serde_json::to_string(&json).unwrap_or_default()
     }
+}
+
+/// Wavefront OBJ + MTL export for Unity / Unreal import.
+///
+/// Same triangles as the glTF exporter ([`geometry::shape_triangles`]), baked
+/// into world space so engines without a Godot hierarchy see the right pose.
+/// Materials become MTL entries with the author's sRGB `albedo_color` (Unity
+/// and Unreal import OBJ MTL as sRGB, unlike glTF's linear
+/// `baseColorFactor`). No timestamps: same scene in, same bytes out.
+/// Collision leaves are skipped, like the glTF path.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ObjExport {
+    /// `.obj` text, referencing the MTL via `mtllib`.
+    pub obj: String,
+    /// `.mtl` text for the sibling file.
+    pub mtl: String,
+    /// Triangles across all emitted objects.
+    pub triangles: usize,
+    /// Named `o` objects emitted.
+    pub objects: usize,
+    /// Distinct MTL materials.
+    pub materials: usize,
+}
+
+/// Export a scene graph as Wavefront OBJ + MTL.
+///
+/// `mtl_name` is the sibling file name written into the `mtllib` line
+/// (e.g. `tower.mtl`); it carries no path, only the file name.
+///
+/// # Errors
+///
+/// Returns a message if the graph has no root node.
+pub fn to_obj(graph: &SceneGraph, subs: &[SubRes], mtl_name: &str) -> Result<ObjExport, String> {
+    let root = graph
+        .root
+        .ok_or_else(|| "scene has no root node".to_string())?;
+    let Some(root_node) = graph.get(root) else {
+        return Err("root node is missing from the graph".to_string());
+    };
+    let _ = root_node;
+    let mut builder = ObjBuilder::new(graph, subs, mtl_name);
+    builder.walk(root, Mat4::IDENTITY);
+    Ok(builder.finish())
+}
+
+/// Export `.tscn` source text as OBJ + MTL.
+///
+/// # Errors
+///
+/// Returns a message if the text does not parse or build.
+pub fn obj_from_tscn(text: &str, mtl_name: &str) -> Result<ObjExport, String> {
+    let file = gamecraft_godot::parse_tscn(text).map_err(|e| e.to_string())?;
+    let graph = gamecraft_godot::build_graph(&file).map_err(|e| e.to_string())?;
+    let subs: Vec<SubRes> = file.sub_resources.iter().map(SubRes::from).collect();
+    to_obj(&graph, &subs, mtl_name)
+}
+
+/// Export a `.tscn` file as OBJ + MTL.
+///
+/// # Errors
+///
+/// Returns a message if the file cannot be read, parsed or built.
+pub fn obj_from_tscn_file(path: &Path, mtl_name: &str) -> Result<ObjExport, String> {
+    let text = std::fs::read_to_string(path)
+        .map_err(|e| format!("cannot read {}: {e}", path.display()))?;
+    obj_from_tscn(text.as_str(), mtl_name)
+}
+
+/// One world-space triangle for OBJ emission: corners, face normal, optional UVs.
+type BakedTri = ([Vec3; 3], Vec3, Option<[[f32; 2]; 3]>);
+
+/// Accumulates OBJ + MTL text while walking the scene depth-first.
+struct ObjBuilder<'a> {
+    graph: &'a SceneGraph,
+    subs: &'a SubResSlice<'a>,
+    obj: String,
+    /// Look key -> MTL name, shared by look like the glTF path.
+    materials: BTreeMap<String, String>,
+    /// MTL definitions in first-use order.
+    mtl_defs: Vec<(String, [f64; 4])>,
+    /// Running 1-based counters for `v` / `vt` / `vn`.
+    verts: usize,
+    uvs: usize,
+    normals: usize,
+    /// Object-name dedup counts.
+    names: BTreeMap<String, usize>,
+    triangles: usize,
+    objects: usize,
+}
+
+type SubResSlice<'a> = [SubRes];
+
+impl<'a> ObjBuilder<'a> {
+    fn new(graph: &'a SceneGraph, subs: &'a SubResSlice<'a>, mtl_name: &str) -> Self {
+        let mut obj = String::from("# GameCraft wavefront export (deterministic)\nmtllib ");
+        obj.push_str(mtl_name);
+        obj.push('\n');
+        Self {
+            graph,
+            subs,
+            obj,
+            materials: BTreeMap::new(),
+            mtl_defs: Vec::new(),
+            verts: 0,
+            uvs: 0,
+            normals: 0,
+            names: BTreeMap::new(),
+            triangles: 0,
+            objects: 0,
+        }
+    }
+
+    fn sub(&self, id: &str) -> Option<&'a SubRes> {
+        self.subs.iter().find(|s| s.id == id)
+    }
+
+    fn walk(&mut self, id: NodeId, parent_world: Mat4) {
+        let Some(node) = self.graph.get(id) else {
+            return;
+        };
+        if node.node_type == "CollisionShape3D" && node.children.is_empty() {
+            return;
+        }
+        let world = Transform::compose_world(parent_world, node.transform);
+        // Copy what the borrow checker needs before the mutable emit below.
+        let node_type = node.node_type.clone();
+        let node_name = node.name.clone();
+        let node_props = node.properties.clone();
+        let children = node.children.clone();
+        if node_type == "MeshInstance3D" {
+            self.emit_mesh(node_name.as_str(), &node_props, world);
+        }
+        for child in children {
+            self.walk(child, world);
+        }
+    }
+
+    /// One `MeshInstance3D` as an `o` object with world-space corners.
+    fn emit_mesh(
+        &mut self,
+        name: &str,
+        props: &std::collections::HashMap<String, PropertyValue>,
+        world: Mat4,
+    ) {
+        let mesh_id = props
+            .get("mesh")
+            .and_then(PropertyValue::as_str)
+            .and_then(sub_id);
+        let Some(mesh_id) = mesh_id else { return };
+        let Some(mesh) = self
+            .sub(mesh_id)
+            .filter(|s| geometry::is_primitive_mesh(s.kind.as_str()))
+        else {
+            return;
+        };
+        let kind = mesh.kind.clone();
+        let mesh_props = mesh.properties.clone();
+        let material_sub = props
+            .get("material_override")
+            .and_then(PropertyValue::as_str)
+            .and_then(sub_id)
+            .or_else(|| prop(&mesh_props, "material").and_then(sub_id))
+            .and_then(|id| self.sub(id));
+        let (colour, uv) = Self::material_look(material_sub);
+        let mtl = self.material_for(material_sub.map(|s| s.id.as_str()), colour);
+        let baked = Self::bake_tris(kind.as_str(), &mesh_props, world, uv);
+        if baked.is_empty() {
+            return;
+        }
+        let object = self.object_name(name);
+        self.obj.push_str("o ");
+        self.obj.push_str(object.as_str());
+        self.obj.push('\n');
+        self.obj.push_str("usemtl ");
+        self.obj.push_str(mtl.as_str());
+        self.obj.push('\n');
+        self.objects += 1;
+        self.emit_tris(&baked);
+    }
+
+    /// sRGB colour + triplanar UV mapping for a material, with the neutral default.
+    fn material_look(material: Option<&SubRes>) -> ([f64; 4], Option<Uv>) {
+        let Some(s) = material else {
+            return ([0.8, 0.8, 0.8, 1.0], None);
+        };
+        let colour = prop(&s.properties, "albedo_color")
+            .and_then(parse_color)
+            .unwrap_or([0.8, 0.8, 0.8, 1.0]);
+        let maps = triplanar_maps(&s.properties);
+        let uv = maps.filter(|m| m.albedo.is_some()).map(|m| m.uv);
+        (colour, uv)
+    }
+
+    /// Tessellated triangles in world space: corners, face normal, optional UVs.
+    fn bake_tris(
+        kind: &str,
+        mesh_props: &[(String, String)],
+        world: Mat4,
+        uv: Option<Uv>,
+    ) -> Vec<BakedTri> {
+        geometry::shape_triangles(kind, mesh_props)
+            .into_iter()
+            .filter_map(|(points, normal)| {
+                geometry::oriented(&(points, normal)).map(|(p, _)| {
+                    let wp = [
+                        world.transform_point3(p[0]),
+                        world.transform_point3(p[1]),
+                        world.transform_point3(p[2]),
+                    ];
+                    let rotated = world.transform_vector3(normal);
+                    let wn = rotated.try_normalize().unwrap_or(rotated);
+                    (wp, wn, uv.map(|u| triplanar_uvs(&p, normal, u)))
+                })
+            })
+            .collect()
+    }
+
+    /// Corners (`v`/`vt`/`vn`) plus one `f` line per triangle.
+    fn emit_tris(&mut self, tris: &[BakedTri]) {
+        for (points, normal, uvs) in tris {
+            for (corner, p) in points.iter().enumerate() {
+                self.obj.push_str("v ");
+                self.obj.push_str(coord(p.x).as_str());
+                self.obj.push(' ');
+                self.obj.push_str(coord(p.y).as_str());
+                self.obj.push(' ');
+                self.obj.push_str(coord(p.z).as_str());
+                self.obj.push('\n');
+                if let Some(uvs) = uvs {
+                    self.obj.push_str("vt ");
+                    self.obj.push_str(coord_uv(uvs[corner][0]).as_str());
+                    self.obj.push(' ');
+                    self.obj.push_str(coord_uv(uvs[corner][1]).as_str());
+                    self.obj.push('\n');
+                }
+            }
+            self.obj.push_str("vn ");
+            self.obj.push_str(coord(normal.x).as_str());
+            self.obj.push(' ');
+            self.obj.push_str(coord(normal.y).as_str());
+            self.obj.push(' ');
+            self.obj.push_str(coord(normal.z).as_str());
+            self.obj.push('\n');
+            // 1-based indices; corners share one normal, UVs when present.
+            let v0 = self.verts + 1;
+            let n = self.normals + 1;
+            self.obj.push_str("f ");
+            for corner in 0..3 {
+                if corner > 0 {
+                    self.obj.push(' ');
+                }
+                let v = v0 + corner;
+                if uvs.is_some() {
+                    let t = self.uvs + 1 + corner;
+                    self.obj.push_str(format!("{v}/{t}/{n}").as_str());
+                } else {
+                    self.obj.push_str(format!("{v}//{n}").as_str());
+                }
+            }
+            self.obj.push('\n');
+            self.verts += 3;
+            self.normals += 1;
+            if uvs.is_some() {
+                self.uvs += 3;
+            }
+            self.triangles += 1;
+        }
+    }
+
+    /// MTL name for an sRGB colour, shared by look.
+    fn material_for(&mut self, id: Option<&str>, colour: [f64; 4]) -> String {
+        let key = format!(
+            "{}|{}|{}|{}",
+            tidy(colour[0]),
+            tidy(colour[1]),
+            tidy(colour[2]),
+            tidy(colour[3]),
+        );
+        if let Some(name) = self.materials.get(&key) {
+            return name.clone();
+        }
+        let stem = id.map_or_else(|| "default".to_string(), sanitize);
+        let name = if self.mtl_defs.iter().any(|(n, _)| *n == stem) {
+            format!("{stem}_{}", self.mtl_defs.len())
+        } else {
+            stem
+        };
+        self.materials.insert(key, name.clone());
+        self.mtl_defs.push((name.clone(), colour));
+        name
+    }
+
+    /// Deduped object name (`Wall`, `Wall_1`, ...).
+    fn object_name(&mut self, name: &str) -> String {
+        let clean = sanitize(name);
+        let count = self.names.get(&clean).copied().unwrap_or(0);
+        self.names.insert(clean.clone(), count + 1);
+        if count == 0 {
+            clean
+        } else {
+            format!("{clean}_{count}")
+        }
+    }
+
+    fn finish(self) -> ObjExport {
+        let mut mtl = String::from("# GameCraft MTL (sRGB, deterministic)\n");
+        for (name, colour) in &self.mtl_defs {
+            mtl.push_str("newmtl ");
+            mtl.push_str(name);
+            mtl.push('\n');
+            mtl.push_str("Kd ");
+            mtl.push_str(tidy(colour[0]).to_string().as_str());
+            mtl.push(' ');
+            mtl.push_str(tidy(colour[1]).to_string().as_str());
+            mtl.push(' ');
+            mtl.push_str(tidy(colour[2]).to_string().as_str());
+            mtl.push('\n');
+            mtl.push_str("d ");
+            mtl.push_str(tidy(colour[3]).to_string().as_str());
+            mtl.push('\n');
+            mtl.push_str("illum 1\n");
+        }
+        ObjExport {
+            obj: self.obj,
+            mtl,
+            triangles: self.triangles,
+            objects: self.objects,
+            materials: self.mtl_defs.len(),
+        }
+    }
+}
+
+/// OBJ-safe name: whitespace and slashes become `_`; empty becomes `object`.
+fn sanitize(name: &str) -> String {
+    let clean: String = name
+        .chars()
+        .map(|c| {
+            if c.is_whitespace() || c == '/' || c == '\\' {
+                '_'
+            } else {
+                c
+            }
+        })
+        .collect();
+    if clean.is_empty() {
+        "object".to_string()
+    } else {
+        clean
+    }
+}
+
+/// One coordinate with glTF-style 6-decimal rounding.
+fn coord(v: f32) -> String {
+    tidy(f64::from(v)).to_string()
+}
+
+/// One UV with glTF-style 6-decimal rounding.
+fn coord_uv(v: f32) -> String {
+    tidy(f64::from(v)).to_string()
 }
 
 /// Standard base64 with padding (RFC 4648).
@@ -1336,5 +1695,39 @@ material_override = SubResource("stone")
             12 * 3 * 2 * 12,
             "no UV bytes without textures"
         );
+    }
+
+    fn obj_exported() -> ObjExport {
+        let result = obj_from_tscn(SCENE, "scene.mtl");
+        assert!(result.is_ok(), "{result:?}");
+        result.unwrap_or_else(|_| ObjExport {
+            obj: String::new(),
+            mtl: String::new(),
+            triangles: 0,
+            objects: 0,
+            materials: 0,
+        })
+    }
+
+    #[test]
+    fn obj_world_bakes_node_offsets() {
+        let e = obj_exported();
+        assert_eq!((e.triangles, e.objects), (24, 2), "two boxes, 12 tris each");
+        assert_eq!(e.materials, 1, "same red look shares one MTL");
+        assert!(e.obj.contains("mtllib scene.mtl"));
+        assert!(e.obj.contains("\no A\n") && e.obj.contains("\no B\n"));
+        assert!(e.obj.contains("usemtl red"));
+        // B sits at x=3 in world space (box half-extent 1): a corner lands on x=4.
+        assert!(e.obj.contains("v 4 "));
+        assert!(e.mtl.contains("newmtl red"));
+        assert!(e.mtl.contains("Kd 1 0 0"));
+    }
+
+    #[test]
+    fn obj_export_is_deterministic() {
+        let a = obj_from_tscn(SCENE, "scene.mtl").map(|e| (e.obj, e.mtl));
+        let b = obj_from_tscn(SCENE, "scene.mtl").map(|e| (e.obj, e.mtl));
+        assert!(a.is_ok() && b.is_ok(), "both exports succeed");
+        assert_eq!(a.ok(), b.ok());
     }
 }
