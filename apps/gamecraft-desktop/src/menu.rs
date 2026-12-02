@@ -47,6 +47,8 @@ pub(crate) enum Action {
     ShowLibrary,
     /// Editor mode (scene tree, viewport, inspector).
     ShowEditor,
+    /// Board mode (kanban of every game and idea).
+    ShowBoard,
     /// Show or hide the games sidebar.
     ToggleSidebar,
     /// Fold every category.
@@ -131,8 +133,10 @@ pub(crate) fn run(state: &mut DesktopState, action: Action, ctx: &egui::Context)
         Action::Redo => state.redo(),
         Action::SelectRoot => state.selected = state.graph.root,
         Action::Preferences => state.dialog = Some(Dialog::AppSettings),
-        Action::ShowLibrary => state.library = true,
-        Action::ShowEditor => state.library = false,
+        Action::ShowLibrary | Action::ShowEditor | Action::ShowBoard => {
+            state.library = action != Action::ShowEditor;
+            state.board_mode = action == Action::ShowBoard;
+        }
         Action::ToggleSidebar => state.sidebar_open = !state.sidebar_open,
         Action::CollapseAll => state.collapsed = state.categories().into_iter().collect(),
         Action::ExpandAll => state.collapsed.clear(),
@@ -141,8 +145,8 @@ pub(crate) fn run(state: &mut DesktopState, action: Action, ctx: &egui::Context)
         Action::ZoomOut => ctx.set_zoom_factor((ctx.zoom_factor() - 0.1).max(0.6)),
         Action::ZoomReset => ctx.set_zoom_factor(1.0),
         Action::ThemeDark | Action::ThemeLight => {
-            state.light = action == Action::ThemeLight;
-            crate::state::apply_theme(ctx, state.light);
+            crate::skin::set_light(state, action == Action::ThemeLight);
+            crate::skin::apply(ctx, &state.skin);
         }
         _ => run_game_or_help(state, action),
     }
@@ -405,8 +409,17 @@ fn edit_menu(state: &DesktopState, m: &mut egui::Ui, chosen: &mut Option<Action>
 /// View menu.
 fn view_menu(state: &mut DesktopState, m: &mut egui::Ui, chosen: &mut Option<Action>) {
     let pairs = [
-        ("Library", Action::ShowLibrary, state.library),
+        (
+            "Library",
+            Action::ShowLibrary,
+            state.library && !state.board_mode,
+        ),
         ("Editor", Action::ShowEditor, !state.library),
+        (
+            "Board",
+            Action::ShowBoard,
+            state.library && state.board_mode,
+        ),
     ];
     for (label, action, on) in pairs {
         let mut button = egui::Button::new(label).selected(on);
@@ -472,6 +485,7 @@ fn view_menu(state: &mut DesktopState, m: &mut egui::Ui, chosen: &mut Option<Act
             sub.close();
         }
     });
+    m.menu_button("Skin", |sub| crate::skin::menu(state, sub));
 }
 
 /// Game menu: the selected game.

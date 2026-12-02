@@ -29,7 +29,7 @@ pub(crate) struct Shortcut {
 
 /// Every shortcut the shell dispatches itself. Shift variants come before their
 /// plain twins: egui lets a plain Ctrl+S pattern match a Ctrl+Shift+S press.
-pub(crate) const SHORTCUTS: [Shortcut; 14] = [
+pub(crate) const SHORTCUTS: [Shortcut; 15] = [
     sc(Action::SaveAs, CMD_SHIFT, egui::Key::S, "Ctrl+Shift+S"),
     sc(Action::OpenScene, CMD, egui::Key::O, "Ctrl+O"),
     sc(Action::Save, CMD, egui::Key::S, "Ctrl+S"),
@@ -41,6 +41,7 @@ pub(crate) const SHORTCUTS: [Shortcut; 14] = [
     sc(Action::ToggleSidebar, CMD, egui::Key::B, "Ctrl+B"),
     sc(Action::ShowLibrary, NONE, egui::Key::F2, "F2"),
     sc(Action::ShowEditor, NONE, egui::Key::F3, "F3"),
+    sc(Action::ShowBoard, NONE, egui::Key::F4, "F4"),
     sc(Action::Guide, NONE, egui::Key::F1, "F1"),
     sc(Action::Shortcuts, CMD, egui::Key::Slash, "Ctrl+/"),
     sc(Action::StopGame, CMD_SHIFT, egui::Key::F5, "Ctrl+Shift+F5"),

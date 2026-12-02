@@ -231,10 +231,31 @@ pub(crate) fn top_bar(state: &mut DesktopState, ui: &mut egui::Ui) {
         crate::menu::menu_bar(state, ui);
         ui.horizontal(|row| {
             row.label("GameCraft");
-            row.selectable_value(&mut state.library, true, "Library")
-                .on_hover_text("All games as cards, with details and the gate");
-            row.selectable_value(&mut state.library, false, "Editor")
-                .on_hover_text("Scene tree, 3D viewport, inspector and lint");
+            let modes = [
+                (
+                    crate::menu::Action::ShowLibrary,
+                    "Library",
+                    state.library && !state.board_mode,
+                    "All games as cards, with details and the gate (F2)",
+                ),
+                (
+                    crate::menu::Action::ShowBoard,
+                    "Board",
+                    state.library && state.board_mode,
+                    "Kanban: Backlog to Approved, one lane per runtime (F4)",
+                ),
+                (
+                    crate::menu::Action::ShowEditor,
+                    "Editor",
+                    !state.library,
+                    "Scene tree, 3D viewport, inspector and lint (F3)",
+                ),
+            ];
+            for (action, label, on, tip) in modes {
+                if row.selectable_label(on, label).on_hover_text(tip).clicked() {
+                    crate::menu::run(state, action, row.ctx());
+                }
+            }
             mode_extras(state, row);
             row.separator();
             if state.library {
@@ -275,8 +296,9 @@ fn mode_extras(state: &mut DesktopState, row: &mut egui::Ui) {
         .on_hover_text("Switch between light and dark")
         .clicked()
     {
-        state.light = !state.light;
-        crate::state::apply_theme(row.ctx(), state.light);
+        let light = !state.light;
+        crate::skin::set_light(state, light);
+        crate::skin::apply(row.ctx(), &state.skin);
     }
     let zoom = row.ctx().zoom_factor();
     let pct = format!("{:.0}%", zoom * 100.0);

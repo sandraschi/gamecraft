@@ -23,7 +23,7 @@ pub(crate) struct Topic {
 }
 
 /// The guide, in reading order.
-pub(crate) const TOPICS: [Topic; 10] = [
+pub(crate) const TOPICS: [Topic; 11] = [
     Topic {
         title: "What GameCraft is",
         body: GUIDE_WHAT,
@@ -59,6 +59,10 @@ pub(crate) const TOPICS: [Topic; 10] = [
     Topic {
         title: "Agents: CLI and MCP",
         body: GUIDE_AGENTS,
+    },
+    Topic {
+        title: "Board and skins",
+        body: GUIDE_BOARD,
     },
     Topic {
         title: "Where things live",
@@ -208,6 +212,24 @@ gamecraft-cli run --cmd 'id={json}' runs any registry command, exactly as the pa
 ## MCP server
 gamecraft-mcp speaks MCP over stdio to any client (Claude, OpenCode, Cursor). It serves the registry as tools plus each game's cheat sheet as a resource. Starting games over MCP is off unless GAMECRAFT_MCP_ALLOW_LAUNCH=1 is set. Client setup: docs/MCP_CLIENTS.md.";
 
+const GUIDE_BOARD: &str = "Board mode (F4, or the Board button in the top bar) shows every game as a kanban card, one swimlane per runtime: Godot, three.js and Bevy.
+
+## Columns
+- Backlog: ideas, and games you parked.
+- Building: made, never gated.
+- Testing: the last gate failed; the card shows why.
+- Verified: the last gate passed.
+- Approved: you played it by hand and signed it off.
+
+A game sits in its gate column until you drag it elsewhere. The rules keep a placement honest: nothing goes to Verified or Approved without a passing gate, and an approved game drops back to Testing as soon as its gate fails. Dragging a game back to its gate column clears the hand placement. Ctrl+Z on the board undoes a move.
+
+## Ideas
+Type a title in the new idea box and press Enter (or Add idea): an idea card lands in Backlog. Ideas can move between Backlog and Building and between lanes; they cannot be tested until the game exists. Click an idea to delete it from the header. Double-click a game card to open it in the Library.
+
+Placements and ideas are saved in board.json at the repo root, so they travel with the repo and agents can read the plan.
+
+## Skins
+View > Skin picks one of nine skins; Skin Settings sets the card frame, the backdrop, its intensity and whether it animates. The default is Baroque Velvet & Gold with the damask backdrop and ornate double-border frames. View > Interface Theme > Light switches to Daylight Studio, Dark back to your last dark skin. The choice is saved per user in %LOCALAPPDATA%\\gamecraft\\skin.json.";
 const GUIDE_FILES: &str = "- depot/games/<slug>/: generated Godot projects (project.godot, main.tscn, lint.json, trace.json, thumb.png, play.gif)
 - web/games/<slug>/: three.js games (index.html, game.json, CHEATSHEET.md, verify.json, shots/)
 - bevy/games/<slug>/game.json and crates/gamecraft-bevy: Bevy games
@@ -385,6 +407,7 @@ fn action_label(action: crate::menu::Action) -> &'static str {
         A::ToggleSidebar => "Show / hide the games sidebar",
         A::ShowLibrary => "Library mode",
         A::ShowEditor => "Editor mode",
+        A::ShowBoard => "Board mode (kanban)",
         A::Guide => "GameCraft guide",
         A::Shortcuts => "This window",
         A::StopGame => "Stop the game started from here",

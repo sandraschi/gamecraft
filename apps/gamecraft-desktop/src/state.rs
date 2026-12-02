@@ -151,6 +151,14 @@ pub(crate) struct DesktopState {
     pub(crate) sheet: Option<(String, String)>,
     /// Scroll the selected card into view on the next frame (keyboard navigation).
     pub(crate) scroll_to_selected: bool,
+    /// Active skin (visuals, backdrop, card frames); Baroque by default.
+    pub(crate) skin: crate::vendor::skins::SkinState,
+    /// View > Skin > Skin Settings window open.
+    pub(crate) skin_window: bool,
+    /// Board mode (F4): the kanban board in place of the card grid.
+    pub(crate) board_mode: bool,
+    /// Board placements, ideas, undo and selection.
+    pub(crate) board: crate::board::BoardState,
 }
 
 /// Settings dialogs owned by the menu bar (Help windows live in [`crate::help`];
@@ -186,62 +194,6 @@ pub(crate) struct VerifyJob {
     pub(crate) slug: String,
     /// Delivers the gate result once.
     pub(crate) rx: std::sync::mpsc::Receiver<Result<serde_json::Value, String>>,
-}
-
-/// Darker amber for text and strokes on the light theme (the bright one fails contrast there).
-pub(crate) const ACCENT_DARK: egui::Color32 = egui::Color32::from_rgb(168, 104, 0);
-
-/// Apply the dark or light theme. Both use hairline (0.5 pt) low-contrast borders
-/// so panels separate without boxing everything in.
-pub(crate) fn apply_theme(ctx: &egui::Context, light: bool) {
-    ctx.set_theme(if light {
-        egui::Theme::Light
-    } else {
-        egui::Theme::Dark
-    });
-    let mut visuals = if light {
-        egui::Visuals::light()
-    } else {
-        egui::Visuals::dark()
-    };
-    let line = if light {
-        visuals.override_text_color = Some(egui::Color32::BLACK);
-        visuals.weak_text_color = Some(egui::Color32::BLACK);
-        visuals.panel_fill = egui::Color32::WHITE;
-        visuals.window_fill = egui::Color32::WHITE;
-        visuals.extreme_bg_color = egui::Color32::WHITE;
-        visuals.faint_bg_color = egui::Color32::WHITE;
-        visuals.widgets.noninteractive.fg_stroke = egui::Stroke::new(1.0, egui::Color32::BLACK);
-        visuals.widgets.inactive.fg_stroke = egui::Stroke::new(1.0, egui::Color32::BLACK);
-        visuals.widgets.active.fg_stroke = egui::Stroke::new(1.5, ACCENT_DARK);
-        visuals.hyperlink_color = ACCENT_DARK;
-        visuals.selection.bg_fill = egui::Color32::from_rgba_unmultiplied(214, 140, 0, 60);
-        visuals.selection.stroke = egui::Stroke::new(1.0, ACCENT_DARK);
-        egui::Color32::from_rgb(214, 209, 198)
-    } else {
-        // Contrast: egui's defaults are mid-greys on near-black, which is hard to
-        // read on a dark panel. Force a bright text colour and give each widget
-        // state a clearly different stroke.
-        visuals.override_text_color = Some(egui::Color32::from_rgb(234, 237, 244));
-        visuals.panel_fill = egui::Color32::from_rgb(16, 18, 24);
-        visuals.window_fill = egui::Color32::from_rgb(22, 25, 33);
-        visuals.extreme_bg_color = egui::Color32::from_rgb(9, 11, 16);
-        visuals.faint_bg_color = egui::Color32::from_rgb(30, 33, 42);
-        visuals.widgets.noninteractive.fg_stroke =
-            egui::Stroke::new(1.0, egui::Color32::from_rgb(214, 219, 229));
-        visuals.widgets.inactive.fg_stroke =
-            egui::Stroke::new(1.0, egui::Color32::from_rgb(226, 230, 238));
-        visuals.widgets.hovered.fg_stroke =
-            egui::Stroke::new(1.5, egui::Color32::from_rgb(255, 255, 255));
-        visuals.widgets.active.fg_stroke = egui::Stroke::new(1.5, ACCENT);
-        visuals.hyperlink_color = ACCENT;
-        visuals.selection.bg_fill = egui::Color32::from_rgba_unmultiplied(255, 190, 60, 45);
-        visuals.selection.stroke = egui::Stroke::new(1.0, ACCENT);
-        egui::Color32::from_rgb(46, 50, 62)
-    };
-    visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(0.5, line);
-    visuals.window_stroke = egui::Stroke::new(0.5, line);
-    ctx.set_visuals(visuals);
 }
 
 /// A loaded preview render. The GPU handle has no `Debug`, so this wrapper
@@ -295,7 +247,8 @@ impl DesktopState {
     /// Load the fixture (or the fallback scene) and probe the adapter.
     #[must_use]
     pub(crate) fn load(ctx: &eframe::CreationContext<'_>) -> Self {
-        apply_theme(&ctx.egui_ctx, false);
+        let skin = crate::vendor::skins::SkinState::load();
+        crate::skin::apply(&ctx.egui_ctx, &skin);
         ctx.egui_ctx.all_styles_mut(|style| {
             use egui::{FontFamily, FontId, TextStyle};
             style
@@ -328,6 +281,9 @@ impl DesktopState {
         if let Some(storage) = ctx.storage {
             state.restore_view(storage);
         }
+        state.light = skin.palette().is_light;
+        state.skin = skin;
+        state.board = crate::board::BoardState::load();
         state
     }
 
@@ -482,6 +438,10 @@ impl DesktopState {
             help: crate::help::Help::default(),
             sheet: None,
             scroll_to_selected: false,
+            skin: crate::vendor::skins::SkinState::default(),
+            skin_window: false,
+            board_mode: false,
+            board: crate::board::BoardState::default(),
         };
         state.selected = state.graph.root;
         state.refresh();

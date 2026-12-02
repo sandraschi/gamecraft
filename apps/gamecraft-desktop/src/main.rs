@@ -10,6 +10,12 @@
 //! Play / Watch demo / Run tests / Open folder. Keyboard: `/` filter, arrows,
 //! Enter. Ctrl+wheel zooms the UI; View > Interface Theme switches light/dark.
 //!
+//! Board mode (F4): the same games as a kanban board, one swimlane per runtime,
+//! columns from Backlog to Approved guarded by the gate (`board.rs`).
+//!
+//! Skins (View > Skin): `DevCraft`'s skin engine, Baroque Velvet & Gold with the
+//! damask backdrop and ornate card frames by default (`skin.rs`).
+//!
 //! Editor mode: left scene tree with lint badges, center `wgpu` viewport with AABB and
 //! collision overlays plus frustum, right inspector with the live lint list,
 //! bottom 60-frame trace scrubber, top command palette with undo/redo.
@@ -18,6 +24,7 @@
 //! vertical moves the depot selection, A starts the highlighted game and B
 //! returns to the scene root. Keyboard and mouse stay fully functional.
 
+mod board;
 mod gamepad;
 mod help;
 mod library;
@@ -27,8 +34,10 @@ mod palette;
 mod raster;
 mod shortcuts;
 mod sidebar;
+mod skin;
 mod state;
 mod textures;
+mod vendor;
 mod view;
 mod viewport;
 
@@ -86,10 +95,16 @@ impl eframe::App for DesktopState {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        skin::apply(ui.ctx(), &self.skin);
         view::top_bar(self, ui);
         sidebar::show(self, ui);
         let generation = self.layout_gen;
-        if self.library {
+        if self.library && self.board_mode {
+            egui::containers::CentralPanel::default().show(ui, |ui| {
+                skin::backdrop(&self.skin, ui);
+                board::show(self, ui);
+            });
+        } else if self.library {
             egui::containers::Panel::right(("game_detail", generation))
                 .resizable(true)
                 .default_size(300.0)
@@ -98,6 +113,7 @@ impl eframe::App for DesktopState {
                     library::detail(self, ui);
                 });
             egui::containers::CentralPanel::default().show(ui, |ui| {
+                skin::backdrop(&self.skin, ui);
                 library::grid(self, ui);
             });
         } else {
@@ -118,6 +134,7 @@ impl eframe::App for DesktopState {
         }
         view::dialogs(self, ui.ctx());
         help::windows(self, ui.ctx());
+        skin::window(self, ui.ctx());
         shortcuts::handle(self, ui.ctx());
         library::keys(self, ui.ctx());
         palette::keys(self, ui.ctx());

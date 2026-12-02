@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Desktop: Board mode (F4).** Every game as a kanban card in five columns (Backlog, Building,
+  Testing, Verified, Approved) with one swimlane per runtime. A game's column follows its gate;
+  workflow rules refuse Verified or Approved without a passing gate and drop an approved game back
+  when its gate fails. Ideas (games not made yet) live in Backlog and Building. Drag and drop,
+  undo, filter; placements and ideas persist in `board.json` at the repo root. The board widget
+  is craft-biz's kanban, vendored (craft-biz-ui cannot be a dependency while its `egui_gantt`
+  path dependency points outside its repo).
+- **Desktop: skins.** DevCraft's skin engine, vendored: nine skins, five card frames, seven
+  backdrops. Default Baroque Velvet & Gold on the Baroque Damask backdrop with Ornate Double Border
+  frames around every library card and the detail header. View > Skin and Skin Settings; Interface
+  Theme Light/Dark maps to Daylight Studio and back. Saved in `%LOCALAPPDATA%\gamecraft\skin.json`.
+  The two library snapshot goldens predate the skins and need regenerating
+  (`UPDATE_SNAPSHOTS=1`) on a machine where the wgpu test device starts.
 - **Sokoban level pack.** `sokoban` is now ten original levels (9x6 up to 14x10), ordered by
   optimal push count (2 to 64). Each level is built at runtime from its text map; solving one
   unlocks the next; best moves and pushes are saved; par shown in the HUD; N/P switch levels;

@@ -3467,6 +3467,7 @@ dependencies = [
  "glam 0.30.10",
  "image",
  "rfd",
+ "serde",
  "serde_json",
  "wgpu",
 ]

@@ -41,3 +41,16 @@ Audit of `apps/gamecraft-desktop` against
   request a device, on unchanged `main` as well. The library fixture renders with the
   sidebar closed, which keeps the existing goldens valid; they still need a run on a
   machine where the GPU test device comes up.
+  Update 2026-12-02 (skins): the library cards now draw the skin's frame and backdrop, so the
+  two `library_*` goldens are stale until that run happens.
+
+## Skins and board (2026-12-02)
+
+| Requirement | State |
+|---|---|
+| Skin choice under View, persisted per user | View > Skin (nine skins) and Skin Settings; `%LOCALAPPDATA%\gamecraft\skin.json` |
+| Light and dark | Interface Theme Light = Daylight Studio, Dark = last dark skin |
+| High contrast | skin text colours, weak text forced to the skin's secondary text colour |
+| Kanban in the shell | Board mode F4, top-bar Board button, View > Board |
+| Board drives the domain | columns follow the gate; Verified and Approved refuse without a passing gate |
+| Board state shared with agents | `board.json` at the repo root |

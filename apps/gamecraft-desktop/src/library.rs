@@ -3,7 +3,8 @@
 //! Keyboard: `/` focuses the filter, arrows move the selection, Enter plays,
 //! Esc in the filter clears it. Double-click a card to play.
 
-use crate::state::{DepotGame, DesktopState, GameKind, ACCENT, ACCENT_DARK};
+use crate::state::{DepotGame, DesktopState, GameKind};
+use crate::vendor::skins::skin_card;
 
 /// Card width in points (thumbnail is 16:9 inside it).
 const CARD_W: f32 = 196.0;
@@ -38,13 +39,9 @@ pub(crate) fn filter_box(state: &mut DesktopState, ui: &mut egui::Ui, width: f32
     });
 }
 
-/// Accent that reads on the current theme.
+/// The skin's accent (gold on Baroque), read from the tokens the skin sets each frame.
 fn accent(ui: &egui::Ui) -> egui::Color32 {
-    if ui.visuals().dark_mode {
-        ACCENT
-    } else {
-        ACCENT_DARK
-    }
+    crate::vendor::biz_theme::current(ui.ctx()).accent
 }
 
 /// Short gate status text and its colour.
@@ -114,30 +111,30 @@ fn card(state: &DesktopState, ui: &mut egui::Ui, index: usize) -> (bool, bool) {
     };
     let selected = state.selected_game == Some(index);
     let dark = ui.visuals().dark_mode;
-    let stroke = if selected {
-        egui::Stroke::new(1.5, accent(ui))
-    } else {
-        ui.visuals().widgets.noninteractive.bg_stroke
-    };
-    let frame = egui::Frame::new()
-        .fill(ui.visuals().extreme_bg_color)
-        .stroke(stroke)
-        .corner_radius(6.0)
-        .inner_margin(6.0);
-    let response = frame
-        .show(ui, |outer| {
-            // Fixed size: equal heights keep horizontal_wrapped's
-            // vertical centering a no-op (no stairstep), and the wrap
-            // keeps a one-card minimum width so the detail divider travels.
-            outer.allocate_ui_with_layout(
-                egui::vec2(CARD_W, CARD_H),
-                egui::Layout::top_down(egui::Align::Min),
-                |inner| card_body(state, inner, game, dark),
-            );
-        })
-        .response
-        .interact(egui::Sense::click())
-        .on_hover_cursor(egui::CursorIcon::PointingHand);
+    // The skin draws the frame (ornate double border on Baroque).
+    let palette = state.skin.palette();
+    let response = skin_card(ui, &palette, |outer| {
+        // Fixed size: equal heights keep horizontal_wrapped's
+        // vertical centering a no-op (no stairstep), and the wrap
+        // keeps a one-card minimum width so the detail divider travels.
+        outer.allocate_ui_with_layout(
+            egui::vec2(CARD_W, CARD_H),
+            egui::Layout::top_down(egui::Align::Min),
+            |inner| card_body(state, inner, game, dark),
+        );
+    })
+    .response
+    .interact(egui::Sense::click())
+    .on_hover_cursor(egui::CursorIcon::PointingHand);
+    if selected {
+        // Selection ring outside the skin's own frame, so both stay visible.
+        ui.painter().rect_stroke(
+            response.rect.expand(3.0),
+            6.0,
+            egui::Stroke::new(2.0, accent(ui)),
+            egui::StrokeKind::Outside,
+        );
+    }
     if selected && state.scroll_to_selected {
         response.scroll_to_me(None);
     }
@@ -216,10 +213,15 @@ pub(crate) fn detail(state: &mut DesktopState, ui: &mut egui::Ui) {
         ui.weak("Pick a game. Arrows move, Enter plays, / filters.");
         return;
     };
-    ui.heading(game.title.as_str());
-    ui.label(
-        egui::RichText::new(format!("{} / {}", game.kind.as_str(), game.group)).color(accent(ui)),
-    );
+    let palette = state.skin.palette();
+    skin_card(ui, &palette, |ui| {
+        ui.set_width(ui.available_width());
+        ui.heading(game.title.as_str());
+        ui.label(
+            egui::RichText::new(format!("{} / {}", game.kind.as_str(), game.group))
+                .color(accent(ui)),
+        );
+    });
     ui.add_space(4.0);
     let width = ui.available_width().min(420.0);
     thumb(state, ui, &game, egui::vec2(width, width * 9.0 / 16.0));
@@ -471,7 +473,12 @@ mod tests {
                 },
                 fixture(),
             );
-        crate::state::apply_theme(&harness.ctx, light);
+        let mut skin = crate::vendor::skins::SkinState::default();
+        if light {
+            skin.toggle_daylight();
+        }
+        harness.state_mut().skin = skin.clone();
+        crate::skin::apply(&harness.ctx, &skin);
         harness.run();
         harness.snapshot(name);
     }
