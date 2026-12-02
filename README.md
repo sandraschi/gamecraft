@@ -304,9 +304,9 @@ just web-serve     # http://127.0.0.1:11258/
 just web-verify    # headless boot, zero console errors, self-play must win
 ```
 
-Nineteen games across six categories (descriptions live in each game's
+Eighteen games across six categories (descriptions live in each game's
 `game.json`; the full playable list is the arcade index itself):
-**Calm puzzles** (bento, gassi, kintsugi, organ-builder, robot-sorting,
+**Calm puzzles** (bento, gassi, kintsugi, organ-builder,
 shadow-sculpture), **Puzzle** (minesweeper, sudoku classic/color/letters),
 **Board classics** (hnefatafl), **Seek and find** (hoshi, spot-the-difference,
 tidy-the-room, where-is-benny), **Worlds and sims** (kaffeehaus,

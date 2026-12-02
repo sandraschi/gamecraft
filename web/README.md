@@ -107,7 +107,6 @@ so remote play is unaffected; do not set `HOST=0.0.0.0` on a tailscale-served po
 | `bento` | Polyomino packing, generator plus independent solver | gate green incl. self-test; not yet hand-played |
 | `gassi` | Route memory with Benny in a stylized Alsergrund | gate green incl. self-test; not yet hand-played |
 | `organ-builder` | Orgelbauer: order pipes by ear so the organ plays a tune; WebAudio voice | gate green incl. self-test; sound; not yet hand-played |
-| `robot-sorting` | Boomy sorts parcels with first-match IF/THEN rules | gate green incl. self-test; not yet hand-played |
 
 The calm batch shares `games/_shared/` (no `game.json`, so the arcade and the
 verifier skip it): `gc.js` owns the hook contract, fixed-step loop, verify mode,
