@@ -35,7 +35,7 @@ pub struct GameDef {
 }
 
 /// All twelve depot games in plan order.
-pub const GAMES: [GameDef; 14] = [
+pub const GAMES: [GameDef; 13] = [
     GameDef {
         slug: "platformer",
         build: platformer::build_platformer,
@@ -79,10 +79,6 @@ pub const GAMES: [GameDef; 14] = [
     GameDef {
         slug: "maze",
         build: puzzle::build_maze,
-    },
-    GameDef {
-        slug: "talk-inventory",
-        build: puzzle::build_talk,
     },
     GameDef {
         slug: "chessboard-move",

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Grid games: Play no longer runs the demo.** The forge baked `autoplay = true` into Sokoban,
+  Sokoban Vault, Maze, Chessboard and Talk & Key, and the grid walker never checked for a demo
+  request. It now plays itself only with `GAMECRAFT_AUTOPLAY=1` (gate, Watch Demo) or the game
+  settings switch, and on screen at 4 moves a second instead of 20. Headless gates proved: each
+  demo wins, each Play run stays idle.
+- **Sokoban rebuilt.** Two hand-designed levels with real architecture (Warehouse 10x8 with a
+  dividing wall; Vault 12x10 with two rooms, a pillar block and a store room), drawn as text maps,
+  lit 3D walls, a three-quarter camera that fills the window, undo (U/Z/Backspace, pad X), restart
+  (R, pad Y), a moves/pushes HUD, crates turning gold on targets.
+- **Push-optimal Sokoban solver** (`gamecraft-sim::solve_sokoban_pushes`): search over crate
+  arrangements with the reachable player region, dead squares by backward pull search, frozen wall
+  pairs; the forge refuses any level it cannot solve (it caught an impossible first Vault draft).
+- **Removed Talk & Key** (`talk-inventory`) from the depot on request; the `talk` spec archetype
+  is still compiled for GameSpecs that ask for it.
+
 - **Desktop: craft menu bar and Help suite.** File, Edit, View, Insert, Game, Commands, Window,
   Help; shortcuts printed in the menus from one table that also drives the keys. Help has the
   five standard items plus a ten-page GameCraft Guide on making games (walkthrough, Godot from a

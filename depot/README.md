@@ -25,9 +25,9 @@ cargo run -p gamecraft-cli -- forge --all --out .
 | `breakout` | brick breaker | Left/Right | clear 20 bricks | 20 bricks in 538 frames |
 | `topdown-shooter` | twin-stick arena | WASD, autofire | destroy 9 enemies | 9 kills in 361 frames |
 | `tower-place` | tower defense | (pre-placed) | 8 kills, no leaks | 8 kills, 0 leaks in 504 frames |
-| `sokoban` | push-puzzle | Arrows | 3 crates on targets | solved in 18 moves |
+| `sokoban` | push-puzzle, Warehouse level 10x8 with inner walls | Arrows, U undo, R restart | 3 crates on targets | solved in 68 moves (13 pushes) |
+| `sokoban-vault` | push-puzzle, Vault level 12x10, two rooms and a store room | Arrows, U undo, R restart | 4 crates on targets | solved in 121 moves (23 pushes) |
 | `maze` | grid maze | Arrows | reach the exit | exit in 33 frames |
-| `talk-inventory` | NPC -> key -> door | Arrows | open the door | door opened in 45 frames |
 | `chessboard-move` | knight legality | Arrows aim, Space commit | land on all 4 targets | 4 legal hops |
 | `flight` | flight sim | Up/Down pitch | fly through 5 gates | 5 gates in 501 frames, autoplays |
 

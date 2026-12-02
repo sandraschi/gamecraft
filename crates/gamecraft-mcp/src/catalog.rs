@@ -113,7 +113,7 @@ pub fn godot_group(slug: &str) -> &'static str {
         "breakout" | "flappy" | "pong" | "runner" | "topdown-shooter" => "Arcade",
         "platformer" | "driving" | "flight" => "Action",
         "maze" | "sokoban" | "chessboard-move" | "tower-place" => "Puzzles",
-        "night-forest" | "snowy-mountain-pass" | "talk-inventory" => "Worlds",
+        "night-forest" | "snowy-mountain-pass" => "Worlds",
         _ => "Other",
     }
 }
