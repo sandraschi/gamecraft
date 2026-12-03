@@ -2,6 +2,30 @@
 
 ## Unreleased
 
+- **Board for agents.** The board model and its rules moved into `gamecraft_mcp::board`, shared
+  by the desktop, `gamecraft-cli board` (`show`, `move <card> <column>`, `idea <title>`,
+  `drop idea:N`, all with `--json`) and four registry commands (`board.show`, `board.move`,
+  `board.add_idea`, `board.remove_idea`), so MCP clients and the command palette get the same
+  board. A bare slug works when only one runtime has it; `maze` is reported as ambiguous.
+  The palette reloads the board after a `board.*` command.
+- **Make game from an idea.** Select a Godot idea on the board and press Make game: its title is
+  the prompt, run through the same model-to-spec-to-forge path as `gamecraft-cli new --prompt`
+  (model from Edit > Preferences) on a worker thread. When the game is written the idea leaves
+  the board and the new game is selected. `game.create` takes an optional `idea` (idea:N) and
+  removes it once the game exists, so agents close the loop too. three.js and Bevy ideas get a
+  disabled button with a pointer to their guide pages.
+- **craft-biz-ui is a real dependency.** The copied kanban, theme, widgets and skins are gone;
+  GameCraft takes `craft-biz-ui` from git (pinned rev). craft-biz now pulls `egui_gantt` from
+  git instead of a sibling-folder path, `theme::set_tokens` lets the kanban follow a skin, and a
+  `SkinState` with an empty app name never saves (tests). GameCraft now installs the suite fonts
+  (semibold family, DejaVu and emoji fallbacks); the library goldens were regenerated for that.
+- **Fix: same slug in two runtimes in the library.** Thumbnails and the cheat sheet cache were
+  keyed by slug, so Godot `maze` and Bevy `maze` could show each other's. Both are keyed by
+  `runtime/slug` now; new games also get their thumbnail after a rescan, not only at startup.
+- **GPU tests run without setup.** The rendering tests (snapshots, viewport, doc shots) leave out
+  DX12, whose WARP test device is lost on Goliath, and run on Vulkan, one at a time (parallel
+  device creation hung a run once); `WGPU_BACKEND` still wins when set. **`bevy_vrm` warning gone:** the planned dependency of the `vrm` feature is named in
+  `gamecraft-bevy` until the Nekomimi viewer's phase 2 wires it.
 - **Desktop screenshots.** `docs/screenshots/desktop-library.png`, `desktop-board.png` and
   `desktop-editor.png` are rendered offscreen from the real shell frame over the real depot by an
   ignored test (`cargo test -p gamecraft-desktop docshots -- --ignored`) and shown in the README.

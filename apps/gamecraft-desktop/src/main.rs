@@ -38,8 +38,9 @@ mod shortcuts;
 mod sidebar;
 mod skin;
 mod state;
+#[cfg(test)]
+mod test_gpu;
 mod textures;
-mod vendor;
 mod view;
 mod viewport;
 
@@ -104,7 +105,14 @@ impl eframe::App for DesktopState {
 impl DesktopState {
     /// One whole frame of the shell (the app's `ui`; tests and doc shots drive it too).
     pub(crate) fn frame(&mut self, ui: &mut egui::Ui) {
+        if !skin::ensure_fonts(ui.ctx()) {
+            return;
+        }
         skin::apply(ui.ctx(), &self.skin);
+        if self.thumbs_stale {
+            self.thumbs = state::load_thumbs(ui.ctx(), self.depot_games.as_slice());
+            self.thumbs_stale = false;
+        }
         view::top_bar(self, ui);
         sidebar::show(self, ui);
         let generation = self.layout_gen;
@@ -150,6 +158,10 @@ impl DesktopState {
         palette::window(self, ui.ctx());
         library::wheel_zoom(ui.ctx());
         self.poll_verify();
+        if board::poll_make(self) {
+            ui.ctx()
+                .request_repaint_after(std::time::Duration::from_millis(250));
+        }
         if self.verify_job.is_some() {
             ui.ctx()
                 .request_repaint_after(std::time::Duration::from_millis(250));

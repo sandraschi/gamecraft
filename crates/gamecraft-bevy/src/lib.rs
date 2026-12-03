@@ -22,6 +22,12 @@
 // Bevy systems receive `Res<T>` / `Query<..>` by value; that is the API, not a smell.
 #![allow(clippy::needless_pass_by_value)]
 
+// `vrm` feature: `bevy_vrm` is declared for the Nekomimi viewer's phase 2
+// (`bin/nekomimi.rs`), which is not wired yet. Naming it here keeps cargo's
+// unused-dependency check quiet without dropping the planned dependency.
+#[cfg(feature = "vrm")]
+use bevy_vrm as _;
+
 pub mod analysis;
 #[cfg(feature = "audio")]
 pub mod audio;

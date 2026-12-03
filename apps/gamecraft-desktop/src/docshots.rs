@@ -7,7 +7,7 @@
 //! cargo test -p gamecraft-desktop docshots -- --ignored
 //! ```
 //!
-//! On Goliath the DX12 test device reports `Device(Lost)`; set `WGPU_BACKEND=vulkan`.
+//! The device comes from `test_gpu` (no DX12, whose WARP test device is lost on Goliath).
 
 use crate::state::DesktopState;
 use std::path::PathBuf;
@@ -39,7 +39,9 @@ fn state() -> DesktopState {
 
 /// Render the shell in `mode` and write `docs/screenshots/<name>.png`.
 fn shot(name: &str, mode: crate::menu::Action) {
+    let _gpu = crate::test_gpu::serial();
     let mut harness = egui_kittest::Harness::builder()
+        .wgpu_setup(crate::test_gpu::setup())
         .with_size(SIZE)
         .build_ui_state(|ui, state: &mut DesktopState| state.frame(ui), state());
     let ctx = harness.ctx.clone();

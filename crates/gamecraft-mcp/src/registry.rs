@@ -8,6 +8,7 @@
 //!
 //! Ids are API: they are never renamed, only added.
 
+use crate::board_cmds::{board_add_idea, board_move, board_remove_idea, board_show};
 use crate::replay_cmds::{replay_info, replay_record, replay_verify};
 use crate::tools::{
     fail, tool_export_scene, tool_game_create, tool_game_list, tool_game_report, tool_game_verify,
@@ -200,7 +201,7 @@ const GAME_VERIFY: [ParamSpec; 4] = [
     ),
 ];
 
-const GAME_CREATE: [ParamSpec; 2] = [
+const GAME_CREATE: [ParamSpec; 3] = [
     p(
         "spec",
         "object",
@@ -213,6 +214,72 @@ const GAME_CREATE: [ParamSpec; 2] = [
         false,
         "Return the spec guide instead of building.",
     ),
+    p(
+        "idea",
+        "string",
+        false,
+        "Board idea this game makes (idea:N); removed from the board once the game exists.",
+    ),
+];
+
+const BOARD_ROOT: [ParamSpec; 1] = [p(
+    "root",
+    "string",
+    false,
+    "Repo folder; found from the working directory when omitted.",
+)];
+
+const BOARD_MOVE: [ParamSpec; 4] = [
+    p(
+        "card",
+        "string",
+        true,
+        "Card id from board.show: runtime/slug (godot/maze), a slug used by one runtime only, or idea:N.",
+    ),
+    ParamSpec {
+        name: "to",
+        kind: "string",
+        required: true,
+        help: "Target column. verified and approved need a passing gate; ideas only backlog or building.",
+        choices: &crate::board::COLUMNS,
+    },
+    ParamSpec {
+        name: "lane",
+        kind: "string",
+        required: false,
+        help: "Ideas only: move to this runtime's lane.",
+        choices: &["godot", "web", "bevy"],
+    },
+    BOARD_ROOT[0],
+];
+
+const BOARD_IDEA: [ParamSpec; 4] = [
+    p(
+        "title",
+        "string",
+        true,
+        "What the game is; also the prompt when it is made.",
+    ),
+    ParamSpec {
+        name: "lane",
+        kind: "string",
+        required: false,
+        help: "Runtime lane; godot by default.",
+        choices: &["godot", "web", "bevy"],
+    },
+    ParamSpec {
+        name: "column",
+        kind: "string",
+        required: false,
+        help: "backlog (default) or building.",
+        choices: &["backlog", "building"],
+    },
+    BOARD_ROOT[0],
+];
+
+const BOARD_CARD: [ParamSpec; 2] = [
+    p("card", "string", true, "Idea card id, idea:N."),
+    BOARD_ROOT[0],
 ];
 
 const TRELLIS: [ParamSpec; 6] = [
@@ -399,6 +466,46 @@ pub const COMMANDS: &[CommandSpec] = &[
         readonly: true,
         params: &PATH,
         body: replay_info,
+    },
+    CommandSpec {
+        id: "board.show",
+        label: "Show Board",
+        menu: "Board/Show",
+        shortcut: None,
+        summary: "The game board: Backlog, Building, Testing, Verified, Approved, with every game and idea.",
+        readonly: true,
+        params: &BOARD_ROOT,
+        body: board_show,
+    },
+    CommandSpec {
+        id: "board.move",
+        label: "Move Card",
+        menu: "Board/Move Card",
+        shortcut: None,
+        summary: "Move a game or idea to a column; Verified and Approved need a passing gate.",
+        readonly: false,
+        params: &BOARD_MOVE,
+        body: board_move,
+    },
+    CommandSpec {
+        id: "board.add_idea",
+        label: "Add Idea",
+        menu: "Board/Add Idea",
+        shortcut: None,
+        summary: "Put a game that does not exist yet on the board, in Backlog or Building.",
+        readonly: false,
+        params: &BOARD_IDEA,
+        body: board_add_idea,
+    },
+    CommandSpec {
+        id: "board.remove_idea",
+        label: "Remove Idea",
+        menu: "Board/Remove Idea",
+        shortcut: None,
+        summary: "Take an idea off the board.",
+        readonly: false,
+        params: &BOARD_CARD,
+        body: board_remove_idea,
     },
 ];
 

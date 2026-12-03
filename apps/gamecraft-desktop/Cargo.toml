@@ -11,6 +11,7 @@ gamecraft-commands = { workspace = true }
 gamecraft-godot = { workspace = true }
 gamecraft-gltf = { workspace = true }
 gamecraft-mcp = { path = "../../crates/gamecraft-mcp" }
+gamecraft-forge = { path = "../../crates/gamecraft-forge" }
 glam = { workspace = true }
 eframe = { version = "0.37", features = ["persistence"] }
 egui = "0.37"
@@ -21,6 +22,8 @@ gilrs = "0.11"
 image = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
+# Suite UI kit: kanban board, skins, theme tokens. Pinned; bump the rev to update.
+craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", rev = "b2282b57a34fc3510930319fa79f62346ae67e07", default-features = false }
 
 [dev-dependencies]
 # Golden PNG tests of the library screen (headless wgpu). Refresh with UPDATE_SNAPSHOTS=1.

@@ -1,22 +1,67 @@
-//! Skins: `DevCraft`'s skin engine (`vendor::skins`) wired into the shell.
+//! Skins: the craft suite's skin engine (`craft_biz_ui::skins`) wired into the shell.
 //!
 //! The skin owns the egui visuals, the backdrop painted behind the library and
 //! the board, the frame drawn around each game card and the colour tokens the
-//! kanban board reads. The default is Baroque Velvet & Gold on the Baroque Damask
-//! backdrop with Ornate Double Border frames. Daylight Studio is the light skin,
-//! so View > Interface Theme > Light switches to it and Dark switches back.
+//! kanban board reads (`craft_biz_ui::theme::set_tokens`). `GameCraft`'s default is
+//! Baroque Velvet & Gold on the Baroque Damask backdrop with Ornate Double Border
+//! frames. View > Interface Theme > Light goes to the skin's light partner
+//! (Daylight Studio, or Archive Paper from Archive Paper Night), Dark goes back.
 //!
-//! The choice persists in `%LOCALAPPDATA%\gamecraft\skin.json`.
+//! The choice persists in `%LOCALAPPDATA%\gamecraft\skin.json`. Test states use an
+//! empty app name, which never writes.
 
 use crate::state::DesktopState;
-use crate::vendor::biz_theme::{self, Tokens};
-use crate::vendor::skins::{self, SkinId, SkinPalette, SkinState};
+use craft_biz_ui::skins::{self, BackdropStyle, CardDecorStyle, SkinId, SkinState};
+use craft_biz_ui::theme;
+
+/// Folder under `%LOCALAPPDATA%` that holds `GameCraft`'s `skin.json`.
+const APP: &str = "gamecraft";
 
 /// Backdrop repaint interval while an animated backdrop is on.
 const BACKDROP_TICK: std::time::Duration = std::time::Duration::from_millis(120);
 
+/// Baroque Velvet & Gold with its damask backdrop and ornate frames, saving
+/// under `app` (empty: never saves).
+#[must_use]
+pub(crate) fn baroque(app: &str) -> SkinState {
+    SkinState {
+        skin: SkinId::BaroqueGold,
+        decor: CardDecorStyle::OrnateDoubleBorder,
+        last_dark: SkinId::BaroqueGold,
+        backdrop: BackdropStyle::BaroqueDamask,
+        app: app.to_string(),
+        ..SkinState::default()
+    }
+}
+
+/// The user's skin, or Baroque the first time (no `skin.json` yet).
+#[must_use]
+pub(crate) fn load() -> SkinState {
+    let base = std::env::var("LOCALAPPDATA").unwrap_or_else(|_| ".".to_string());
+    let file = std::path::Path::new(&base).join(APP).join("skin.json");
+    if file.exists() {
+        SkinState::load(APP)
+    } else {
+        baroque(APP)
+    }
+}
+
+/// Install the suite fonts (the kanban's semibold family, `DejaVu` and emoji
+/// fallbacks) once per context. Fonts take effect from the next frame, so this
+/// returns false on the frame that installs them: skip drawing that frame.
+pub(crate) fn ensure_fonts(ctx: &egui::Context) -> bool {
+    let id = egui::Id::unique("gamecraft_suite_fonts");
+    if ctx.data(|d| d.get_temp::<bool>(id)).unwrap_or(false) {
+        return true;
+    }
+    theme::install_fonts(ctx);
+    ctx.data_mut(|d| d.insert_temp(id, true));
+    ctx.request_repaint();
+    false
+}
+
 /// Apply a skin to the context: theme, visuals, readable weak text and the
-/// kanban tokens. Cheap enough to run every frame (`DevCraft` does).
+/// suite tokens the kanban reads. Cheap enough to run every frame.
 pub(crate) fn apply(ctx: &egui::Context, skin: &SkinState) {
     let palette = skin.palette();
     ctx.set_theme(if palette.is_light {
@@ -26,47 +71,11 @@ pub(crate) fn apply(ctx: &egui::Context, skin: &SkinState) {
     });
     skin.apply_to_ctx(ctx);
     // egui derives weak text by fading the main colour, which drops below
-    // readable contrast on the dark velvet; use the skin's own secondary text.
+    // readable contrast on dark velvet; use the skin's own secondary text.
     ctx.all_styles_mut(|style| {
         style.visuals.weak_text_color = Some(palette.text_secondary);
     });
-    biz_theme::set_skin_tokens(ctx, tokens(&palette));
-}
-
-/// Blend two colours, `t` = share of `b`.
-fn mix(a: egui::Color32, b: egui::Color32, t: f32) -> egui::Color32 {
-    let lerp = |x: u8, y: u8| -> u8 {
-        let v = f32::from(x) + (f32::from(y) - f32::from(x)) * t;
-        // Clamped to the u8 range first, so the cast cannot truncate or wrap.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let out = v.round().clamp(0.0, 255.0) as u8;
-        out
-    };
-    egui::Color32::from_rgb(lerp(a.r(), b.r()), lerp(a.g(), b.g()), lerp(a.b(), b.b()))
-}
-
-/// Kanban colour tokens derived from a skin palette.
-#[must_use]
-pub(crate) fn tokens(p: &SkinPalette) -> Tokens {
-    let dark = !p.is_light;
-    Tokens {
-        dark,
-        canvas: p.canvas,
-        surface: p.card_fill,
-        sunken: p.chassis,
-        text: p.text_primary,
-        text_weak: p.text_secondary,
-        border: p.card_border.gamma_multiply(0.55),
-        border_strong: p.accent_a,
-        accent: p.accent_a,
-        on_accent: if dark {
-            egui::Color32::from_rgb(16, 10, 6)
-        } else {
-            egui::Color32::WHITE
-        },
-        accent_soft: mix(p.card_fill, p.accent_a, 0.22),
-        shadow: egui::Color32::from_black_alpha(if dark { 150 } else { 50 }),
-    }
+    theme::set_tokens(ctx, palette.tokens());
 }
 
 /// Paint the skin's backdrop over the whole of `ui`. Call first in a panel.
@@ -96,13 +105,13 @@ pub(crate) fn backdrop(skin: &SkinState, ui: &egui::Ui) {
     }
 }
 
-/// Select a skin and remember it.
+/// Select a skin (the engine saves it).
 pub(crate) fn select(state: &mut DesktopState, id: SkinId) {
     state.skin.select(id);
     after_change(state);
 }
 
-/// Dark or light: Daylight Studio is the light skin; dark returns to the last dark one.
+/// Dark or light: light goes to the skin's light partner, dark back to the last dark skin.
 pub(crate) fn set_light(state: &mut DesktopState, light: bool) {
     if state.skin.palette().is_light != light {
         state.skin.toggle_daylight();
@@ -110,7 +119,7 @@ pub(crate) fn set_light(state: &mut DesktopState, light: bool) {
     after_change(state);
 }
 
-/// Keep `state.light` in step with the skin and persist it (tests never write).
+/// Keep `state.light` in step with the skin and persist it.
 fn after_change(state: &mut DesktopState) {
     state.light = state.skin.palette().is_light;
     state.skin.save();
@@ -157,12 +166,11 @@ pub(crate) fn window(state: &mut DesktopState, ctx: &egui::Context) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::vendor::skins::{BackdropStyle, CardDecorStyle};
     use egui_kittest::kittest::Queryable;
 
     #[test]
     fn default_skin_is_baroque_with_damask_and_ornate_frames() {
-        let skin = SkinState::default();
+        let skin = baroque("");
         assert_eq!(skin.skin, SkinId::BaroqueGold);
         assert_eq!(skin.backdrop, BackdropStyle::BaroqueDamask);
         assert_eq!(skin.decor, CardDecorStyle::OrnateDoubleBorder);
@@ -170,25 +178,12 @@ mod tests {
     }
 
     #[test]
-    fn tokens_follow_the_palette() {
-        let p = SkinState::default().palette();
-        let t = tokens(&p);
-        assert!(t.dark);
-        assert_eq!(t.surface, p.card_fill);
-        assert_eq!(t.accent, p.accent_a);
-        assert_eq!(t.text, p.text_primary);
-        // The soft accent sits between the card fill and the gold.
-        assert_ne!(t.accent_soft, p.card_fill);
-        assert_ne!(t.accent_soft, p.accent_a);
-    }
-
-    #[test]
     fn apply_sets_visuals_and_board_tokens() {
         let ctx = egui::Context::default();
-        let skin = SkinState::default();
+        let skin = baroque("");
         apply(&ctx, &skin);
         let p = skin.palette();
-        assert_eq!(biz_theme::current(&ctx).accent, p.accent_a);
+        assert_eq!(theme::current(&ctx).accent, p.accent_a);
         let visuals = ctx.global_style().visuals.clone();
         assert!(visuals.dark_mode);
         assert_eq!(visuals.panel_fill, p.canvas);
@@ -196,14 +191,15 @@ mod tests {
     }
 
     #[test]
-    fn light_and_dark_round_trip_through_daylight() {
+    fn light_and_dark_round_trip() {
         let mut state = DesktopState::from_text(
             "[gd_scene format=3]\n\n[node name=\"Root\" type=\"Node3D\"]\n",
             "uid://skin",
         );
+        assert!(state.skin.app.is_empty(), "test state must never save");
         set_light(&mut state, true);
         assert!(state.light);
-        assert_eq!(state.skin.skin, SkinId::DaylightStudio);
+        assert!(state.skin.palette().is_light);
         set_light(&mut state, false);
         assert!(!state.light);
         assert_eq!(state.skin.skin, SkinId::BaroqueGold);
@@ -214,7 +210,7 @@ mod tests {
         let mut harness = egui_kittest::Harness::builder()
             .with_size(egui::vec2(400.0, 300.0))
             .build_ui(|ui| {
-                let skin = SkinState::default();
+                let skin = baroque("");
                 apply(ui.ctx(), &skin);
                 backdrop(&skin, ui);
                 ui.label("on velvet");

@@ -556,7 +556,9 @@ material_override = SubResource("red")
         }
         let mut state = DesktopState::from_text(SCENE, "uid://viewport-test");
         state.scene_path = Some(dir.join("scene.tscn"));
+        let _gpu = crate::test_gpu::serial();
         let mut harness = egui_kittest::Harness::builder()
+            .wgpu_setup(crate::test_gpu::setup())
             .with_size(egui::vec2(480.0, 360.0))
             .build_ui_state(
                 |ui, state: &mut DesktopState| draw_viewport(state, ui),
@@ -607,7 +609,9 @@ material_override = SubResource("red")
         assert!(scene.contains("orm_texture"), "scene patch applied");
         let mut state = DesktopState::from_text(&scene, "uid://viewport-pbr");
         state.scene_path = Some(dir.join("scene.tscn"));
+        let _gpu = crate::test_gpu::serial();
         let mut harness = egui_kittest::Harness::builder()
+            .wgpu_setup(crate::test_gpu::setup())
             .with_size(egui::vec2(480.0, 360.0))
             .build_ui_state(
                 |ui, state: &mut DesktopState| draw_viewport(state, ui),

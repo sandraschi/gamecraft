@@ -4,7 +4,7 @@
 //! Esc in the filter clears it. Double-click a card to play.
 
 use crate::state::{DepotGame, DesktopState, GameKind};
-use crate::vendor::skins::skin_card;
+use craft_biz_ui::skins::skin_card;
 
 /// Card width in points (thumbnail is 16:9 inside it).
 const CARD_W: f32 = 196.0;
@@ -41,7 +41,7 @@ pub(crate) fn filter_box(state: &mut DesktopState, ui: &mut egui::Ui, width: f32
 
 /// The skin's accent (gold on Baroque), read from the tokens the skin sets each frame.
 fn accent(ui: &egui::Ui) -> egui::Color32 {
-    crate::vendor::biz_theme::current(ui.ctx()).accent
+    craft_biz_ui::theme::current(ui.ctx()).accent
 }
 
 /// Short gate status text and its colour.
@@ -71,7 +71,10 @@ fn status(game: &DepotGame, dark: bool) -> (String, egui::Color32) {
 
 /// Thumbnail, or a quiet placeholder with the slug, at an exact size.
 fn thumb(state: &DesktopState, ui: &mut egui::Ui, game: &DepotGame, size: egui::Vec2) {
-    if let Some(t) = state.thumbs.get(game.slug.as_str()) {
+    if let Some(t) = state
+        .thumbs
+        .get(gamecraft_mcp::board::game_id(game).as_str())
+    {
         ui.add(
             egui::Image::new(&t.texture)
                 .fit_to_exact_size(size)
@@ -455,7 +458,7 @@ mod tests {
         // sidebar when the sidebar is open, and the sidebar is not part of this shot).
         state.sidebar_open = false;
         state.sheet = Some((
-            "where-is-benny".to_string(),
+            "web/where-is-benny".to_string(),
             "# Where is Benny?: cheat sheet\n\n| What | Value |\n| Click | find the GSD |"
                 .to_string(),
         ));
@@ -464,16 +467,21 @@ mod tests {
 
     /// Render the library screen in one theme and compare with the golden PNG.
     fn snapshot(light: bool, name: &str) {
+        let _gpu = crate::test_gpu::serial();
         let mut harness = egui_kittest::Harness::builder()
+            .wgpu_setup(crate::test_gpu::setup())
             .with_size(egui::vec2(1080.0, 620.0))
             .build_ui_state(
                 |ui, state: &mut DesktopState| {
+                    if !crate::skin::ensure_fonts(ui.ctx()) {
+                        return;
+                    }
                     egui::containers::Panel::right("game_detail").show(ui, |ui| detail(state, ui));
                     egui::containers::CentralPanel::default().show(ui, |ui| grid(state, ui));
                 },
                 fixture(),
             );
-        let mut skin = crate::vendor::skins::SkinState::default();
+        let mut skin = crate::skin::baroque("");
         if light {
             skin.toggle_daylight();
         }
@@ -481,6 +489,26 @@ mod tests {
         crate::skin::apply(&harness.ctx, &skin);
         harness.run();
         harness.snapshot(name);
+    }
+
+    /// Godot and Bevy both ship a `maze`: one game's cached cheat sheet must not
+    /// be shown for the other.
+    #[test]
+    fn same_slug_in_two_runtimes_keeps_its_own_cheat_sheet() {
+        let mut state = fixture();
+        state.depot_games = vec![
+            game(GameKind::Godot, "maze", "Maze", "Puzzles", None),
+            game(GameKind::Bevy, "maze", "Maze", "Puzzles", None),
+        ];
+        state.selected_game = Some(0);
+        state.sheet = Some(("godot/maze".to_string(), "godot sheet".to_string()));
+        assert_eq!(state.cheatsheet().as_deref(), Some("godot sheet"));
+        state.selected_game = Some(1);
+        assert_ne!(state.cheatsheet().as_deref(), Some("godot sheet"));
+        assert_eq!(
+            state.sheet.as_ref().map(|(key, _)| key.as_str()),
+            Some("bevy/maze")
+        );
     }
 
     #[test]

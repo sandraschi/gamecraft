@@ -1,64 +1,40 @@
 //! Board mode (F4): the games as a kanban board, one swimlane per runtime.
 //!
-//! Columns follow how a game gets made here:
-//! Backlog (ideas and parked games), Building (never gated), Testing (gate
-//! failing), Verified (gate passing) and Approved (played by hand and signed off).
-//! A game's column comes from its last gate result unless it was placed by hand,
-//! and the workflow rules keep a hand placement honest: nothing reaches Verified
-//! or Approved without a passing gate, and a game placed there drops back to its
-//! gate column as soon as the gate fails. Ideas are cards without a game yet;
-//! they live in Backlog or Building until one is made.
+//! The model and its rules live in `gamecraft_mcp::board`, shared with
+//! `gamecraft-cli board` and the `board.*` registry commands (MCP too): columns
+//! Backlog, Building, Testing, Verified, Approved; a game's column follows its
+//! gate unless placed by hand; nothing reaches Verified or Approved without a
+//! passing gate. This file is the view: the craft suite's kanban widget
+//! (`craft_biz_ui::kanban`), undo, idea editing and Make Game.
 //!
-//! Hand placements and ideas persist in `board.json` at the repo root, so agents
-//! can read the plan too. The board widget is craft-biz's (`vendor::kanban`).
+//! Make Game turns a Godot idea into a game: the idea's title goes to the model
+//! as the prompt (the same path as `gamecraft-cli new --prompt`), and once the
+//! game is written the idea leaves the board and the new game's card takes its
+//! place. three.js and Bevy games are written by hand or by an agent (Help).
 
 use crate::state::{DepotGame, DesktopState, GameKind};
-use crate::vendor::biz_theme::Tone;
-use crate::vendor::kanban::{self, Card, Column, Event, Lane};
-use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use craft_biz_ui::kanban::{self, Card, Column, Event, Lane};
+use craft_biz_ui::Tone;
+use gamecraft_mcp::board::{
+    self as model, BoardFile, APPROVED, BACKLOG, BUILDING, TESTING, VERIFIED,
+};
 use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, TryRecvError};
 
-/// Ideas and parked games.
-pub(crate) const BACKLOG: &str = "backlog";
-/// Made, never gated.
-pub(crate) const BUILDING: &str = "building";
-/// Gate failing.
-pub(crate) const TESTING: &str = "testing";
-/// Gate passing.
-pub(crate) const VERIFIED: &str = "verified";
-/// Gate passing and signed off by hand.
-pub(crate) const APPROVED: &str = "approved";
-
-/// Prefix of idea card ids (games use their slug).
-const IDEA: &str = "idea:";
-/// File name of the persisted board, at the repo root.
-const BOARD_FILE: &str = "board.json";
 /// Undo depth.
 const UNDO_CAP: usize = 32;
 
-/// A game that does not exist yet.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct Idea {
-    /// Stable number, unique within the board.
-    pub(crate) id: u32,
-    /// What the game is.
-    pub(crate) title: String,
-    /// Runtime lane (`godot`, `web`, `bevy`).
-    pub(crate) lane: String,
-    /// [`BACKLOG`] or [`BUILDING`].
-    pub(crate) column: String,
-}
-
-/// What `board.json` holds.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct BoardFile {
-    /// Game slug to the column it was placed in by hand.
-    #[serde(default)]
-    pub(crate) placed: BTreeMap<String, String>,
-    /// Ideas, in card order.
-    #[serde(default)]
-    pub(crate) ideas: Vec<Idea>,
+/// A game being made from an idea on a worker thread.
+#[derive(Debug)]
+pub(crate) struct MakeJob {
+    /// The idea being made.
+    idea: u32,
+    /// Its title, for status lines.
+    title: String,
+    /// Godot slugs before the run, to find the new game afterwards.
+    before: Vec<String>,
+    /// The generator's summary, or why it failed.
+    rx: Receiver<Result<String, String>>,
 }
 
 /// Board view state: the file, where it lives, undo, selection, idea editing.
@@ -66,118 +42,57 @@ pub(crate) struct BoardFile {
 pub(crate) struct BoardState {
     /// Current placements and ideas.
     pub(crate) file: BoardFile,
-    /// Where it is saved (`None` in tests or outside the repo).
-    pub(crate) path: Option<PathBuf>,
+    /// Repo root `board.json` lives in (`None` in tests or outside the repo).
+    pub(crate) root: Option<PathBuf>,
     /// Earlier versions for Ctrl+Z on the board.
     undo: Vec<BoardFile>,
     /// Selected card id.
     pub(crate) selected: Option<String>,
     /// Title being typed for a new idea.
     pub(crate) draft: String,
+    /// Idea being made into a game, if any.
+    pub(crate) make: Option<MakeJob>,
 }
 
 impl BoardState {
     /// Load `board.json` from the repo root, or start empty.
     #[must_use]
     pub(crate) fn load() -> Self {
-        let path = gamecraft_mcp::catalog::find_root(None).map(|root| root.join(BOARD_FILE));
-        let file = path
-            .as_ref()
-            .and_then(|p| std::fs::read_to_string(p).ok())
-            .and_then(|text| serde_json::from_str(text.as_str()).ok())
-            .unwrap_or_default();
+        let root = gamecraft_mcp::catalog::find_root(None);
+        let file = root.as_deref().map_or_default(model::load);
         Self {
             file,
-            path,
+            root,
             ..Self::default()
         }
     }
 
+    /// Re-read `board.json` (after a palette `board.*` command), keeping the selection.
+    pub(crate) fn reload(&mut self) {
+        if let Some(root) = &self.root {
+            self.file = model::load(root);
+        }
+    }
+
     /// Remember the current file for undo, then let `change` edit it.
-    fn edit(&mut self, change: impl FnOnce(&mut BoardFile)) {
+    fn edit<R>(&mut self, change: impl FnOnce(&mut BoardFile) -> R) -> R {
         let before = self.file.clone();
-        change(&mut self.file);
+        let out = change(&mut self.file);
         if self.file != before {
             self.undo.push(before);
             if self.undo.len() > UNDO_CAP {
                 self.undo.remove(0);
             }
         }
+        out
     }
 
-    /// Write `board.json`; returns an error line for the status bar.
+    /// Write `board.json`.
     fn save(&self) -> Result<(), String> {
-        let Some(path) = &self.path else {
-            return Ok(());
-        };
-        let mut text = serde_json::to_string_pretty(&self.file).map_err(|e| e.to_string())?;
-        text.push('\n');
-        std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
+        self.root
+            .as_deref()
+            .map_or(Ok(()), |root| model::save(root, &self.file))
     }
-
-    /// Next free idea number.
-    fn next_idea_id(&self) -> u32 {
-        self.file
-            .ideas
-            .iter()
-            .map(|i| i.id)
-            .max()
-            .map_or(1, |m| m.saturating_add(1))
-    }
-}
-
-/// Card id of a game: runtime and slug. Slugs repeat across runtimes (Godot and
-/// Bevy both have `maze`) and the board needs one widget id per card.
-#[must_use]
-pub(crate) fn game_id(game: &DepotGame) -> String {
-    format!("{}/{}", game.kind.as_str(), game.slug)
-}
-
-/// The column a game's gate result puts it in.
-#[must_use]
-pub(crate) fn gate_column(game: &DepotGame) -> &'static str {
-    match &game.verify {
-        None => BUILDING,
-        Some(v) if v.pass => VERIFIED,
-        Some(_) => TESTING,
-    }
-}
-
-/// Does the game's last gate pass?
-fn passes(game: &DepotGame) -> bool {
-    game.verify.as_ref().is_some_and(|v| v.pass)
-}
-
-/// The workflow rule. `idea`: the card has no game yet; `pass`: its gate passes.
-///
-/// # Errors
-/// The reason the move is refused, shown on the board and in the status bar.
-pub(crate) fn allow(idea: bool, pass: bool, to: &str) -> Result<(), String> {
-    if idea {
-        return match to {
-            BACKLOG | BUILDING => Ok(()),
-            _ => Err("An idea has no game yet. Make it first (Help > Making a new game).".into()),
-        };
-    }
-    match to {
-        VERIFIED | APPROVED if !pass => {
-            Err("Only a game with a passing gate goes here. Run tests first.".into())
-        }
-        BACKLOG | BUILDING | TESTING | VERIFIED | APPROVED => Ok(()),
-        _ => Err(format!("unknown column {to}")),
-    }
-}
-
-/// The column a game shows in: its hand placement while the rules still allow
-/// it, otherwise its gate column.
-#[must_use]
-pub(crate) fn column_for(game: &DepotGame, file: &BoardFile) -> String {
-    file.placed
-        .get(game_id(game).as_str())
-        .or_else(|| file.placed.get(game.slug.as_str()))
-        .filter(|col| allow(false, passes(game), col.as_str()).is_ok())
-        .cloned()
-        .unwrap_or_else(|| gate_column(game).to_string())
 }
 
 /// Board columns.
@@ -213,9 +128,15 @@ fn tone(column: &str) -> Tone {
     }
 }
 
-/// Every card: games first (catalog order), then ideas.
+/// Every card: games first (catalog order), then ideas. `making` marks the idea
+/// being made.
 #[must_use]
-pub(crate) fn cards(games: &[DepotGame], file: &BoardFile, filter: &str) -> Vec<Card> {
+pub(crate) fn cards(
+    games: &[DepotGame],
+    file: &BoardFile,
+    filter: &str,
+    making: Option<u32>,
+) -> Vec<Card> {
     let needle = filter.trim().to_lowercase();
     let hit = |text: &str| needle.is_empty() || text.to_lowercase().contains(needle.as_str());
     let mut out = Vec::new();
@@ -223,7 +144,7 @@ pub(crate) fn cards(games: &[DepotGame], file: &BoardFile, filter: &str) -> Vec<
         if !(hit(game.title.as_str()) || hit(game.slug.as_str()) || hit(game.group.as_str())) {
             continue;
         }
-        let column = column_for(game, file);
+        let column = model::column_for(game, file);
         let badge = match &game.verify {
             Some(v) if v.pass => Some(("gate passed".to_string(), Tone::Ok)),
             Some(_) => Some(("gate failed".to_string(), Tone::Danger)),
@@ -236,7 +157,7 @@ pub(crate) fn cards(games: &[DepotGame], file: &BoardFile, filter: &str) -> Vec<
             }
         }
         out.push(Card {
-            id: game_id(game),
+            id: model::game_id(game),
             lane: game.kind.as_str().to_string(),
             key: game.slug.clone(),
             title: game.title.clone(),
@@ -259,22 +180,18 @@ pub(crate) fn cards(games: &[DepotGame], file: &BoardFile, filter: &str) -> Vec<
             continue;
         }
         out.push(Card {
-            id: format!("{IDEA}{}", idea.id),
+            id: model::idea_card(idea.id),
             column: idea.column.clone(),
             lane: idea.lane.clone(),
             key: format!("IDEA-{}", idea.id),
             title: idea.title.clone(),
             tags: vec![("idea".to_string(), Tone::Violet)],
             accent: Tone::Violet,
+            badge: (making == Some(idea.id)).then(|| ("making".to_string(), Tone::Warn)),
             ..Card::default()
         });
     }
     out
-}
-
-/// Idea number of a card id, if it is an idea.
-fn idea_id(card: &str) -> Option<u32> {
-    card.strip_prefix(IDEA).and_then(|n| n.parse().ok())
 }
 
 /// Turn one board event into a change. Returns a status line, if any.
@@ -283,32 +200,9 @@ pub(crate) fn apply(board: &mut BoardState, games: &[DepotGame], event: &Event) 
         Event::Moved {
             card, to, to_lane, ..
         } => {
-            if let Some(id) = idea_id(card) {
-                let (to, lane) = (to.clone(), to_lane.clone());
-                board.edit(|f| {
-                    if let Some(idea) = f.ideas.iter_mut().find(|i| i.id == id) {
-                        idea.column = to;
-                        if !lane.is_empty() {
-                            idea.lane = lane;
-                        }
-                    }
-                });
-                return Some(format!("idea moved to {to_lane} / {}", event_to(event)));
-            }
-            let game = games.iter().find(|g| game_id(g) == *card)?;
-            // A game's lane is its runtime; only the column moves.
-            let auto = gate_column(game);
-            let (key, slug, to) = (card.clone(), game.slug.clone(), to.clone());
-            board.edit(|f| {
-                // A placement saved before ids carried the runtime is keyed by slug.
-                f.placed.remove(slug.as_str());
-                if to == auto {
-                    f.placed.remove(key.as_str());
-                } else {
-                    f.placed.insert(key, to);
-                }
-            });
-            Some(format!("{} moved to {}", game.title, event_to(event)))
+            let lane = (!to_lane.is_empty()).then_some(to_lane.as_str());
+            let moved = board.edit(|f| model::move_card(games, f, card, to, lane));
+            Some(moved.unwrap_or_else(|reason| reason))
         }
         Event::Refused { reason, .. } => Some(reason.clone()),
         Event::Select(id) => {
@@ -316,32 +210,19 @@ pub(crate) fn apply(board: &mut BoardState, games: &[DepotGame], event: &Event) 
             None
         }
         Event::Add { column, lane } => {
-            let id = board.next_idea_id();
             let title = if board.draft.trim().is_empty() {
-                format!("New idea {id}")
+                format!("New idea {}", model::next_idea_id(&board.file))
             } else {
                 board.draft.trim().to_string()
             };
-            let column = if allow(true, false, column).is_ok() {
-                column.clone()
-            } else {
-                BACKLOG.to_string()
-            };
             let lane = if lane.is_empty() {
-                GameKind::Godot.as_str().to_string()
+                GameKind::Godot.as_str()
             } else {
-                lane.clone()
+                lane.as_str()
             };
-            board.edit(|f| {
-                f.ideas.push(Idea {
-                    id,
-                    title,
-                    lane,
-                    column,
-                });
-            });
+            let id = board.edit(|f| model::add_idea(f, title.as_str(), lane, column));
             board.draft.clear();
-            board.selected = Some(format!("{IDEA}{id}"));
+            board.selected = Some(model::idea_card(id));
             Some("idea added".to_string())
         }
         Event::Undo => {
@@ -353,12 +234,112 @@ pub(crate) fn apply(board: &mut BoardState, games: &[DepotGame], event: &Event) 
     }
 }
 
-/// Target column of a move event, for status text.
-fn event_to(event: &Event) -> &str {
-    match event {
-        Event::Moved { to, .. } => to.as_str(),
-        _ => "",
+/// The model settings from App settings, resolved the way `gamecraft-cli new` does.
+fn llm_config(
+    cfg: &gamecraft_core::config::AppConfig,
+) -> Result<gamecraft_forge::llm::LlmConfig, String> {
+    let model = cfg.effective_model();
+    let mut config = if cfg.provider == "auto" || cfg.provider.trim().is_empty() {
+        gamecraft_forge::llm::auto(model)?
+    } else {
+        gamecraft_forge::llm::LlmConfig::new(cfg.provider.as_str(), model)?
+    };
+    if !cfg.ollama_endpoint.trim().is_empty() {
+        config = config.at(cfg.ollama_endpoint.as_str());
     }
+    Ok(config)
+}
+
+/// Start making the selected Godot idea into a game on a worker thread.
+fn make_game(state: &mut DesktopState, id: u32) {
+    if state.board.make.is_some() {
+        state.status = "a game is already being made".to_string();
+        return;
+    }
+    let Some(idea) = state.board.file.ideas.iter().find(|i| i.id == id).cloned() else {
+        return;
+    };
+    let Some(root) = state.board.root.clone() else {
+        state.status = "no GameCraft repo found; set GAMECRAFT_ROOT".to_string();
+        return;
+    };
+    let config = match llm_config(&state.app_cfg) {
+        Ok(config) => config,
+        Err(reason) => {
+            state.status = format!("no model to make it with: {reason} (Edit > Preferences)");
+            return;
+        }
+    };
+    let before = godot_slugs(&state.depot_games);
+    let (tx, rx) = std::sync::mpsc::channel();
+    let prompt = idea.title.clone();
+    std::thread::spawn(move || {
+        let _ = tx.send(gamecraft_forge::create::generate(
+            prompt.as_str(),
+            &config,
+            root.as_path(),
+        ));
+    });
+    state.status = format!(
+        "making '{}' (model writes a spec, then the forge builds and replays it)",
+        idea.title
+    );
+    state.board.make = Some(MakeJob {
+        idea: id,
+        title: idea.title,
+        before,
+        rx,
+    });
+}
+
+/// Godot game slugs, to spot the one a run adds.
+fn godot_slugs(games: &[DepotGame]) -> Vec<String> {
+    games
+        .iter()
+        .filter(|g| g.kind == GameKind::Godot)
+        .map(|g| g.slug.clone())
+        .collect()
+}
+
+/// Pick up a finished Make Game: on success the idea leaves the board and the
+/// new game is selected. Returns true while one is still running.
+pub(crate) fn poll_make(state: &mut DesktopState) -> bool {
+    let Some(job) = &state.board.make else {
+        return false;
+    };
+    let result = match job.rx.try_recv() {
+        Ok(result) => result,
+        Err(TryRecvError::Empty) => return true,
+        Err(TryRecvError::Disconnected) => {
+            Err("the generator thread ended without a result".into())
+        }
+    };
+    let Some(job) = state.board.make.take() else {
+        return false;
+    };
+    match result {
+        Ok(summary) => {
+            state.rediscover();
+            let new = state
+                .depot_games
+                .iter()
+                .position(|g| g.kind == GameKind::Godot && !job.before.contains(&g.slug));
+            state.board.edit(|f| model::remove_idea(f, job.idea));
+            if let Err(reason) = state.board.save() {
+                state.status = reason;
+                return false;
+            }
+            if let Some(index) = new {
+                state.load_depot(index);
+                state.board.selected = state.depot_games.get(index).map(model::game_id);
+            }
+            state.status = format!("made '{}': {summary}", job.title);
+        }
+        Err(reason) => {
+            state.status = format!("could not make '{}': {reason}", job.title);
+        }
+    }
+    false
 }
 
 /// Header row: counts, the idea editor and the selected idea's controls.
@@ -367,7 +348,7 @@ fn header(state: &mut DesktopState, ui: &mut egui::Ui) {
     let approved = state
         .depot_games
         .iter()
-        .filter(|g| column_for(g, &state.board.file) == APPROVED)
+        .filter(|g| model::column_for(g, &state.board.file) == APPROVED)
         .count();
     ui.horizontal_wrapped(|row| {
         row.heading("Board");
@@ -390,18 +371,45 @@ fn header(state: &mut DesktopState, ui: &mut egui::Ui) {
             };
             handle(state, &event);
         }
-        if let Some(id) = state.board.selected.as_deref().and_then(idea_id) {
-            row.separator();
-            if let Some(idea) = state.board.file.ideas.iter().find(|i| i.id == id) {
-                row.label(egui::RichText::new(idea.title.as_str()).strong());
-            }
-            if row.button("Delete idea").clicked() {
-                state.board.edit(|f| f.ideas.retain(|i| i.id != id));
-                state.board.selected = None;
-                save(state);
-            }
+        if let Some(id) = state.board.selected.as_deref().and_then(model::idea_id) {
+            idea_controls(state, row, id);
         }
     });
+}
+
+/// Title, Make Game and Delete for the selected idea.
+fn idea_controls(state: &mut DesktopState, row: &mut egui::Ui, id: u32) {
+    let Some(idea) = state.board.file.ideas.iter().find(|i| i.id == id).cloned() else {
+        return;
+    };
+    row.separator();
+    row.label(egui::RichText::new(idea.title.as_str()).strong());
+    let making = state.board.make.is_some();
+    let godot = idea.lane == GameKind::Godot.as_str();
+    let tip = if godot {
+        "The model writes a GameSpec from this title, the forge builds it and replays it to the goal. Uses the model in Edit > Preferences."
+    } else {
+        "Only Godot games are made from a prompt. three.js and Bevy games are written by hand or by an agent: Help > GameCraft Guide."
+    };
+    if row
+        .add_enabled(godot && !making, egui::Button::new("Make game"))
+        .on_hover_text(tip)
+        .on_disabled_hover_text(tip)
+        .clicked()
+    {
+        make_game(state, id);
+    }
+    if making {
+        row.spinner();
+    }
+    if row
+        .add_enabled(!making, egui::Button::new("Delete idea"))
+        .clicked()
+    {
+        state.board.edit(|f| model::remove_idea(f, id));
+        state.board.selected = None;
+        save(state);
+    }
 }
 
 /// Save after a change and report a failure in the status bar.
@@ -419,7 +427,11 @@ fn handle(state: &mut DesktopState, event: &Event) {
     }
     match event {
         Event::Select(id) | Event::Open(id) => {
-            if let Some(index) = state.depot_games.iter().position(|g| game_id(g) == *id) {
+            if let Some(index) = state
+                .depot_games
+                .iter()
+                .position(|g| model::game_id(g) == *id)
+            {
                 if state.selected_game != Some(index) {
                     state.load_depot(index);
                 }
@@ -443,16 +455,20 @@ pub(crate) fn show(state: &mut DesktopState, ui: &mut egui::Ui) {
     ui.add_space(6.0);
     let columns = columns();
     let lanes = lanes();
+    let making = state.board.make.as_ref().map(|j| j.idea);
     let cards = cards(
         state.depot_games.as_slice(),
         &state.board.file,
         state.depot_filter.as_str(),
+        making,
     );
     let games = state.depot_games.clone();
     let rule = move |card: &Card, to: &str| {
-        let idea = idea_id(card.id.as_str()).is_some();
-        let pass = games.iter().any(|g| game_id(g) == card.id && passes(g));
-        allow(idea, pass, to)
+        let idea = model::idea_id(card.id.as_str()).is_some();
+        let pass = games
+            .iter()
+            .any(|g| model::game_id(g) == card.id && model::passes(g));
+        model::allow(idea, pass, to)
     };
     let selected = state.board.selected.clone();
     let events = egui::ScrollArea::both()
@@ -475,7 +491,7 @@ pub(crate) fn show(state: &mut DesktopState, ui: &mut egui::Ui) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use egui_kittest::kittest::Queryable;
+    use egui_kittest::kittest::{NodeT, Queryable};
     use gamecraft_mcp::catalog::VerifySummary;
 
     fn game(slug: &str, verify: Option<bool>) -> DepotGame {
@@ -508,40 +524,18 @@ mod tests {
     }
 
     #[test]
-    fn gate_decides_the_default_column() {
-        let file = BoardFile::default();
-        assert_eq!(column_for(&game("a", None), &file), BUILDING);
-        assert_eq!(column_for(&game("b", Some(false)), &file), TESTING);
-        assert_eq!(column_for(&game("c", Some(true)), &file), VERIFIED);
-    }
-
-    #[test]
-    fn rules_guard_verified_and_approved() {
-        assert!(allow(false, false, APPROVED).is_err());
-        assert!(allow(false, false, VERIFIED).is_err());
-        assert!(allow(false, true, APPROVED).is_ok());
-        assert!(allow(false, false, BACKLOG).is_ok());
-        assert!(allow(true, true, TESTING).is_err());
-        assert!(allow(true, false, BUILDING).is_ok());
-    }
-
-    #[test]
-    fn approval_drops_back_when_the_gate_fails() {
-        let mut file = BoardFile::default();
-        file.placed.insert("c".into(), APPROVED.into());
-        assert_eq!(column_for(&game("c", Some(true)), &file), APPROVED);
-        assert_eq!(column_for(&game("c", Some(false)), &file), TESTING);
-    }
-
-    #[test]
-    fn moving_back_to_the_gate_column_clears_the_placement() {
-        let games = vec![game("c", Some(true))];
+    fn moves_and_undo_go_through_the_shared_rules() {
+        let games = vec![game("c", Some(true)), game("a", None)];
         let mut board = BoardState::default();
         apply(&mut board, &games, &moved("godot/c", APPROVED));
         assert_eq!(
             board.file.placed.get("godot/c").map(String::as_str),
             Some(APPROVED)
         );
+        // Refused by the shared rule: no passing gate.
+        let line = apply(&mut board, &games, &moved("godot/a", APPROVED));
+        assert!(line.is_some_and(|l| l.contains("passing gate")));
+        assert!(!board.file.placed.contains_key("godot/a"));
         apply(&mut board, &games, &moved("godot/c", VERIFIED));
         assert!(board.file.placed.is_empty());
         apply(&mut board, &games, &Event::Undo);
@@ -562,44 +556,88 @@ mod tests {
             lane: "web".into(),
         };
         apply(&mut board, &[], &add);
-        let idea = board.file.ideas.first().cloned();
+        assert_eq!(board.selected.as_deref(), Some("idea:1"));
         assert_eq!(
-            idea,
-            Some(Idea {
-                id: 1,
-                title: "Lighthouse keeper".into(),
-                lane: "web".into(),
-                column: BACKLOG.into(),
-            })
+            board.file.ideas.first().map(|i| i.column.as_str()),
+            Some(BACKLOG)
         );
         apply(&mut board, &[], &moved("idea:1", BUILDING));
-        let cards = cards(&[], &board.file, "");
+        let cards = cards(&[], &board.file, "", Some(1));
         assert_eq!(cards.len(), 1);
         assert_eq!(cards.first().map(|c| c.column.as_str()), Some(BUILDING));
         assert_eq!(cards.first().map(|c| c.lane.as_str()), Some("godot"));
+        assert!(cards
+            .first()
+            .and_then(|c| c.badge.as_ref())
+            .is_some_and(|(b, _)| b == "making"));
     }
 
     #[test]
     fn filter_narrows_cards() {
         let games = vec![game("pong", Some(true)), game("maze", None)];
-        let cards = cards(&games, &BoardFile::default(), "pon");
+        let cards = cards(&games, &BoardFile::default(), "pon", None);
         assert_eq!(cards.len(), 1);
         assert!(cards.iter().all(|c| c.id == "godot/pong"));
     }
 
+    /// A finished Make Game takes the idea off the board; a failed one keeps it.
     #[test]
-    fn board_file_round_trips() {
-        let mut file = BoardFile::default();
-        file.placed.insert("pong".into(), APPROVED.into());
-        file.ideas.push(Idea {
-            id: 3,
-            title: "x".into(),
-            lane: "bevy".into(),
-            column: BACKLOG.into(),
+    fn finished_make_game_removes_the_idea_and_failure_keeps_it() {
+        let mut state = DesktopState::from_text(
+            "[gd_scene format=3]\n\n[node name=\"Root\" type=\"Node3D\"]\n",
+            "uid://make-done",
+        );
+        state.board = BoardState::default();
+        let id = model::add_idea(&mut state.board.file, "storm keeper", "godot", BACKLOG);
+        let (tx, rx) = std::sync::mpsc::channel();
+        let _ = tx.send(Err("model offline".to_string()));
+        state.board.make = Some(MakeJob {
+            idea: id,
+            title: "storm keeper".into(),
+            before: Vec::new(),
+            rx,
         });
-        let text = serde_json::to_string(&file).unwrap_or_default();
-        let back: BoardFile = serde_json::from_str(text.as_str()).unwrap_or_default();
-        assert_eq!(back, file);
+        assert!(!poll_make(&mut state));
+        assert!(state.status.contains("could not make"));
+        assert_eq!(state.board.file.ideas.len(), 1);
+        let (tx, rx) = std::sync::mpsc::channel();
+        let _ = tx.send(Ok("built and replayed".to_string()));
+        state.board.make = Some(MakeJob {
+            idea: id,
+            title: "storm keeper".into(),
+            before: Vec::new(),
+            rx,
+        });
+        assert!(!poll_make(&mut state));
+        assert_eq!(state.board.file.ideas.len(), 0);
+        assert!(state.status.contains("made 'storm keeper'"));
+        assert!(state.board.make.is_none());
+    }
+
+    #[test]
+    fn make_game_is_offered_for_godot_ideas_only() {
+        let mut state = DesktopState::from_text(
+            "[gd_scene format=3]\n\n[node name=\"Root\" type=\"Node3D\"]\n",
+            "uid://make",
+        );
+        state.board = BoardState::default();
+        model::add_idea(&mut state.board.file, "web thing", "web", BACKLOG);
+        state.board.selected = Some("idea:1".into());
+        let mut harness = egui_kittest::Harness::builder()
+            .with_size(egui::vec2(1400.0, 500.0))
+            .build_ui_state(
+                |ui, state: &mut DesktopState| {
+                    if !crate::skin::ensure_fonts(ui.ctx()) {
+                        return;
+                    }
+                    crate::skin::apply(ui.ctx(), &state.skin);
+                    show(state, ui);
+                },
+                state,
+            );
+        harness.run();
+        let button = harness.get_by_label("Make game");
+        assert!(button.accesskit_node().is_disabled());
     }
 
     #[test]
@@ -620,6 +658,9 @@ mod tests {
             .with_size(egui::vec2(1400.0, 800.0))
             .build_ui_state(
                 |ui, state: &mut DesktopState| {
+                    if !crate::skin::ensure_fonts(ui.ctx()) {
+                        return;
+                    }
                     crate::skin::apply(ui.ctx(), &state.skin);
                     show(state, ui);
                 },
@@ -647,5 +688,7 @@ mod tests {
             maze.zip(building).is_some_and(|(c, b)| b.contains_rect(c)),
             "maze should sit in Building"
         );
+        // Testing is reachable too (the column constant is shared with the CLI).
+        assert!(kanban::cell_rect(&harness.ctx, "gamecraft_board", TESTING, "web").is_some());
     }
 }

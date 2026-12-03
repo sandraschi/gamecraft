@@ -147,12 +147,14 @@ pub(crate) struct DesktopState {
     pub(crate) recent: Vec<PathBuf>,
     /// Help windows: guide, shortcuts, docs, licenses, about.
     pub(crate) help: crate::help::Help,
-    /// Cheat sheet of the selected game: (slug, text), read once per selection.
+    /// Cheat sheet of the selected game: (runtime/slug, text), read once per selection.
     pub(crate) sheet: Option<(String, String)>,
     /// Scroll the selected card into view on the next frame (keyboard navigation).
     pub(crate) scroll_to_selected: bool,
+    /// The catalog was re-read; reload thumbnails on the next frame (needs the context).
+    pub(crate) thumbs_stale: bool,
     /// Active skin (visuals, backdrop, card frames); Baroque by default.
-    pub(crate) skin: crate::vendor::skins::SkinState,
+    pub(crate) skin: craft_biz_ui::skins::SkinState,
     /// View > Skin > Skin Settings window open.
     pub(crate) skin_window: bool,
     /// Board mode (F4): the kanban board in place of the card grid.
@@ -234,11 +236,12 @@ pub(crate) fn load_thumbs(ctx: &egui::Context, games: &[DepotGame]) -> HashMap<S
         }
         let raw = rgba.into_raw();
         let texture = ctx.load_texture(
-            format!("thumb-{}", game.slug),
+            format!("thumb-{}", gamecraft_mcp::board::game_id(game)),
             egui::ColorImage::from_rgba_unmultiplied(size, raw.as_slice()),
             egui::TextureOptions::LINEAR,
         );
-        thumbs.insert(game.slug.clone(), Thumb { texture });
+        // Keyed by runtime/slug: Godot and Bevy both have a `maze`.
+        thumbs.insert(gamecraft_mcp::board::game_id(game), Thumb { texture });
     }
     thumbs
 }
@@ -247,7 +250,9 @@ impl DesktopState {
     /// Load the fixture (or the fallback scene) and probe the adapter.
     #[must_use]
     pub(crate) fn load(ctx: &eframe::CreationContext<'_>) -> Self {
-        let skin = crate::vendor::skins::SkinState::load();
+        let skin = crate::skin::load();
+        // Suite fonts: the kanban's semibold family, DejaVu and emoji fallbacks.
+        crate::skin::ensure_fonts(&ctx.egui_ctx);
         crate::skin::apply(&ctx.egui_ctx, &skin);
         ctx.egui_ctx.all_styles_mut(|style| {
             use egui::{FontFamily, FontId, TextStyle};
@@ -438,7 +443,8 @@ impl DesktopState {
             help: crate::help::Help::default(),
             sheet: None,
             scroll_to_selected: false,
-            skin: crate::vendor::skins::SkinState::default(),
+            thumbs_stale: false,
+            skin: crate::skin::baroque(""),
             skin_window: false,
             board_mode: false,
             board: crate::board::BoardState::default(),
@@ -1093,8 +1099,9 @@ impl DesktopState {
     /// The selected game's cheat sheet, read from disk once per selection.
     pub(crate) fn cheatsheet(&mut self) -> Option<String> {
         let game = self.selected_game.and_then(|i| self.depot_games.get(i))?;
-        if let Some((slug, text)) = &self.sheet {
-            if *slug == game.slug {
+        let key = gamecraft_mcp::board::game_id(game);
+        if let Some((cached, text)) = &self.sheet {
+            if *cached == key {
                 return Some(text.clone()).filter(|t| !t.is_empty());
             }
         }
@@ -1103,7 +1110,7 @@ impl DesktopState {
             .and_then(serde_json::Value::as_str)
             .unwrap_or_default()
             .to_string();
-        self.sheet = Some((game.slug.clone(), text.clone()));
+        self.sheet = Some((key, text.clone()));
         Some(text).filter(|t| !t.is_empty())
     }
 
@@ -1188,6 +1195,7 @@ impl DesktopState {
                 .position(|g| g.slug == slug && g.kind == kind)
         });
         self.sheet = None;
+        self.thumbs_stale = true;
     }
 
     /// Write the current graph (edits included) as glTF: `.gltf` gives text with

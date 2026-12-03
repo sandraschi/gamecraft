@@ -4,6 +4,8 @@
 //! in `gamecraft-godot` (so `gamecraft-forge` does not depend on this crate) and
 //! are re-exported here unchanged.
 
+pub mod board;
+pub mod board_cmds;
 pub mod catalog;
 pub mod guide;
 pub mod input;

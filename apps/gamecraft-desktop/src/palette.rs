@@ -165,7 +165,17 @@ fn matches(spec: &CommandSpec, filter: &str) -> bool {
 
 /// The palette window.
 pub(crate) fn window(state: &mut DesktopState, ctx: &egui::Context) {
+    let was = state.palette.job.as_ref().map(|j| j.id);
     let running = state.palette.poll();
+    if let Some(id) = was.filter(|_| !running) {
+        // A command that wrote board.json or a new game: show it.
+        if id.starts_with("board.") || id == "game.create" {
+            state.board.reload();
+        }
+        if id == "game.create" {
+            state.rediscover();
+        }
+    }
     if running {
         ctx.request_repaint_after(std::time::Duration::from_millis(100));
     }

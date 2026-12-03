@@ -82,6 +82,15 @@ enum Commands {
         #[arg(long)]
         textures: Option<PathBuf>,
     },
+    /// The game board: Backlog, Building, Testing, Verified, Approved (same rules as the app).
+    Board {
+        /// What to do; `show` when omitted.
+        #[command(subcommand)]
+        action: Option<BoardAction>,
+        /// Print JSON instead of text.
+        #[arg(long, global = true)]
+        json: bool,
+    },
     /// List every game (Godot, three.js and Bevy) with group and last gate result.
     List {
         /// Free-text filter over title, slug, group and kind.
@@ -366,6 +375,7 @@ fn main() {
         Commands::Doctor { strict, json } => cmd_doctor(strict, json),
         Commands::Run { cmd, json } => emit(&gamecraft_mcp::registry::cli_run(&cmd, json)),
         Commands::List { filter, json } => cmd_list(filter.as_str(), json),
+        Commands::Board { action, json } => cmd_board(action.unwrap_or(BoardAction::Show), json),
         Commands::Report { slug, json } => cmd_report(slug.as_str(), json),
         Commands::Verify {
             slug,
@@ -704,6 +714,99 @@ fn status_word(game: &GameEntry) -> String {
         Some(v) if v.pass => format!("pass  {}", v.progress),
         Some(v) => format!("FAIL  {}", v.failed.clone().unwrap_or_default()),
         None => "never verified".to_string(),
+    }
+}
+
+/// Board actions; each runs the matching `board.*` registry command.
+#[derive(Debug, Subcommand)]
+enum BoardAction {
+    /// Every column with its cards.
+    Show,
+    /// Move a card: `godot/maze`, a slug used by one runtime only, or `idea:N`.
+    Move {
+        /// Card id.
+        card: String,
+        /// Column: backlog, building, testing, verified, approved.
+        to: String,
+        /// Ideas only: move to this runtime's lane (godot, web, bevy).
+        #[arg(long)]
+        lane: Option<String>,
+    },
+    /// Add an idea: a game that does not exist yet.
+    Idea {
+        /// What the game is (also the prompt when it is made).
+        #[arg(required = true)]
+        title: Vec<String>,
+        /// Runtime lane: godot (default), web, bevy.
+        #[arg(long, default_value = "godot")]
+        lane: String,
+        /// backlog (default) or building.
+        #[arg(long, default_value = "backlog")]
+        column: String,
+    },
+    /// Remove an idea.
+    Drop {
+        /// Idea card id, `idea:N`.
+        card: String,
+    },
+}
+
+/// `board`: run the action through the registry; text output lists the columns.
+fn cmd_board(action: BoardAction, json: bool) {
+    let (id, params) = match action {
+        BoardAction::Show => ("board.show", serde_json::json!({})),
+        BoardAction::Move { card, to, lane } => (
+            "board.move",
+            serde_json::json!({"card": card, "to": to, "lane": lane}),
+        ),
+        BoardAction::Idea {
+            title,
+            lane,
+            column,
+        } => (
+            "board.add_idea",
+            serde_json::json!({"title": title.join(" "), "lane": lane, "column": column}),
+        ),
+        BoardAction::Drop { card } => ("board.remove_idea", serde_json::json!({"card": card})),
+    };
+    let outcome = gamecraft_mcp::registry::run(id, &params);
+    if json {
+        let value = gamecraft_mcp::registry::outcome_json(&outcome);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&value).unwrap_or_default()
+        );
+        if outcome.is_err() {
+            std::process::exit(1);
+        }
+        return;
+    }
+    match outcome {
+        Ok((summary, data)) => {
+            println!("{summary}");
+            for column in data["columns"].as_array().into_iter().flatten() {
+                println!(
+                    "{} ({})",
+                    column["id"].as_str().unwrap_or(""),
+                    column["count"]
+                );
+                for card in column["cards"].as_array().into_iter().flatten() {
+                    let gate = card["gate"].as_str().unwrap_or("");
+                    println!(
+                        "  {:<28} {:<30} {gate}",
+                        card["id"].as_str().unwrap_or(""),
+                        card["title"].as_str().unwrap_or("")
+                    );
+                }
+            }
+        }
+        Err(err) => {
+            eprintln!("{}", err.message);
+            if !err.suggestion.is_empty() {
+                eprintln!("{}", err.suggestion);
+            }
+            std::process::exit(1);
+        }
     }
 }
 

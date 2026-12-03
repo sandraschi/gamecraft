@@ -228,6 +228,17 @@ Type a title in the new idea box and press Enter (or Add idea): an idea card lan
 
 Placements and ideas are saved in board.json at the repo root, so they travel with the repo and agents can read the plan.
 
+## Making an idea
+Select a Godot idea and press Make game: its title goes to the model as the prompt, the forge builds the GameSpec it writes and replays the level to the goal, exactly as gamecraft-cli new --prompt does. When the game exists the idea leaves the board and the new game's card is selected. The model comes from Edit > Preferences. three.js and Bevy ideas are made by hand or by an agent (see their guide pages); an agent that builds a game with game.create can pass the idea's id, and the idea leaves the board when the game is written.
+
+## Agents and the command line
+The same board, with the same rules, is in the CLI and the registry (so MCP and the palette too):
+    gamecraft-cli board
+    gamecraft-cli board move godot/maze approved
+    gamecraft-cli board idea a lighthouse keeper in a storm
+    gamecraft-cli board drop idea:3
+The registry commands are board.show, board.move, board.add_idea and board.remove_idea.
+
 ## Skins
 View > Skin picks one of nine skins; Skin Settings sets the card frame, the backdrop, its intensity and whether it animates. The default is Baroque Velvet & Gold with the damask backdrop and ornate double-border frames. View > Interface Theme > Light switches to Daylight Studio, Dark back to your last dark skin. The choice is saved per user in %LOCALAPPDATA%\\gamecraft\\skin.json.";
 const GUIDE_FILES: &str = "- depot/games/<slug>/: generated Godot projects (project.godot, main.tscn, lint.json, trace.json, thumb.png, play.gif)
@@ -632,6 +643,7 @@ mod tests {
             "doctor",
             "run",
             "export",
+            "board",
         ];
         for topic in TOPICS {
             for (i, _) in topic.body.match_indices("gamecraft-cli ") {

@@ -633,14 +633,29 @@ pub fn tool_game_create(args: &Value) -> ToolOutcome {
     let summary = gamecraft_forge::create::create_game(&spec, root.as_path())
         .map_err(|reason| fail("not_completable", format!("The game was not written: {reason}"), "Usually a gap too wide to jump or a platform too low; the Rust replay must reach the goal.", "game_create {\"explain\": true} for the physics limits"))?;
     let dir = root.join("depot").join("games").join(spec.slug.as_str());
+    // The game exists now: the board idea it was made from has served its purpose.
+    let idea = args
+        .get("idea")
+        .and_then(Value::as_str)
+        .and_then(crate::board::idea_id);
+    let mut idea_note = String::new();
+    if let Some(id) = idea {
+        let mut file = crate::board::load(root.as_path());
+        if crate::board::remove_idea(&mut file, id) {
+            idea_note = match crate::board::save(root.as_path(), &file) {
+                Ok(()) => format!(" Idea {id} is off the board."),
+                Err(reason) => format!(" Idea {id} could not be removed: {reason}"),
+            };
+        }
+    }
     Ok((
         format!(
-            "Created '{}' ({}) in {}: {summary}",
+            "Created '{}' ({}) in {}: {summary}{idea_note}",
             spec.title,
             spec.archetype,
             dir.display()
         ),
-        json!({"slug": spec.slug, "dir": dir, "summary": summary}),
+        json!({"slug": spec.slug, "dir": dir, "summary": summary, "idea_removed": idea.is_some() && !idea_note.is_empty() && !idea_note.contains("could not")}),
     ))
 }
 

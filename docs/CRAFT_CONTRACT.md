@@ -36,6 +36,10 @@ no published acceptance process for community Craft apps; this is a self-assessm
 | `replay.record` | Replay/Record | Ctrl+R | no (writes the `.gcraft` you name) |
 | `replay.verify` | Replay/Verify | | yes |
 | `replay.info` | Replay/Info | | yes |
+| `board.show` | Board/Show | | yes |
+| `board.move` | Board/Move Card | | no (writes `board.json`) |
+| `board.add_idea` | Board/Add Idea | | no (writes `board.json`) |
+| `board.remove_idea` | Board/Remove Idea | | no (writes `board.json`) |
 
 Ids are `<area>.<verb>` and never renamed. The MCP tool name is the id with `.` replaced by `_`
 (`replay.verify` is `replay_verify`), per the tool naming trap in the contract. In the desktop app a
