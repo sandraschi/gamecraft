@@ -25,6 +25,8 @@
 //! returns to the scene root. Keyboard and mouse stay fully functional.
 
 mod board;
+#[cfg(test)]
+mod docshots;
 mod gamepad;
 mod help;
 mod library;
@@ -95,6 +97,13 @@ impl eframe::App for DesktopState {
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.frame(ui);
+    }
+}
+
+impl DesktopState {
+    /// One whole frame of the shell (the app's `ui`; tests and doc shots drive it too).
+    pub(crate) fn frame(&mut self, ui: &mut egui::Ui) {
         skin::apply(ui.ctx(), &self.skin);
         view::top_bar(self, ui);
         sidebar::show(self, ui);

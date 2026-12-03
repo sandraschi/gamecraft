@@ -54,3 +54,6 @@ Audit of `apps/gamecraft-desktop` against
 | Kanban in the shell | Board mode F4, top-bar Board button, View > Board |
 | Board drives the domain | columns follow the gate; Verified and Approved refuse without a passing gate |
 | Board state shared with agents | `board.json` at the repo root |
+
+Update 2026-12-03: all four wgpu snapshot tests pass with `WGPU_BACKEND=vulkan` (DX12 still
+loses the test device); the two library goldens were regenerated with the skins.

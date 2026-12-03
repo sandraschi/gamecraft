@@ -215,7 +215,7 @@ impl std::fmt::Debug for Thumb {
 /// Load each game's `thumb.png` once at startup. Games without one (the two
 /// spec-generated entries) simply get a text-only row; a corrupt file never
 /// blocks the shell.
-fn load_thumbs(ctx: &egui::Context, games: &[DepotGame]) -> HashMap<String, Thumb> {
+pub(crate) fn load_thumbs(ctx: &egui::Context, games: &[DepotGame]) -> HashMap<String, Thumb> {
     let mut thumbs: HashMap<String, Thumb> = HashMap::new();
     for game in games {
         let Ok(bytes) = std::fs::read(game.dir.join("thumb.png")) else {

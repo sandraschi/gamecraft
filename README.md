@@ -21,6 +21,23 @@ compiled from specs and booted headless), **three.js browser games**
 (`bevy/games/`, native executables). 16 + 19 + 3 and counting. The prompt
 path (`new`) targets Godot only.
 
+## The desktop app
+
+Library (F2): every game as a card, with the detail card, gate result and cheat sheet.
+
+![GameCraft library](docs/screenshots/desktop-library.png)
+
+Board (F4): the same games as a kanban, Backlog to Approved, one lane per runtime.
+
+![GameCraft board](docs/screenshots/desktop-board.png)
+
+Editor (F3): scene tree, wgpu viewport, inspector and live lint.
+
+![GameCraft editor](docs/screenshots/desktop-editor.png)
+
+Rendered offscreen from the real shell with
+`cargo test -p gamecraft-desktop docshots -- --ignored` (set `WGPU_BACKEND=vulkan` on Goliath).
+
 ## Install
 
 > **Operator Guide & Crate Docs:** See [`HELP.md`](HELP.md) for the full operator guide and links to all 12 crate/app sub-READMEs (`crates/*/README.md` and `apps/*/README.md`).

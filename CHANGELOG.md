@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Desktop screenshots.** `docs/screenshots/desktop-library.png`, `desktop-board.png` and
+  `desktop-editor.png` are rendered offscreen from the real shell frame over the real depot by an
+  ignored test (`cargo test -p gamecraft-desktop docshots -- --ignored`) and shown in the README.
+  The library snapshot goldens are regenerated with the Baroque and Daylight skins. The GPU tests
+  run here with `WGPU_BACKEND=vulkan`; DX12 still reports `Device(Lost)` for the test device.
+- **Fix: board id clash.** Godot and Bevy both have a `maze`; board cards used the slug as id, so
+  the two cards shared an egui widget id (debug builds painted an id-clash warning on the board).
+  Card ids are now `runtime/slug`; placements saved under a bare slug are still honoured.
+
 - **Desktop: Board mode (F4).** Every game as a kanban card in five columns (Backlog, Building,
   Testing, Verified, Approved) with one swimlane per runtime. A game's column follows its gate;
   workflow rules refuse Verified or Approved without a passing gate and drop an approved game back

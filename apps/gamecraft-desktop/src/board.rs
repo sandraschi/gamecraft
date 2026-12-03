@@ -126,6 +126,13 @@ impl BoardState {
     }
 }
 
+/// Card id of a game: runtime and slug. Slugs repeat across runtimes (Godot and
+/// Bevy both have `maze`) and the board needs one widget id per card.
+#[must_use]
+pub(crate) fn game_id(game: &DepotGame) -> String {
+    format!("{}/{}", game.kind.as_str(), game.slug)
+}
+
 /// The column a game's gate result puts it in.
 #[must_use]
 pub(crate) fn gate_column(game: &DepotGame) -> &'static str {
@@ -166,7 +173,8 @@ pub(crate) fn allow(idea: bool, pass: bool, to: &str) -> Result<(), String> {
 #[must_use]
 pub(crate) fn column_for(game: &DepotGame, file: &BoardFile) -> String {
     file.placed
-        .get(game.slug.as_str())
+        .get(game_id(game).as_str())
+        .or_else(|| file.placed.get(game.slug.as_str()))
         .filter(|col| allow(false, passes(game), col.as_str()).is_ok())
         .cloned()
         .unwrap_or_else(|| gate_column(game).to_string())
@@ -228,7 +236,7 @@ pub(crate) fn cards(games: &[DepotGame], file: &BoardFile, filter: &str) -> Vec<
             }
         }
         out.push(Card {
-            id: game.slug.clone(),
+            id: game_id(game),
             lane: game.kind.as_str().to_string(),
             key: game.slug.clone(),
             title: game.title.clone(),
@@ -287,15 +295,17 @@ pub(crate) fn apply(board: &mut BoardState, games: &[DepotGame], event: &Event) 
                 });
                 return Some(format!("idea moved to {to_lane} / {}", event_to(event)));
             }
-            let game = games.iter().find(|g| &g.slug == card)?;
+            let game = games.iter().find(|g| game_id(g) == *card)?;
             // A game's lane is its runtime; only the column moves.
             let auto = gate_column(game);
-            let (slug, to) = (card.clone(), to.clone());
+            let (key, slug, to) = (card.clone(), game.slug.clone(), to.clone());
             board.edit(|f| {
+                // A placement saved before ids carried the runtime is keyed by slug.
+                f.placed.remove(slug.as_str());
                 if to == auto {
-                    f.placed.remove(slug.as_str());
+                    f.placed.remove(key.as_str());
                 } else {
-                    f.placed.insert(slug, to);
+                    f.placed.insert(key, to);
                 }
             });
             Some(format!("{} moved to {}", game.title, event_to(event)))
@@ -409,7 +419,7 @@ fn handle(state: &mut DesktopState, event: &Event) {
     }
     match event {
         Event::Select(id) | Event::Open(id) => {
-            if let Some(index) = state.depot_games.iter().position(|g| &g.slug == id) {
+            if let Some(index) = state.depot_games.iter().position(|g| game_id(g) == *id) {
                 if state.selected_game != Some(index) {
                     state.load_depot(index);
                 }
@@ -441,7 +451,7 @@ pub(crate) fn show(state: &mut DesktopState, ui: &mut egui::Ui) {
     let games = state.depot_games.clone();
     let rule = move |card: &Card, to: &str| {
         let idea = idea_id(card.id.as_str()).is_some();
-        let pass = games.iter().any(|g| g.slug == card.id && passes(g));
+        let pass = games.iter().any(|g| game_id(g) == card.id && passes(g));
         allow(idea, pass, to)
     };
     let selected = state.board.selected.clone();
@@ -527,16 +537,16 @@ mod tests {
     fn moving_back_to_the_gate_column_clears_the_placement() {
         let games = vec![game("c", Some(true))];
         let mut board = BoardState::default();
-        apply(&mut board, &games, &moved("c", APPROVED));
+        apply(&mut board, &games, &moved("godot/c", APPROVED));
         assert_eq!(
-            board.file.placed.get("c").map(String::as_str),
+            board.file.placed.get("godot/c").map(String::as_str),
             Some(APPROVED)
         );
-        apply(&mut board, &games, &moved("c", VERIFIED));
+        apply(&mut board, &games, &moved("godot/c", VERIFIED));
         assert!(board.file.placed.is_empty());
         apply(&mut board, &games, &Event::Undo);
         assert_eq!(
-            board.file.placed.get("c").map(String::as_str),
+            board.file.placed.get("godot/c").map(String::as_str),
             Some(APPROVED)
         );
     }
@@ -574,7 +584,7 @@ mod tests {
         let games = vec![game("pong", Some(true)), game("maze", None)];
         let cards = cards(&games, &BoardFile::default(), "pon");
         assert_eq!(cards.len(), 1);
-        assert!(cards.iter().all(|c| c.id == "pong"));
+        assert!(cards.iter().all(|c| c.id == "godot/pong"));
     }
 
     #[test]
@@ -598,7 +608,13 @@ mod tests {
             "[gd_scene format=3]\n\n[node name=\"Root\" type=\"Node3D\"]\n",
             "uid://board",
         );
-        state.depot_games = vec![game("pong", Some(true)), game("maze", None)];
+        // Bevy has a `maze` too: two cards with one slug must not share a widget id
+        // (egui paints an id-clash warning, which the test harness turns into a panic).
+        let bevy_maze = DepotGame {
+            kind: GameKind::Bevy,
+            ..game("maze", Some(true))
+        };
+        state.depot_games = vec![game("pong", Some(true)), game("maze", None), bevy_maze];
         state.board = BoardState::default();
         let mut harness = egui_kittest::Harness::builder()
             .with_size(egui::vec2(1400.0, 800.0))
@@ -619,13 +635,13 @@ mod tests {
                 kind.as_str()
             );
         }
-        let pong = kanban::card_rect(&harness.ctx, "gamecraft_board", "pong");
+        let pong = kanban::card_rect(&harness.ctx, "gamecraft_board", "godot/pong");
         let verified = kanban::cell_rect(&harness.ctx, "gamecraft_board", VERIFIED, "godot");
         assert!(
             pong.zip(verified).is_some_and(|(c, v)| v.contains_rect(c)),
             "pong should sit in Verified"
         );
-        let maze = kanban::card_rect(&harness.ctx, "gamecraft_board", "maze");
+        let maze = kanban::card_rect(&harness.ctx, "gamecraft_board", "godot/maze");
         let building = kanban::cell_rect(&harness.ctx, "gamecraft_board", BUILDING, "godot");
         assert!(
             maze.zip(building).is_some_and(|(c, b)| b.contains_rect(c)),
