@@ -1005,6 +1005,18 @@ fn cmd_new(
     out: &Path,
     textures: Option<&Path>,
 ) {
+    if let Some(catalog) = textures {
+        if !catalog.is_dir() {
+            eprintln!("--textures {}: not a folder", catalog.display());
+            std::process::exit(1);
+        }
+        if gamecraft_forge::create::texture_catalog(catalog).is_empty() {
+            eprintln!(
+                "warning: no texture sets found in {} (each subfolder needs an albedo image)",
+                catalog.display()
+            );
+        }
+    }
     if let Some(path) = from_spec {
         let text = match std::fs::read_to_string(&path) {
             Ok(text) => text,

@@ -438,18 +438,21 @@ pub fn spec_prompt(idea: &str) -> String {
     spec_prompt_with(idea, &[])
 }
 
-/// [`spec_prompt`] plus, when `texture_sets` is not empty, the optional
-/// `theme.surfaces` field restricted to those catalog names.
+/// [`spec_prompt`] plus, when `texture_sets` is not empty, instructions to use
+/// `theme.surfaces` with those catalog names (small local models skipped the field
+/// when it was merely described as optional).
 #[must_use]
 pub fn spec_prompt_with(idea: &str, texture_sets: &[String]) -> String {
     let textures = if texture_sets.is_empty() {
         String::new()
     } else {
         format!(
-            "\nOptional (platformer only): texture a surface by adding to theme \
-             \"surfaces\":{{\"ground\":{{\"set\":\"NAME\"}},\"platform\":{{\"set\":\"NAME\"}}}}. \
-             NAME must be exactly one of: {}. Leave surfaces out for flat colours; \
-             never invent a name or a file path.\n",
+            "\nTextures (platformer only): the ground and the platforms can use a texture set from a \
+             catalog, which makes the game look far better than flat colours. When the idea mentions a \
+             material or surface that matches a set, or any set suits the mood, you MUST add it to theme as \
+             \"surfaces\":{{\"ground\":{{\"set\":\"NAME\"}},\"platform\":{{\"set\":\"NAME\"}}}} \
+             (keep only the roles you want textured). NAME must be exactly one of: {}. Leave surfaces out \
+             only when no set fits; never invent a name or a file path.\n",
             texture_sets.join(", ")
         )
     };
