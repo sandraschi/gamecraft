@@ -103,6 +103,12 @@ web-verify:
 web-pwa:
     $env:Path = "$env:USERPROFILE\\.bun\\bin;$env:Path"; Set-Location web; node scripts/pwa-check.ts
 
+# OBJ gate: export every depot scene to Wavefront, validate indices + MTL linkage.
+# sokoban is mesh-free by design (grid spawned at runtime in GDScript), so its
+# empty export SKIPs instead of failing; anything else empty is a real failure.
+obj-gate:
+    $env:Path = "$env:USERPROFILE\\.cargo\\bin;$env:Path"; cargo run -q -p gamecraft-cli -- gltf --obj-out target/obj; if ($LASTEXITCODE) { exit 1 }; pwsh -NoProfile -File scripts/verify-obj.ps1 target/obj -AllowEmpty sokoban; if ($LASTEXITCODE) { exit 1 }
+
 # glTF gate: export every depot scene, Khronos-validate (0 errors), render each in three.js
 gltf-gate:
     $env:Path = "$env:USERPROFILE\\.cargo\\bin;$env:USERPROFILE\\.bun\\bin;$env:Path"; cargo run -q -p gamecraft-cli -- gltf --depot-out target/gltf; if ($LASTEXITCODE) { exit 1 }; Set-Location web; node --no-deprecation scripts/gltf-validate.ts ../target/gltf; if ($LASTEXITCODE) { exit 1 }; node --no-deprecation scripts/gltf-shot.ts ../target/gltf/shots (Get-ChildItem ../target/gltf/*.glb | ForEach-Object FullName)

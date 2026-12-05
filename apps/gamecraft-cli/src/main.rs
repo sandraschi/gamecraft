@@ -122,14 +122,17 @@ enum Commands {
     /// Convert a Godot scene to glTF 2.0 (`.glb`, or `.gltf` with the buffer embedded),
     /// or to Wavefront OBJ + MTL for Unity/Unreal import (`.obj` writes a sibling `.mtl`).
     Gltf {
-        /// Scene file, e.g. `depot/games/platformer/main.tscn`. Omit with `--depot-out`.
+        /// Scene file, e.g. `depot/games/platformer/main.tscn`. Omit with `--depot-out` or `--obj-out`.
         input: Option<PathBuf>,
-        /// Output file; `.gltf` writes text, anything else binary. Default: input with `.glb`.
+        /// Output file; `.gltf` writes text, `.obj` writes Wavefront (+ sibling `.mtl`), anything else binary. Default: input with `.glb`.
         #[arg(long)]
         out: Option<PathBuf>,
         /// Export every depot game's `main.tscn` into this folder as `<slug>.glb`.
         #[arg(long)]
         depot_out: Option<PathBuf>,
+        /// Export every depot game's `main.tscn` into this folder as `<slug>.obj` (+ `<slug>.mtl`).
+        #[arg(long)]
+        obj_out: Option<PathBuf>,
     },
     /// Plan (default) or run a TRELLIS.2 image-to-3D sidecar request; writes the licence ledger.
     Trellis {
@@ -319,20 +322,8 @@ fn main() {
             input,
             out,
             depot_out,
-        } => match (input, depot_out) {
-            (_, Some(dir)) => cmd_gltf_depot(dir.as_path()),
-            (Some(input), None) => {
-                let target = out.unwrap_or_else(|| input.with_extension("glb"));
-                if let Err(reason) = write_gltf(input.as_path(), target.as_path()) {
-                    eprintln!("{reason}");
-                    std::process::exit(1);
-                }
-            }
-            (None, None) => {
-                eprintln!("give a scene file, or --depot-out <dir> for every depot game");
-                std::process::exit(2);
-            }
-        },
+            obj_out,
+        } => cmd_gltf(input, out, depot_out, obj_out),
         Commands::Trellis {
             image,
             slug,
@@ -591,6 +582,37 @@ fn emit(out: &gamecraft_mcp::registry::CliOutput) {
     }
 }
 
+/// Convert one scene (`gltf <scene> --out`), or every depot game
+/// (`--depot-out` for GLB, `--obj-out` for OBJ + MTL).
+fn cmd_gltf(
+    input: Option<PathBuf>,
+    out: Option<PathBuf>,
+    depot_out: Option<PathBuf>,
+    obj_out: Option<PathBuf>,
+) {
+    match (input, depot_out, obj_out) {
+        (Some(input), None, None) => {
+            let target = out.unwrap_or_else(|| input.with_extension("glb"));
+            if let Err(reason) = write_gltf(input.as_path(), target.as_path()) {
+                eprintln!("{reason}");
+                std::process::exit(1);
+            }
+        }
+        (None, Some(dir), None) => cmd_gltf_depot(dir.as_path()),
+        (None, None, Some(dir)) => cmd_obj_depot(dir.as_path()),
+        (None, None, None) => {
+            eprintln!(
+                "give a scene file, or --depot-out <dir> / --obj-out <dir> for every depot game"
+            );
+            std::process::exit(2);
+        }
+        _ => {
+            eprintln!("pick one: a scene file, --depot-out, or --obj-out");
+            std::process::exit(2);
+        }
+    }
+}
+
 /// Convert one scene file and print what went in.
 fn write_gltf(input: &Path, target: &Path) -> Result<(), String> {
     if target
@@ -663,6 +685,16 @@ fn write_obj(input: &Path, target: &Path) -> Result<(), String> {
 
 /// Every Godot depot game to `<dir>/<slug>.glb`; exits 1 if any fails.
 fn cmd_gltf_depot(dir: &Path) {
+    cmd_batch_depot(dir, "glb");
+}
+
+/// Every Godot depot game to `<dir>/<slug>.obj` (+ `<slug>.mtl`); exits 1 if any fails.
+fn cmd_obj_depot(dir: &Path) {
+    cmd_batch_depot(dir, "obj");
+}
+
+/// Every Godot depot game to `<dir>/<slug>.<ext>`; exits 1 if any fails.
+fn cmd_batch_depot(dir: &Path, ext: &str) {
     let root = root_or_exit();
     if let Err(e) = std::fs::create_dir_all(dir) {
         eprintln!("cannot create {}: {e}", dir.display());
@@ -673,7 +705,7 @@ fn cmd_gltf_depot(dir: &Path) {
         .iter()
         .filter(|g| g.kind == GameKind::Godot)
     {
-        let target = dir.join(format!("{}.glb", game.slug));
+        let target = dir.join(format!("{}.{ext}", game.slug));
         if let Err(reason) = write_gltf(game.dir.join("main.tscn").as_path(), target.as_path()) {
             eprintln!("{reason}");
             failed += 1;
