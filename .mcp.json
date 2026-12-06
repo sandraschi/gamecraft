@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "gamecraft": {
-      "command": "D:\\Dev\\repos\\gamecraft\\target\\release\\gamecraft-mcp.exe",
-      "args": []
+      "command": "cargo",
+      "args": ["run", "--quiet", "--release", "-p", "gamecraft-mcp"]
     }
   }
 }

@@ -18,8 +18,8 @@
   Print SKIP/KICK and the reason without invoking opencode.
 #>
 param(
-    [string]$RepoRoot = "D:\Dev\repos\gamecraft",
-    [string]$Opencode = "C:\Users\sandr\scoop\shims\opencode.exe",
+    [string]$RepoRoot = (Split-Path -Parent $PSScriptRoot),
+    [string]$Opencode = (Get-Command opencode -ErrorAction SilentlyContinue).Source,
     [switch]$DryRun
 )
 
@@ -63,7 +63,7 @@ if ($DryRun) {
     exit 0
 }
 
-if (-not (Test-Path -LiteralPath $Opencode)) {
+if (-not $Opencode -or -not (Test-Path -LiteralPath $Opencode)) {
     Write-Host "opencode not found: $Opencode"
     exit 1
 }

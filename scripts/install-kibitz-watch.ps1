@@ -28,10 +28,13 @@ param(
 
 $ErrorActionPreference = "Stop"
 $TaskName = "GameCraft-Kibitz-Watch"
-$RepoRoot = "D:\Dev\repos\gamecraft"
-$Pwsh = "C:\Program Files\PowerShell\7\pwsh.exe"
+$RepoRoot = Split-Path -Parent $PSScriptRoot
+$FleetRoot = if ($env:FLEET_ROOT) { $env:FLEET_ROOT } else { Split-Path -Parent $RepoRoot }
+$Pwsh = (Get-Command pwsh -ErrorAction SilentlyContinue).Source
+if (-not $Pwsh) { $Pwsh = "pwsh" }
 $Runner = Join-Path $RepoRoot "scripts\kibitz-watch.ps1"
-$Opencode = "C:\Users\sandr\scoop\shims\opencode.exe"
+$Opencode = (Get-Command opencode -ErrorAction SilentlyContinue).Source
+if (-not $Opencode) { $Opencode = "opencode" }
 
 if ($Remove) {
     & schtasks.exe /Delete /TN $TaskName /F
@@ -46,8 +49,8 @@ foreach ($path in @($Pwsh, $Runner, $Opencode)) {
     }
 }
 
-$pyw = "D:\Dev\repos\mcp-central-docs\.venv\Scripts\pythonw.exe"
-$runHidden = "D:\Dev\repos\mcp-central-docs\scripts\run-hidden.py"
+$pyw = Join-Path $FleetRoot "mcp-central-docs\.venv\Scripts\pythonw.exe"
+$runHidden = Join-Path $FleetRoot "mcp-central-docs\scripts\run-hidden.py"
 $pwshArgs = "-NoProfile -ExecutionPolicy Bypass -File `"$Runner`" -RepoRoot `"$RepoRoot`""
 $actionCmd = "`"$Pwsh`" $pwshArgs"
 & schtasks.exe /Create /TN $TaskName /TR $actionCmd /SC DAILY /ST 00:00 /RI $IntervalMin /DU 23:30 /IT /RL LIMITED /F

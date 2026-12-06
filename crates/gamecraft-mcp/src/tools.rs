@@ -146,7 +146,7 @@ pub fn tool_scene_inspect(args: &Value) -> ToolOutcome {
 /// Shared by the CLI, the MCP server and the command registry: `repo_root`.
 pub fn repo_root(args: &Value) -> Result<std::path::PathBuf, ToolError> {
     catalog::find_root(args.get("root").and_then(Value::as_str)).ok_or_else(|| {
-        fail("repo_not_found", "Could not find the GameCraft repo (a folder with depot/games or web/games).", "Pass root, or start the server with GAMECRAFT_ROOT set, or run it from inside the repo.", "game_list {\"root\": \"D:/Dev/repos/gamecraft\"}")
+        fail("repo_not_found", "Could not find the GameCraft repo (a folder with depot/games or web/games).", "Pass root, or start the server with GAMECRAFT_ROOT set, or run it from inside the repo.", "game_list {\"root\": \"<path to the gamecraft checkout>\"}")
     })
 }
 /// Shared by the CLI, the MCP server and the command registry: `kind_arg`.

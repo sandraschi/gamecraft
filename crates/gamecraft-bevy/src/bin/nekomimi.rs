@@ -1,7 +1,7 @@
 //! `gamecraft-bevy-nekomimi`: Nekomimi-chan VRM viewer on Bevy 0.20 + `bevy_vrm` 0.5.0.
 //!
 //! ```text
-//! cargo run -p gamecraft-bevy --features render --bin gamecraft-bevy-nekomimi -- --vrm D:/Dev/repos/avatar-mcp/models/Nekomimi-chan.vrm
+//! cargo run -p gamecraft-bevy --features render --bin gamecraft-bevy-nekomimi -- --vrm path/to/Nekomimi-chan.vrm
 //! ```
 //!
 //! VRM source stays in `avatar-mcp/models/` (17.5 MB, do not copy into git).
