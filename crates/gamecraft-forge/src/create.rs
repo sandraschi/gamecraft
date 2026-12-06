@@ -186,6 +186,20 @@ pub fn resolve_sets(spec: &mut GameSpec, catalog: &Path) -> Result<(), String> {
     Ok(())
 }
 
+/// The spec as it is saved: surfaces that name a catalog `set` keep only the name.
+/// [`resolve_sets`] fills the file fields with absolute paths of this machine, which
+/// must not leak into a spec that is shared (the game folder already holds copies of
+/// the images). Reloading such a spec needs the catalog again.
+fn portable_spec(spec: &GameSpec) -> GameSpec {
+    let mut out = spec.clone();
+    for surface in out.theme.surfaces.values_mut().filter(|s| s.set.is_some()) {
+        surface.albedo.clear();
+        surface.orm = None;
+        surface.normal = None;
+    }
+    out
+}
+
 /// Every image of a theme as `(role, map, source file, res:// path)`.
 fn surface_files(theme: &Theme) -> Vec<(String, &'static str, String, String)> {
     let mut out = Vec::new();
@@ -1059,7 +1073,8 @@ pub fn create_game(spec: &GameSpec, root: &Path) -> Result<String, String> {
             std::fs::copy(&source, &target).map_err(|err| format!("copy {source}: {err}"))?;
         }
     }
-    let spec_json = serde_json::to_string_pretty(spec).map_err(|err| err.to_string())?;
+    let spec_json =
+        serde_json::to_string_pretty(&portable_spec(spec)).map_err(|err| err.to_string())?;
     crate::write_text(&dir.join("spec.json"), spec_json.as_str())?;
 
     // Frames: middle frame thumb, downsampled GIF (<= 150 frames).
@@ -1349,6 +1364,14 @@ mod tests {
         let game = root.join("depot/games/brick-roofs");
         assert!(game.join("surfaces/ground_albedo.png").is_file());
         assert!(game.join("surfaces/platform_normal.png").is_file());
+        // The saved spec names the sets and carries no path of this machine.
+        let saved = std::fs::read_to_string(game.join("spec.json")).expect("spec.json");
+        assert!(saved.contains("brick_red") && saved.contains("granite"));
+        assert!(!saved.contains(dir.to_string_lossy().replace('\\', "\\\\").as_str()));
+        assert!(!saved.contains("plane_Plane"), "{saved}");
+        let mut reloaded: GameSpec = serde_json::from_str(&saved).expect("reload");
+        resolve_sets(&mut reloaded, &dir).expect("resolve again");
+        validate(&reloaded).expect("valid with the catalog");
         let _ = std::fs::remove_dir_all(root);
         let _ = std::fs::remove_dir_all(dir);
     }
