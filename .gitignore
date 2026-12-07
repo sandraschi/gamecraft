@@ -28,3 +28,7 @@ node_modules/
 *.db
 __pycache__/
 .coverage
+
+# editor and agent backup files
+*.bak-*
+*.bak_*
