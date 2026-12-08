@@ -131,7 +131,7 @@ fn app_settings_window(state: &mut DesktopState, ctx: &egui::Context, open: &mut
             ui.text_edit_singleline(&mut state.app_cfg.model);
             ui.label("Model presets (fills the field above)");
             egui::ComboBox::from_id_salt("app_model_preset")
-                .selected_text("Pick a presetâ€¦")
+                .selected_text("Pick a preset…")
                 .show_ui(ui, |combo| {
                     for (label, id) in model_presets(state.app_cfg.provider.as_str()) {
                         if combo.button(*label).clicked() {
