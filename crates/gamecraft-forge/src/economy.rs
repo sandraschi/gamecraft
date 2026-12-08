@@ -346,7 +346,7 @@ fn write_json(path: &Path, value: &serde_json::Value) -> Result<(), String> {
     std::fs::write(path, text).map_err(|err| err.to_string())
 }
 
-/// Clamp a computed channel to  ..=255.
+/// Clamp a computed channel to 0..=255.
 ///
 /// Clamped first, so the narrowing cannot lose information that matters; the
 /// rounding step is the only loss and that is the point of a channel value.
