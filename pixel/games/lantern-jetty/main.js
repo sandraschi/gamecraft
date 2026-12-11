@@ -80,7 +80,7 @@ const ground = {
 const AH = px(26), HERO_H = AH >= 20 && AH < FACE_MIN_H + 2 ? FACE_MIN_H + 2 : AH;
 const END = Math.ceil(HERO_H / 2);
 const MAP = createTilemap(GRID, { inset: END });
-const HERO = createHero({ H: HERO_H, skin: SKIN, top: COAT, legs: LEGS, hair: HAIR, brow: LEGS[0], outline: 0x0a0c11, head: 0.32, z: Z.HERO,
+const HERO = createHero({ H: HERO_H, skin: SKIN, top: COAT, legs: LEGS, hair: HAIR, brow: LEGS[0], outline: 0x05070b, head: 0.34, z: Z.HERO,
   name: 'keeper', face: true, cloth: { joint: 'neck', ramp: SCARF, n: 6 },
   ground: (x, y) => MAP.groundBelow(x, y - 2, H) });
 const IDLE = createVirtualInput(['left', 'right', 'up', 'down', 'jump']);
