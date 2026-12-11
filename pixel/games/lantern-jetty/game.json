@@ -1,0 +1,13 @@
+{
+  "slug": "lantern-jetty",
+  "title": "Lantern Jetty",
+  "category": "Pixel art",
+  "family": "pixelcore",
+  "engine": "pixelcore 0.2.0 (vendored in pixel/vendor/pixelcore, MIT)",
+  "entry": "index.html",
+  "experiment": "A night breakwater painted on the pixelcore engine: the keeper walks the jetty, trims three lamp wicks it passes, and lights the beacon at the far end. Light is computed (key, fill, lamps, haze), not painted; the frame is snapped to a 55-colour palette.",
+  "author": "opencode, gamecraft session 2026-12-11",
+  "win_marker": "GameCraft: beacon lit",
+  "thumb_checkpoint": "beacon",
+  "step_budget": 5400
+}

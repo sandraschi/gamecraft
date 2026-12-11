@@ -1,0 +1,79 @@
+{
+  "slug": "lantern-jetty",
+  "title": "Lantern Jetty",
+  "engine": "pixelcore 0.2.0 (vendored in pixel/vendor/pixelcore, MIT)",
+  "date": "2026-12-11T19:10:36.384Z",
+  "boot_ms": 704,
+  "self_test": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "no wicks, at the door",
+        "ok": true
+      },
+      {
+        "name": "all wicks, not at the door",
+        "ok": true
+      },
+      {
+        "name": "two of three, at the door",
+        "ok": true
+      },
+      {
+        "name": "all wicks, at the door",
+        "ok": true
+      }
+    ],
+    "summary": "4 rule cases hold"
+  },
+  "steps": 360,
+  "sim_seconds": 6,
+  "checkpoints": [
+    {
+      "name": "wick-1",
+      "step": 30
+    },
+    {
+      "name": "wick-2",
+      "step": 150
+    },
+    {
+      "name": "wick-3",
+      "step": 270
+    },
+    {
+      "name": "beacon",
+      "step": 330
+    }
+  ],
+  "shots": [
+    "shots/01-wick-1.png",
+    "shots/02-wick-2.png",
+    "shots/03-wick-3.png",
+    "shots/04-beacon.png"
+  ],
+  "wicks": {
+    "trimmed": 3,
+    "of": 3,
+    "x": [
+      168,
+      408,
+      600
+    ]
+  },
+  "won": true,
+  "failed": null,
+  "wall_ms": 51897,
+  "console_errors": [],
+  "console_warnings": [],
+  "markers": [
+    "GameCraft: ready",
+    "GameCraft: autoplay start",
+    "GameCraft: wick 1 trimmed",
+    "GameCraft: wick 2 trimmed",
+    "GameCraft: wick 3 trimmed",
+    "GameCraft: beacon lit",
+    "GameCraft: tour complete, win"
+  ],
+  "pass": true
+}
