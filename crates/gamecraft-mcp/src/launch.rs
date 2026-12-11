@@ -176,6 +176,17 @@ pub fn web_url(slug: &str, mode: Mode) -> String {
     format!("http://127.0.0.1:{WEB_PORT}/games/{slug}/{suffix}")
 }
 
+/// URL of a pixel-track game on the local arcade (the same server, one `/pixel` prefix).
+#[must_use]
+pub fn pixel_url(slug: &str, mode: Mode) -> String {
+    let suffix = if mode == Mode::Demo {
+        "?autoplay=1"
+    } else {
+        ""
+    };
+    format!("http://127.0.0.1:{WEB_PORT}/pixel/games/{slug}/{suffix}")
+}
+
 /// True when whatever listens on the arcade port is the `GameCraft` arcade: it must
 /// answer `/api/games` with the game list. A bare connect is not enough, since any
 /// process holding the port would otherwise get a browser opened at it.
@@ -211,8 +222,8 @@ fn normalized(text: &str) -> String {
 /// `game.json` the server sends with the one on disk. An arcade started from another
 /// checkout (a different worktree, an older clone) would otherwise happily show a stale
 /// or missing game while we report success.
-fn serves_checkout(port: u16, game: &GameEntry) -> Result<(), String> {
-    let path = format!("/games/{}/game.json", game.slug);
+fn serves_checkout(port: u16, game: &GameEntry, prefix: &str) -> Result<(), String> {
+    let path = format!("{prefix}/games/{}/game.json", game.slug);
     let ours = std::fs::read_to_string(game.dir.join("game.json")).map_err(|e| e.to_string())?;
     match http_get(port, path.as_str()) {
         Some((200, theirs)) if normalized(theirs.as_str()) == normalized(ours.as_str()) => Ok(()),
@@ -332,15 +343,20 @@ pub fn launch(
 ) -> Result<Launched, String> {
     catalog::playable(game)?;
     match game.kind {
-        GameKind::Web => {
+        GameKind::Web | GameKind::Pixel => {
+            let pixel = game.kind == GameKind::Pixel;
             let server_started = ensure_web_server(root)?;
             if let Some(pid) = server_started {
                 let mut table = read_table(root);
                 table.server = Some(pid);
                 write_table(root, &table)?;
             }
-            serves_checkout(WEB_PORT, game)?;
-            let url = web_url(game.slug.as_str(), mode);
+            serves_checkout(WEB_PORT, game, if pixel { "/pixel" } else { "" })?;
+            let url = if pixel {
+                pixel_url(game.slug.as_str(), mode)
+            } else {
+                web_url(game.slug.as_str(), mode)
+            };
             let opened = if open {
                 open_browser(url.as_str())?;
                 true
@@ -354,7 +370,7 @@ pub fn launch(
             };
             Ok(Launched {
                 slug: game.slug.clone(),
-                kind: "web",
+                kind: game.kind.as_str(),
                 mode: mode.as_str(),
                 pid: None,
                 url: Some(url),
@@ -599,12 +615,14 @@ mod tests {
         assert!(tiles.is_some());
         if let Some(tiles) = tiles {
             let same = fake_arcade(200, "{\"title\":\"Tiles\"}\n");
-            assert!(serves_checkout(same, tiles).is_ok());
+            assert!(serves_checkout(same, tiles, "").is_ok());
             let other = fake_arcade(200, "{\"title\":\"Old Tiles\"}");
-            assert!(serves_checkout(other, tiles).is_err_and(|e| e.contains("another checkout")));
+            assert!(
+                serves_checkout(other, tiles, "").is_err_and(|e| e.contains("another checkout"))
+            );
             let missing = fake_arcade(404, "not found");
-            assert!(serves_checkout(missing, tiles).is_err_and(|e| e.contains("404")));
-            assert!(serves_checkout(1, tiles).is_err());
+            assert!(serves_checkout(missing, tiles, "").is_err_and(|e| e.contains("404")));
+            assert!(serves_checkout(1, tiles, "").is_err());
         }
         let _ = std::fs::remove_dir_all(&root);
     }

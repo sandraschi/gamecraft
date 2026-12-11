@@ -146,6 +146,9 @@ export function startServer(port: number = DEFAULT_PORT) {
       if (pathname.startsWith("/vendor/three-addons/")) {
         return file(safeJoin(THREE_ADDONS, pathname.slice("/vendor/three-addons/".length)));
       }
+      // Pixel family: the same arcade serves the pixelcore tree under /pixel (engine modules are ES imports,
+      // so the games cannot be opened from file://). Verify with pixel/scripts/verify.mjs, not this server.
+      if (pathname.startsWith("/pixel/")) return file(safeJoin(REPO, pathname.slice(1)));
       if (pathname.startsWith("/games/")) {
         let rel = pathname.slice("/games/".length);
         if (rel.endsWith("/")) rel += "index.html";

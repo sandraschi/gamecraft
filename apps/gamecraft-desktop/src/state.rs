@@ -1146,6 +1146,9 @@ impl DesktopState {
                 GameKind::Bevy => {
                     gamecraft_mcp::catalog::bevy_verify(root.as_path(), game.slug.as_str(), 300)
                 }
+                GameKind::Pixel => {
+                    gamecraft_mcp::catalog::pixel_verify(root.as_path(), game.slug.as_str(), 300)
+                }
             };
             let _ = tx.send(result);
         });

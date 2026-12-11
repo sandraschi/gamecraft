@@ -99,6 +99,14 @@ web-serve:
 web-verify:
     $env:Path = "$env:USERPROFILE\.bun\bin;$env:Path"; Set-Location web; node scripts/verify.ts
 
+# pixel art family (pixelcore engine): serve the tree on a free ephemeral port (prints the URL; no registry claim)
+pixel-serve:
+    Set-Location pixel; node vendor/pixelcore/scripts/serve.mjs --port 0
+
+# pixel art family gate: headless boot + self-play win + screenshots + selfTest (Node 22+, no npm deps)
+pixel-verify:
+    Set-Location pixel; node scripts/verify.mjs
+
 # PWA gate: manifests + icons, service worker precache, every game boots offline
 web-pwa:
     $env:Path = "$env:USERPROFILE\\.bun\\bin;$env:Path"; Set-Location web; node scripts/pwa-check.ts
