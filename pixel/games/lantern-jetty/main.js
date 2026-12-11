@@ -18,7 +18,7 @@ import {
   shapeMask, shapeFn, formRelief, formPlane, patternOf, paintSurface,
   createTilemap, createMoverWorld, createPlatformer, createPilot, createVirtualInput, createCamera, createHero,
   createWind, createLife, createLamp, createCollider,
-} from '../../vendor/pixelcore/engine/pixelcore.js';
+} from '../../vendor/pixelcore/assets/engine/pixelcore.js';
 
 const [W, H] = plan.size, S = setFrame(W, H), px = S.px;
 const WIN_MARKER = 'GameCraft: beacon lit';
@@ -65,7 +65,7 @@ const LIGHTS = B.lamps.map((l, i) => {
 const WICKS = LIGHTS.slice(0, 3).map((l) => l.x);
 const BEACON_X = (LIGHTS[3] ?? LIGHTS[LIGHTS.length - 1]).x;
 
-/** The ground, from the grid's own tiles. @type {import('../../vendor/pixelcore/engine/world/bake.js').StageDef} */
+/** The ground, from the grid's own tiles. @type {import('../../vendor/pixelcore/assets/engine/world/bake.js').StageDef} */
 const ground = {
   name: 'ground', paint(ctx) {
     const P = ctx.layers.surface, s = /** @type {NonNullable<typeof ctx.surface>} */ (ctx.surface), seed = ctx.seed;

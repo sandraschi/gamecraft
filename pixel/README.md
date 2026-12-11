@@ -58,14 +58,17 @@ the engine's `composite` program (`link failed for composite:` with an empty log
 
 ## Adding a game
 
-1. Scaffold from the engine, not from scratch: `node vendor/pixelcore/scripts/new-project.mjs <slug> --kind game --size 480x270`
-   inside `pixel/games/`, then move its `engine/` copy away — games import `../../vendor/pixelcore/engine/pixelcore.js`.
+1. Scaffold in a scratch folder, not in `pixel/games/`: `node vendor/pixelcore/scripts/new-project.mjs <slug> --kind game --size 480x270`
+   copies its own `engine/`; you want the shared one. Copy `index.html`, `main.js`, `plan.json` and `DECISIONS.md` out
+   and delete the copy.
 2. Plan first: `node vendor/pixelcore/scripts/refkit.mjs plan --template --size WxH --kind game > brief.json`, fill it in,
    then `plan --brief brief.json --out plan.json`. `PLAN:` lines in that output are the frame's first faults; fix them
    before writing code.
-3. `main.js` starts as the engine's `pages/game.js` (a plan-driven platformer: collision from the plan's slabs, hero,
-   camera, pilot) and keeps the contract block at the bottom. Add the game's own rule as a pure function so
-   `selfTest()` can prove it.
+3. `main.js` starts as the engine's `assets/pages/game.js` (a plan-driven platformer: collision from the plan's slabs,
+   hero, camera, pilot) and keeps the contract block at the bottom. Add the game's own rule as a pure function so
+   `selfTest()` can prove it. Point its import at the shared copy:
+   `../../vendor/pixelcore/assets/engine/pixelcore.js` (upstream's scripts resolve the engine at
+   `vendor/pixelcore/assets/engine`, which is why that folder keeps the `assets/` level).
 4. `game.json`: `slug`, `title`, `category`, `family: "pixelcore"`, `entry`, `experiment`, `win_marker`,
    `thumb_checkpoint`, `step_budget`.
 5. Look, then gate: `node vendor/pixelcore/scripts/round.mjs` is the engine's own look loop (crops, measures, one `NEXT`

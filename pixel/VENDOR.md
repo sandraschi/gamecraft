@@ -5,9 +5,13 @@
 | Upstream | https://github.com/xikhar/pixelcore |
 | Commit | `d6ed15e` (`v0.2.0`, tag `v0.2.0`) |
 | License | MIT (see `LICENSE`, copied verbatim) |
-| Copied | `skills/pixelcore/assets/engine/` -> `engine/`, `skills/pixelcore/scripts/` -> `scripts/`, `skills/pixelcore/assets/pages/` -> `pages/` |
-| Not copied | `assets/gallery/` (10.3 MB of renders), `references/` (~160k words of guidance), `SKILL.md`, `assets/starter/` |
-| Size | 182 files, 4.37 MB |
+| Copied | `skills/pixelcore/assets/engine/` -> `assets/engine/`, `skills/pixelcore/scripts/` -> `scripts/`, `skills/pixelcore/assets/pages/` -> `assets/pages/`, `skills/pixelcore/assets/starter/` -> `assets/starter/` |
+| Not copied | `assets/gallery/` (10.3 MB of renders), `references/` (~160k words of guidance), `SKILL.md` |
+| Size | 185 files, 4.41 MB |
+
+The `assets/` level is load-bearing: upstream's own scripts resolve the engine at `../../assets/engine/...`
+(`scripts/lib/plan.mjs`, `region.mjs`, and `new-project`'s starter copy). Flattening the tree silently breaks
+`round`, `refkit` and `shot` — it did here once, before the layout was restored.
 
 ## Why vendored
 
