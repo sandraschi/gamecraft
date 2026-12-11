@@ -15,10 +15,12 @@ finished. If it can't, you get a failure, not a broken level.
 The output is a normal Godot project folder. Open `project.godot` in the editor,
 press F5, or hit Start Game in the desktop viewer.
 
-Godot is one of three tracks in the same library: **Godot** (`depot/games/`,
+Godot is one of four tracks in the same library: **Godot** (`depot/games/`,
 compiled from specs and booted headless), **three.js browser games**
-(`web/games/`, served locally and verified headless), and **Bevy sims**
-(`bevy/games/`, native executables). 16 + 19 + 3 and counting. The prompt
+(`web/games/`, served locally and verified headless), **Bevy sims**
+(`bevy/games/`, native executables), and **pixelcore games** (`pixel/games/`,
+pixel art rendered by a vendored WebGL2 engine that computes light instead of
+painting it). 16 + 19 + 3 + 1 and counting. The prompt
 path (`new`) targets Godot only.
 
 ## The desktop app
@@ -340,6 +342,26 @@ sheet: `web/CHEATSHEET.md`.
 The gate proves a game loads, its systems behave along a scripted tour, and it can
 be finished. It does not prove it is fun. See `web/README.md`.
 
+## Pixel art (pixelcore family)
+
+`pixel/` is a fourth track: pixel-art games on the vendored
+[pixelcore](https://github.com/xikhar/pixelcore) engine (MIT). It is a different
+engine and a different discipline from the three.js family - the frame is composed
+from depth planes, surfaces (shape, form, material) and light operators, and the
+renderer computes the light rather than accepting painted shade - so it is its own
+catalog kind (`pixel`, label `pixelcore`, group `Pixel art`), not a corner of `web/`.
+
+```powershell
+just pixel-serve    # prints a URL for pixel/games/<slug>/
+just pixel-verify   # headless boot, self-play win, screenshots, selfTest (Node 22+, no npm packages)
+```
+
+One game so far: **Lantern Jetty** (`pixel/games/lantern-jetty/`) - the keeper
+trims three wicks and lights the beacon; 480x270, two screens, four computed lamps.
+Its art is blockout level and its README lists exactly what is open. Provenance,
+upstream commit and the Windows findings are in `pixel/VENDOR.md`; the track's
+contract and how to add a game are in `pixel/README.md`.
+
 ## Where to look
 
 - `AGENTS.md` - repo layout, hard gates, rules.
@@ -347,6 +369,7 @@ be finished. It does not prove it is fun. See `web/README.md`.
 - `docs/NEW_GAME.md` - spec format, providers, measured model limits.
 - `docs/MCP_CLIENTS.md` - wiring the MCP server into a client.
 - `web/README.md`, `web/CHEATSHEET.md` - the three.js family and how to add a game.
+- `pixel/README.md`, `pixel/VENDOR.md` - the pixel track and its vendored engine.
 - `docs/LLM_AS_GAME_DESIGNER.md` - methods, strengths and weaknesses of a model as
   game designer, asset generators and libraries, social VR (Overte, Resonite,
   VRChat), licensing, and a human/model division of labour. Based on this repo.

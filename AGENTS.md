@@ -47,6 +47,23 @@ passes only with zero console errors, the win marker printed, and `selfTest`
 passing when present. Look at `shots/` before calling a game done; two harness
 bugs were found that way, not by the gate.
 
+## Pixel family (`pixel/`)
+
+Pixel-art games on the vendored pixelcore engine (WebGL2, zero npm dependencies,
+light computed per frame). It is a separate `GameKind::Pixel` with its own folder,
+gate and sidebar group; the arcade serves it under `/pixel/games/<slug>/`. The same
+`window.__gamecraft` contract applies, so the gate and the Rust catalog read it the
+same way - `pixel/scripts/verify.mjs` writes `verify.json` in the web family's shape.
+
+Gate: `just pixel-verify` (Node 22+, Chrome; no `bun install`, no Playwright). The
+page runs with SwiftShader by default (`PX_GPU=auto` to try the GPU: on this box
+the hardware ANGLE path fails to link the engine's composite program). Art quality
+is not gated - `round.mjs` from the engine is the look loop, and a game's README
+must list what is still open.
+
+Never hand-edit `pixel/vendor/pixelcore/`; see `pixel/VENDOR.md` for the upstream
+commit and the update procedure.
+
 Every game ships a player `CHEATSHEET.md`; numbers in it come from the code, so
 update it when balance changes. When a tour passes on its first run, add a
 negative self-test that proves the mechanic it skirts actually bites (see
@@ -61,7 +78,8 @@ cargo test --workspace
 cargo fmt --all --check
 ```
 
-Plus: `just check-wasm` for the `gamecraft-core` portability probe.
+Plus: `just check-wasm` for the `gamecraft-core` portability probe, and
+`just pixel-verify` for the pixel track (Node 22+ and Chrome; no bun, no npm).
 
 ## Rules
 
