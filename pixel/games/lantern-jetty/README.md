@@ -29,22 +29,27 @@ door, all three at the door). The gate asserts each wick checkpoint during the t
 
 ## What falls short (measured by `round.mjs`, not guessed)
 
-The art is at blockout level, and these are open:
+The art is at blockout level. The last round after the level's forms were pitched and edged (open items 7 → 5):
 
-- **Flat sky**: one colour holds ~44% of the frame (the engine's ceiling for a "plain" region is 2.5%). It needs 2-4
-  large value steps or a form for the key to model.
-- **Flat planes**: the sea and the town band carry no normals (`0%` of their px), so every lamp pool and the key wash
-  over them as one value. They need `formPlane`/`formRelief` and a pattern that survives the level of detail.
-- **Lamps read as discs**: the lamp bodies sit at emissive 110 but bloom wider than a small lamp should; the bodies
-  need to be smaller and the bloom tighter.
-- **Figure**: the keeper's face does not read at 1x (hair, skin and eye on one value under this light), and body/head
-  lose contrast against the stone behind them.
-- **Motion**: ~8% of the screen changes at a still camera (the engine asks for 45%+); the sea flow is below the
-  threshold and the sky has nothing moving.
+- **Flat sky**: one colour holds 44.4 % of the frame (the engine's ceiling for a "plain" region is 2.5 %). Plan
+  entries on the `sky` plane were tried twice and read as holes or slabs, not clouds: the sky is a painted backdrop,
+  so shaping it needs a `paint/backdrop.js` stage in `main.js`, not more plan entries.
+- **Sea and town are one tone**: both now carry normals (the flat-plane warning is gone) but 100 % of those normals
+  point one way, so each reads as a single lit value. The plan's `form.ridged` did not register in this build; the
+  next step is `formRidged`/`formRelief` over them in code, or a second surface for thickness.
+- **Lamps read as discs**: bodies at emissive 110 bloom wider than a small lamp should; smaller bodies, tighter bloom.
+- **Motion**: ~8 % of the screen changes at a still camera (the engine asks for 45 %+).
+- **Ruled edge**: the mid plane still has two straight level edges a quarter of the frame wide.
 
-To work on these: `node ../../vendor/pixelcore/scripts/round.mjs` from this folder (it reads the clock in
-`.t0`, shows crops and prints one `NEXT` block), then `shot.mjs --strict` for the error check and `record.mjs --check`
-once there is motion worth measuring.
+To work on these: start the server at the track root (the games import `../../vendor`, so the game folder cannot be
+its own root), then run the engine's look loop from this folder:
+
+```powershell
+cd pixel; node vendor/pixelcore/scripts/serve.mjs --port 0 --detach
+cd games/lantern-jetty; $env:PX_PORT="<the port>"
+node ../../vendor/pixelcore/scripts/round.mjs "http://127.0.0.1:<port>/games/lantern-jetty/index.html" --gpu swiftshader
+```
+
 
 ## Files
 
