@@ -29,13 +29,15 @@ door, all three at the door). The gate asserts each wick checkpoint during the t
 
 ## What falls short (measured by `round.mjs`, not guessed)
 
-The art is at blockout level. Latest round: **open items 7 → 5**, flat area **44.4 % → 28.8 %** of the frame.
+The art is at blockout level. Latest round: **open items 7 → 5**, largest single-colour region **44.4 % → 24.7 %**
+of the frame, flat 9×9 area **94 % → 80 %**.
 
-- **Sky**: one colour still holds 28.8 % (a 480x84 band at the top; the engine's ceiling for a "plain" region is
-  2.5 %). The fix that worked was a *plain* box on the `sky` plane — no `edge`, flat form, `pattern: none` — which the
-  engine paints in seven bands (`isSkyBox` in `blockout.js`). Anything with an edge, an ellipse or a pattern stops
-  being a sky box and renders as a mass: that is why two earlier cloud attempts read as holes/slabs. A custom
-  `paint/backdrop.js` stage (`cloudBank`, `puffMass`, `fogBank`) is the next lever.
+- **Sky**: still the largest plain region at 24.7 % (a 480x84 band; the engine's ceiling is 2.5 %). Two things now
+  work together: a *plain* box on the `sky` plane — no `edge`, flat form, `pattern: none` — which the engine paints in
+  seven bands (`isSkyBox` in `blockout.js`), and a `clouds` bake stage on the same layer using `Plate` + `cloudBank`
+  from `paint/backdrop.js` (lit cap, body, underside, painted as tone indices so haze and the snap keep them). Anything
+  with an edge or an ellipse on the sky plane stops being a sky box and renders as a mass — that is why two earlier
+  cloud attempts read as a hole and a slab.
 - **Sea and town are one tone**: 100 % of their normals point one way, so each is a single lit value. `form.ridged`
   and `form.facet` in the plan were measured as no-ops here (identical numbers before and after); the plan path leaves
   their normal strength at the default. The fix is `formRidged`/`formRelief` with an explicit `tilt`/`depth` over them
@@ -59,7 +61,8 @@ node ../../vendor/pixelcore/scripts/round.mjs "http://127.0.0.1:<port>/games/lan
 ```
 game.json      slug, title, category (Pixel art), family (pixelcore), win marker, thumb checkpoint, step budget
 plan.json      the level: size, scene, palette, planes, shapes, light, motion, regions
-main.js        the game: plan -> blockout -> grid -> hero -> sim -> contract (window.__gamecraft)
+main.js        the game: plan -> blockout -> grid -> hero -> sim -> contract (window.__gamecraft); the `clouds` stage
+               paints the sky bank with Plate + cloudBank on the plan's own banded sky box
 index.html     the canvas; no fonts, no external files
 shots/         one screenshot per checkpoint, written by the gate
 verify.json    the last gate result (same shape as the three.js family)

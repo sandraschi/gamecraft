@@ -18,6 +18,7 @@ import {
   shapeMask, shapeFn, formRelief, formPlane, patternOf, paintSurface,
   createTilemap, createMoverWorld, createPlatformer, createPilot, createVirtualInput, createCamera, createHero,
   createWind, createLife, createLamp, createCollider,
+  Plate, cloudBank, planeTones,
 } from '../../vendor/pixelcore/assets/engine/pixelcore.js';
 
 const [W, H] = plan.size, S = setFrame(W, H), px = S.px;
@@ -73,6 +74,30 @@ const ground = {
     paintSurface(P, body, formRelief({ surface: s, round: px(8), bumps: [[0.02 / S.k, S.len(9)], [0.06 / S.k, S.len(4)]], seed }),
       { ramp: GROUND, body: GBODY, pattern: patternOf('courses', { cell: [px(46), px(7)], seed: seed + 1 }), wear: 0.35, occ: 255, seed: seed + 1 }, { z: Z.SURFACE });
     paintSurface(P, crust, formPlane({ pitch: 60 }), { ramp: GROUND, body: GBODY + 1, occ: 255 }, { z: Z.SURFACE, ztest: false });
+  },
+};
+
+// ---- 1b. The sky: clouds over the plan's banded box -------------------------------------------------------------
+// The plan can band a sky (a plain box on the 'sky' plane) but it cannot shape one: a shape with an edge or a pattern
+// stops being a sky box and renders as a slab. So the clouds are a bake stage on the same layer, painted as tone
+// indices (a lit cap, a body, an underside) - silhouettes that survive haze and the palette snap, not flat blobs.
+const SKY_PLANE = B.stack.planes.find((p) => p.name === 'sky');
+const SKY_Z = SKY_PLANE?.z ?? 0.94;
+const SKY_RAMP = plan.palette.ramps.r10 ?? [0x040a12, 0x0e1726, 0x1a2536, 0x2b3a50];
+/** @type {import('../../vendor/pixelcore/assets/engine/world/bake.js').StageDef} */
+const clouds = {
+  name: 'clouds',
+  paint(ctx) {
+    const L = ctx.layers.sky;
+    if (!L) return;
+    const tones = planeTones(SKY_RAMP, SKY_Z, plan.light?.haze?.color ?? 0x4a5a7a, 4, { strength: 0.3, from: 0.05, to: 0.55 });
+    const P = new Plate(L.w, L.h);
+    cloudBank(P, {
+      top: Math.round(L.h * 0.09), bottom: Math.round(L.h * 0.23),
+      tones: { under: 1, body: 2, cap: 3 }, seed: ctx.seed + 11,
+      size: px(12), gaps: 0.55, lightX: 1,
+    });
+    P.flush(L.brush({ z: SKY_Z, occ: 0, emis: 0 }), tones);
   },
 };
 
@@ -180,7 +205,7 @@ let simRef = null;
 
 /** @param {any} app */
 function level(app) {
-  const baked = bakeScene({ grid: GRID, layers: B.stack.layers, stages: [ground, ...ART.stages], view: [W, H], size: B.size, seed: B.seed });
+  const baked = bakeScene({ grid: GRID, layers: B.stack.layers, stages: [ground, ...ART.stages, clouds], view: [W, H], size: B.size, seed: B.seed });
   const sim = createSim(app);
   lifeStats = () => sim.life.stats;
   const scene = {
