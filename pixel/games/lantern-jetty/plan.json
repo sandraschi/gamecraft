@@ -199,6 +199,31 @@
   ],
   "shapes": [
     {
+      "id": "sky",
+      "plane": "sky",
+      "role": "mass",
+      "shape": {
+        "box": [
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "form": {
+        "kind": "flat"
+      },
+      "material": {
+        "ramp": "r10",
+        "body": 3,
+        "pattern": {
+          "kind": "none"
+        },
+        "cast": "none"
+      },
+      "tone": 1843240
+    },
+    {
       "id": "jetty",
       "plane": "play",
       "role": "mass",
