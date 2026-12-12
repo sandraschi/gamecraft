@@ -38,10 +38,12 @@ of the frame, flat 9×9 area **94 % → 80 %**.
   from `paint/backdrop.js` (lit cap, body, underside, painted as tone indices so haze and the snap keep them). Anything
   with an edge or an ellipse on the sky plane stops being a sky box and renders as a mass — that is why two earlier
   cloud attempts read as a hole and a slab.
-- **Sea and town are one tone**: 100 % of their normals point one way, so each is a single lit value. `form.ridged`
-  and `form.facet` in the plan were measured as no-ops here (identical numbers before and after); the plan path leaves
-  their normal strength at the default. The fix is `formRidged`/`formRelief` with an explicit `tilt`/`depth` over them
-  in code, or a second surface for thickness.
+- **Sea and town are one tone**: the plan's `ridged` period was under the 3 px floor at pitch 72° (8 px foreshortens to
+  2.5 px, so the ridges were silently dropped). Widening it to 0.065 moved the *mid plane* to 86 % normals / 1.58 stops
+  and the *far plane* to 70 % / 1.34 — but the `normal` view still shows the sea band as one normal, so that gain is the
+  breakwater and the posts, not the water. `form.ridged` on the sea itself is still not reaching the frame; the next
+  attempt should paint the sea in code with `formRidged(formPlane(...), { period: >= 3 / cos(pitch), tilt, depth })` and
+  check `--view normal`, not the summary line.
 - **Beacon tower**: a bright 1 px outline traces its whole silhouette, and the door reads as a black rectangle.
 - **Lamps**: bodies at emissive 110 bloom wider than a small lamp should.
 - **Motion**: ~8 % of the screen changes at a still camera (the engine asks for 45 %+).

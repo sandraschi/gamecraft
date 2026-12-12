@@ -506,7 +506,7 @@
         "pitch": 72,
         "ridged": {
           "along": "u",
-          "period": 0.03,
+          "period": 0.065,
           "profile": "round"
         }
       },
@@ -572,7 +572,12 @@
       },
       "form": {
         "kind": "plane",
-        "pitch": 84
+        "pitch": 84,
+        "ridged": {
+          "along": "u",
+          "period": 0.05,
+          "profile": "saw"
+        }
       },
       "material": {
         "ramp": "r10",
