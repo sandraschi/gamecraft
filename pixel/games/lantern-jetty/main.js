@@ -17,7 +17,7 @@ import {
   rampFrom, buildPalette, registerPalette, hexToLinear,
   shapeMask, shapeFn, formRelief, formPlane, patternOf, paintSurface,
   createTilemap, createMoverWorld, createPlatformer, createPilot, createVirtualInput, createCamera, createHero,
-  createWind, createLife, createLamp, createCollider,
+  createWind, createLife, createLamp, createCollider, createParticles, createAmbience,
   Plate, cloudBank, planeTones,
 } from '../../vendor/pixelcore/assets/engine/pixelcore.js';
 
@@ -146,12 +146,20 @@ function createSim(app) {
       HERO.reset(sim.ctl.anim.x, sim.ctl.anim.y, 1);
       sim.wind = createWind({ x: S.len(10), gust: S.len(16), seed });
       ENV.areas.length = 0;
-      sim.life = createLife({ wind: sim.wind, events: app.events, collider: createCollider({ tilemap: MAP }), view: [W, H], seed, layers: B.stack });
+      sim.ps = createParticles({ capacity: 256, seed });
+      // spray off the breakwater: 1 px marks, low alpha, no emissive - the palette snap turns brighter specks to noise
+      const SPRAY = sim.ps.define({ angle: -80, spread: 22, speed: [10, 24], life: [0.45, 0.95], gravity: 55, drag: 1.2,
+        size: [2, 1], colors: [0xc8d8e0, 0x8fa8bd], alpha: [0.75, 0], blend: 'alpha' });
+      sim.life = createLife({ wind: sim.wind, particles: sim.ps, events: app.events, collider: createCollider({ tilemap: MAP }), view: [W, H], seed, layers: B.stack });
       for (const [i, l] of B.lamps.entries()) {
         const plane = B.stack.planes.find((p) => p.name === l.layer);
         const { name, color, intensity, soft } = LIGHTS[i];
         sim.life.add(createLamp({ x: l.x, y: l.y, color, intensity, soft, radius: l.radius, model: 'steady', important: i === 0, name, ...(plane ? { plane } : {}) }));
       }
+      // one row per stretch of breakwater: a point emitter that puffs a few drops at a time
+      const rows = [];
+      for (let i = 1; i <= 7; i++) rows.push({ source: 'emitter', x: (GRID.pxW / 8) * i, y: Math.round(GRID.pxH * 0.84), emit: SPRAY, puff: [3, 0.5, 1.6] });
+      sim.amb = sim.life.add(createAmbience(sim.ps, rows, { seed }));
       cam.setScene({ pxW: GRID.pxW, pxH: GRID.pxH });
       cam.snap(sim.ctl.body);
     },
@@ -180,6 +188,7 @@ function createSim(app) {
       HERO.update(dt, ctl.anim, wind.sample);
       life.actor(ctl.body, ctl.anim.vx, ctl.anim.vy);
       life.update(dt, cam);
+      sim.ps.update(dt, MAP, wind.sample);
       cam.update(dt, ctl.body);
       if (!sim.done && winRule({ trimmed: sim.trimmed, wicks: WICKS.length, x: ctl.anim.x, beaconX: BEACON_X - px(6) })) {
         sim.done = true;
@@ -225,6 +234,7 @@ function level(app) {
       HERO.draw(r);
       sim.life.draw(r.batch, 1);
       sim.life.drawFx(r.fx);
+      if (sim.ps) sim.ps.drawInto(r.batch, r.fx, sim.amb ? { ...sim.amb.styles } : {});
       sim.life.lights(r);
       sim.life.areas(ENV);
     },

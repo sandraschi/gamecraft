@@ -46,11 +46,14 @@ of the frame, flat 9×9 area **94 % → 70 %**.
   check `--view normal`, not the summary line.
 - **Beacon tower**: a bright 1 px outline traces its whole silhouette, and the door reads as a black rectangle.
 - **Lamps**: bodies at emissive 110 bloom wider than a small lamp should.
-- **Motion**: ~8 % of the screen changes at a still camera (the engine asks for 45 %+). The plan's `motion` rows were
-  measured as inert on this page: raising the sea flow to 0.012 and the lamp flicker to 0.006 changed **0.00 % of px**
-  between two rounds (the round prints a before/after diff). Motion therefore has to come from life kits in `main.js` —
-  `createAmbience` with a `createParticles` system (spray, motes, embers), `createCritters`, or `createDrifter` /
-  `createCloudDrift` over the painted layers — added to the existing `sim.life`. That is a designed recipe, not a knob.
+- **Motion**: ~8 % of the screen changes at a still camera (the engine asks for 45 %+). Three routes were measured:
+  the plan's `motion` rows are inert on this page (raising sea flow 0.004 → 0.012 changed **0.00 % of px** between two
+  rounds); `createWaterSurface` was tried and **reverted** — added to the play-plane life it draws over the jetty and
+  the keeper (at `depth` 4 it reads as a warm rail; at 24 % of the frame it swallows the lower third); and
+  `createAmbience` + `createParticles` spray works but at 1–2 px marks it barely moves the cover metric. What is in
+  the game now: one spray type, seven point emitters along the breakwater, drawn through `ps.drawInto`. The real fix is
+  a water or mist treatment behind the play plane (parallax/plane anchored, not in `sim.life`'s foreground pass), which
+  is a session of its own.
 
 To work on these: start the server at the track root (the games import `../../vendor`, so the game folder cannot be
 its own root), then run the engine's look loop from this folder:
