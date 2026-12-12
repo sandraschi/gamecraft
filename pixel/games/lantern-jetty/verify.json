@@ -2,8 +2,8 @@
   "slug": "lantern-jetty",
   "title": "Lantern Jetty",
   "engine": "pixelcore 0.2.0 (vendored in pixel/vendor/pixelcore, MIT)",
-  "date": "2026-12-12T00:51:29.729Z",
-  "boot_ms": 768,
+  "date": "2026-12-12T02:36:01.003Z",
+  "boot_ms": 678,
   "self_test": {
     "pass": true,
     "checks": [
@@ -63,7 +63,7 @@
   },
   "won": true,
   "failed": null,
-  "wall_ms": 52518,
+  "wall_ms": 49505,
   "console_errors": [],
   "console_warnings": [],
   "markers": [

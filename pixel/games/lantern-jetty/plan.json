@@ -696,28 +696,28 @@
       "shape": "sea",
       "op": "flow",
       "field": "wave",
-      "amp": 0.012,
-      "period": 6
+      "amp": 0.004,
+      "period": 5
     },
     {
       "shape": "lamp-1",
       "op": "flicker",
       "field": "pulse",
-      "amp": 0.006,
+      "amp": 0.002,
       "period": 3.1
     },
     {
       "shape": "lamp-2",
       "op": "flicker",
       "field": "pulse",
-      "amp": 0.006,
+      "amp": 0.002,
       "period": 2.7
     },
     {
       "shape": "lamp-3",
       "op": "flicker",
       "field": "pulse",
-      "amp": 0.006,
+      "amp": 0.002,
       "period": 3.4
     }
   ],
