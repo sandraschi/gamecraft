@@ -224,6 +224,31 @@
       "tone": 1843240
     },
     {
+      "id": "sky-high",
+      "plane": "sky",
+      "role": "mass",
+      "shape": {
+        "box": [
+          0,
+          0,
+          1,
+          0.3
+        ]
+      },
+      "form": {
+        "kind": "flat"
+      },
+      "material": {
+        "ramp": "r10",
+        "body": 1,
+        "pattern": {
+          "kind": "none"
+        },
+        "cast": "none"
+      },
+      "tone": 923172
+    },
+    {
       "id": "jetty",
       "plane": "play",
       "role": "mass",
@@ -671,28 +696,28 @@
       "shape": "sea",
       "op": "flow",
       "field": "wave",
-      "amp": 0.004,
-      "period": 5
+      "amp": 0.012,
+      "period": 6
     },
     {
       "shape": "lamp-1",
       "op": "flicker",
       "field": "pulse",
-      "amp": 0.002,
+      "amp": 0.006,
       "period": 3.1
     },
     {
       "shape": "lamp-2",
       "op": "flicker",
       "field": "pulse",
-      "amp": 0.002,
+      "amp": 0.006,
       "period": 2.7
     },
     {
       "shape": "lamp-3",
       "op": "flicker",
       "field": "pulse",
-      "amp": 0.002,
+      "amp": 0.006,
       "period": 3.4
     }
   ],

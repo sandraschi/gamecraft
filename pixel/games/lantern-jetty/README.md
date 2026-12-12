@@ -29,15 +29,15 @@ door, all three at the door). The gate asserts each wick checkpoint during the t
 
 ## What falls short (measured by `round.mjs`, not guessed)
 
-The art is at blockout level. Latest round: **open items 7 → 5**, largest single-colour region **44.4 % → 24.7 %**
-of the frame, flat 9×9 area **94 % → 80 %**.
+The art is at blockout level. Latest round: **open items 7 → 5**, largest single-colour region **44.4 % → 12.7 %**
+of the frame, flat 9×9 area **94 % → 70 %**.
 
-- **Sky**: still the largest plain region at 24.7 % (a 480x84 band; the engine's ceiling is 2.5 %). Two things now
-  work together: a *plain* box on the `sky` plane — no `edge`, flat form, `pattern: none` — which the engine paints in
-  seven bands (`isSkyBox` in `blockout.js`), and a `clouds` bake stage on the same layer using `Plate` + `cloudBank`
-  from `paint/backdrop.js` (lit cap, body, underside, painted as tone indices so haze and the snap keep them). Anything
-  with an edge or an ellipse on the sky plane stops being a sky box and renders as a mass — that is why two earlier
-  cloud attempts read as a hole and a slab.
+- **Sky**: the largest plain region is now 12.7 % (a 480x44 band at the centre, down from 44.4 %). Three things work
+  together: a *plain* box on the `sky` plane — no `edge`, flat form, `pattern: none` — which the engine paints in seven
+  bands (`isSkyBox` in `blockout.js`); a second, darker sky box over the top 30 % so the upper bands step too; and a
+  `clouds` bake stage on the same layer using `Plate` + `cloudBank` from `paint/backdrop.js` (lit cap, body, underside,
+  painted as tone indices so haze and the snap keep them). Anything with an edge or an ellipse on the sky plane stops
+  being a sky box and renders as a mass — that is why two earlier cloud attempts read as a hole and a slab.
 - **Sea and town are one tone**: the plan's `ridged` period was under the 3 px floor at pitch 72° (8 px foreshortens to
   2.5 px, so the ridges were silently dropped). Widening it to 0.065 moved the *mid plane* to 86 % normals / 1.58 stops
   and the *far plane* to 70 % / 1.34 — but the `normal` view still shows the sea band as one normal, so that gain is the
