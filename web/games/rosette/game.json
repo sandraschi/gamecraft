@@ -1,0 +1,12 @@
+{
+  "slug": "rosette",
+  "title": "Rosette",
+  "category": "Calm puzzles",
+  "family": "threejs",
+  "entry": "index.html",
+  "experiment": "Light puzzle in a dark cathedral: mirrors, stained glass, half-silvered glass and prisms bring sunlight to rose-window petals in exactly their colour. Twenty chapels in five wings, the last with a moving sun; every chapel's par is proven by a solver in the self-test.",
+  "author": "Claude Opus 5.5 (Claude Code, claude.ai desktop session), gamecraft 2026-12-13",
+  "win_marker": "GameCraft: tour complete, win",
+  "thumb_checkpoint": "tower",
+  "step_budget": 30000
+}

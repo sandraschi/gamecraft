@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Rosette</title>
+<link rel="stylesheet" href="../_shared/ui.css">
+<style>
+  :root { --accent: #e2b44c; --bg: #0b0a10; --panel: rgba(18, 14, 22, 0.86); }
+  #hud { gap: 12px; }
+  #chapel { font-size: 16px; }
+  #tray { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 8px; padding: 8px 10px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: calc(100vw - 24px); }
+  #tray button.piece { display: flex; align-items: center; gap: 7px; padding: 6px 10px; }
+  #tray button.piece .sw { width: 16px; height: 16px; border-radius: 3px; border: 1px solid rgba(255,255,255,.35); }
+  #tray button.piece b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  #tray .sep { width: 1px; align-self: stretch; background: var(--edge); }
+  #hours button { min-width: 92px; }
+  #hours button .ok { color: #7fe08a; }
+  #msg { bottom: 70px; }
+  #map .wing { margin: 10px 0 4px; }
+  #map .wing h2 { margin: 0; font-size: 16px; font-weight: 500; color: var(--accent); }
+  #map .wing p { margin: 2px 0 6px; font-size: 13px; }
+  #map .row { display: flex; gap: 6px; flex-wrap: wrap; }
+  #map .row button { min-width: 112px; text-align: left; }
+  #map .row button.done { border-color: var(--accent); }
+  #map .row button .star { color: var(--accent); }
+</style>
+<script type="importmap">
+{ "imports": { "three": "/vendor/three/three.module.js", "three/addons/": "/vendor/three-addons/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="hud" class="panel">
+  <span class="name">Rosette</span>
+  <span id="chapel"></span>
+  <span class="dim" id="lvl"></span>
+  <b class="stat" id="count"></b>
+  <span id="hours"></span>
+  <button id="undo" title="Take back the last move (Z)">Undo</button>
+  <button id="reset" title="Clear the floor (Backspace)">Clear</button>
+  <button id="hint" title="Show where one piece goes (H)">Hint</button>
+  <button id="map-btn" title="All chapels (C)">Chapels</button>
+  <button id="music-btn" title="Music (M)">&#9835;</button>
+  <button id="help-btn" title="How to play">?</button>
+</div>
+<div id="msg" class="panel dim">pick a piece below, then click the floor &middot; click a piece to turn it &middot; right-click to take it back</div>
+<div id="tray" class="panel"></div>
+
+<div id="help" hidden>
+  <div class="card panel">
+    <h1>Rosette</h1>
+    <p>The cathedral is dark. Sunlight comes in through the tall lancet windows; your work is to bring it to the rose-window petals set into the walls, each in exactly its colour.</p>
+    <p><b>Pick a piece</b> in the tray, then <b>click the floor</b> to set it down. <b>Click</b> a piece to turn it, <b>right-click</b> to take it back. A petal glows when it gets its colour; a dark petal must stay dark.</p>
+    <p><b>Mirrors</b> turn light. <b>Stained glass</b> lets only its colour through. <b>Half-silvered glass</b> sends light straight on and sideways at once. A <b>prism</b> opens white light: red turns left, green goes on, blue turns right. Colours add like light: red and blue make violet, red and green make gold.</p>
+    <p>In the Clock Chapel the sun moves. One layout must light the window in the morning <i>and</i> in the evening; switch hours at the top to see both.</p>
+    <p class="dim">Twenty chapels in five wings. Every one was proven solvable by a solver, which also knows the fewest pieces it can be done with.</p>
+    <button id="help-go" class="go">Open the doors</button>
+  </div>
+</div>
+<div id="done" class="overlay" hidden>
+  <div class="card panel">
+    <h1>The window is lit</h1>
+    <p id="done-text"></p>
+    <button id="next" class="go">The next chapel</button>
+  </div>
+</div>
+<div id="map" class="overlay" hidden>
+  <div class="card panel">
+    <h1>Chapels</h1>
+    <div id="map-body"></div>
+    <button id="map-close" class="go">Back to the nave</button>
+  </div>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

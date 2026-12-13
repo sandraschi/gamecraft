@@ -1,0 +1,184 @@
+{
+  "slug": "rosette",
+  "title": "Rosette",
+  "date": "2026-12-13T01:55:01.585Z",
+  "boot_ms": 358,
+  "self_test": {
+    "pass": true,
+    "summary": "20 chapels in 5 wings, par proven for 20 in 8565 ms",
+    "levels": [
+      {
+        "id": "nave-1",
+        "par": 1,
+        "answers": 1
+      },
+      {
+        "id": "nave-2",
+        "par": 2,
+        "answers": 2
+      },
+      {
+        "id": "nave-3",
+        "par": 2,
+        "answers": 2
+      },
+      {
+        "id": "nave-4",
+        "par": 3,
+        "answers": 3
+      },
+      {
+        "id": "glass-1",
+        "par": 2,
+        "answers": 3
+      },
+      {
+        "id": "glass-2",
+        "par": 3,
+        "answers": 3
+      },
+      {
+        "id": "glass-3",
+        "par": 3,
+        "answers": 3
+      },
+      {
+        "id": "glass-4",
+        "par": 4,
+        "answers": 3
+      },
+      {
+        "id": "crypt-1",
+        "par": 2,
+        "answers": 1
+      },
+      {
+        "id": "crypt-2",
+        "par": 3,
+        "answers": 1
+      },
+      {
+        "id": "crypt-3",
+        "par": 3,
+        "answers": 1
+      },
+      {
+        "id": "crypt-4",
+        "par": 4,
+        "answers": 2
+      },
+      {
+        "id": "tower-1",
+        "par": 2,
+        "answers": 1
+      },
+      {
+        "id": "tower-2",
+        "par": 3,
+        "answers": 1
+      },
+      {
+        "id": "tower-3",
+        "par": 3,
+        "answers": 1
+      },
+      {
+        "id": "tower-4",
+        "par": 4,
+        "answers": 4
+      },
+      {
+        "id": "clock-1",
+        "par": 2,
+        "answers": 1
+      },
+      {
+        "id": "clock-2",
+        "par": 2,
+        "answers": 1
+      },
+      {
+        "id": "clock-3",
+        "par": 3,
+        "answers": 4
+      },
+      {
+        "id": "clock-4",
+        "par": 3,
+        "answers": 2
+      }
+    ]
+  },
+  "steps": 4400,
+  "sim_seconds": 73.3,
+  "checkpoints": [
+    {
+      "name": "dark-nave",
+      "step": 1
+    },
+    {
+      "name": "wrong-way",
+      "step": 48
+    },
+    {
+      "name": "first-light",
+      "step": 111
+    },
+    {
+      "name": "nave",
+      "step": 735
+    },
+    {
+      "name": "glass",
+      "step": 1615
+    },
+    {
+      "name": "crypt",
+      "step": 2559
+    },
+    {
+      "name": "tower",
+      "step": 3471
+    },
+    {
+      "name": "both-hours",
+      "step": 3632
+    },
+    {
+      "name": "rose",
+      "step": 4400
+    }
+  ],
+  "shots": [
+    "shots/01-dark-nave.png",
+    "shots/02-wrong-way.png",
+    "shots/03-first-light.png",
+    "shots/04-nave.png",
+    "shots/05-glass.png",
+    "shots/06-crypt.png",
+    "shots/07-tower.png",
+    "shots/08-both-hours.png",
+    "shots/09-rose.png"
+  ],
+  "won": true,
+  "failed": null,
+  "wall_ms": 11644,
+  "console_errors": [],
+  "console_warnings": [],
+  "markers": [
+    "GameCraft: ready",
+    "GameCraft: autoplay start",
+    "GameCraft: checkpoint dark-nave",
+    "GameCraft: checkpoint wrong-way",
+    "GameCraft: checkpoint first-light",
+    "GameCraft: checkpoint nave",
+    "GameCraft: checkpoint glass",
+    "GameCraft: checkpoint crypt",
+    "GameCraft: checkpoint tower",
+    "GameCraft: checkpoint both-hours",
+    "GameCraft: checkpoint rose",
+    "GameCraft: all 20 chapels lit at par through the screen, one wrong-way mirror left the window dark, both hours of the clock checked",
+    "GameCraft: tour complete, win"
+  ],
+  "pass": true
+}
