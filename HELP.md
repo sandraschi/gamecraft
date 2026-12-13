@@ -41,6 +41,8 @@
 - **8 Supported Prompt Archetypes**: `platformer`, `runner`, `pong`, `maze`, `flight`, `driving`, `chess`, `talk`. Unsupported archetypes are explicitly rejected with a list of supported ones rather than silently falling back.
 - **No Godot Needed for `new` Compilation**: Compiling, linting, and Rust-replaying a spec requires neither Godot nor a GPU; Godot 4.4 is only needed for in-engine headless win verification or editing `project.godot`.
 - **Fast Bevy Builds**: Use `--profile play` so Bevy/wgpu dependencies compile at `opt-level = 3` while local code stays fast to iterate at `opt-level = 1`.
+- **Start from a working spec**: copy a depot game's `spec.json`, change it, and compile it with
+  `new --from-spec`; no model is needed.
 
 ## 5. Common Pitfalls & Safety
 
@@ -52,3 +54,20 @@
 
 - L1 Core & Compilers: [gamecraft-core](crates/gamecraft-core/README.md), [gamecraft-commands](crates/gamecraft-commands/README.md), [gamecraft-godot](crates/gamecraft-godot/README.md), [gamecraft-sim](crates/gamecraft-sim/README.md), [gamecraft-replay](crates/gamecraft-replay/README.md), [gamecraft-forge](crates/gamecraft-forge/README.md), [gamecraft-gltf](crates/gamecraft-gltf/README.md), [gamecraft-trellis](crates/gamecraft-trellis/README.md)
 - L2/L3 Runtimes & Apps: [gamecraft-mcp](crates/gamecraft-mcp/README.md), [gamecraft-bevy](crates/gamecraft-bevy/README.md), [gamecraft-cli](apps/gamecraft-cli/README.md), [gamecraft-desktop](apps/gamecraft-desktop/README.md)
+
+## 7. Planned Extensions
+
+Open items in `docs/TIERED_PLAN.md` (as of 2026-12-13):
+
+- Navigation that follows the fleet pattern (View and Window control the panels).
+- A glyph check with no missing-font boxes.
+- `--smoke` parity for the desktop viewer.
+- A standalone release binary and NSIS installer.
+
+The four depot games still red (`breakout`, `flappy`, `topdown-shooter`, `tower-place`) wait for
+an in-engine win proof.
+
+## 8. Other Crafts
+
+- **TextureCraft** Godot exports can be used as textures in specs.
+- No other craft exchanges data with GameCraft (as of 2026-12-13).
