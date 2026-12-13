@@ -1,0 +1,11 @@
+{
+  "act_length": 150,
+  "acts": 2,
+  "autorun": false,
+  "difficulty": 2,
+  "hero": "p3",
+  "seed": 21918,
+  "theme": "snow",
+  "title": "Glacier Sprint",
+  "verify_frames": 9000
+}

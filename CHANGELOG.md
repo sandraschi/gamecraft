@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The forge makes 2D levels.** New `sidescroller` archetype: a spec with `"archetype": "sidescroller"` and an
+  optional `side` block (theme, hero, seed, difficulty, acts, act length, autorun) becomes a 2D sprite
+  jump-and-run from `depot/templates/sidescroller`; the theme is picked from the title, then the colours,
+  when left out. `gamecraft-cli new` runs the headless Godot gate straight away and records `verify.json`;
+  the model prompt offers the archetype for 2D, sprite or side-scroller ideas. Any Godot game with a
+  `level.json` lists under Jump and run. First one: Glacier Sprint (snow, two acts).
+
 - **Snowmen instead of blobs.** The forge's runner and platformer heroes (platformer, runner, Night Forest
   Run, Snowy Mountain Pass and every spec platformer) are now snowmen built from primitives: three
   snowballs, coal eyes and buttons, a carrot nose, twig arms with mittens, a scarf and a tilted top hat,

@@ -307,7 +307,12 @@ fn collect(root: &Path, kind: GameKind, out: &mut Vec<GameEntry>) {
             GameKind::Godot => GameEntry {
                 kind,
                 title: pretty,
-                group: godot_group(slug.as_str()).to_string(),
+                // hand-built and forge-generated 2D runs carry a level.json
+                group: if dir.join("level.json").is_file() {
+                    "Jump and run".to_string()
+                } else {
+                    godot_group(slug.as_str()).to_string()
+                },
                 description: readme_line(dir.as_path()),
                 verify: godot_verify_summary(dir.as_path()),
                 slug,

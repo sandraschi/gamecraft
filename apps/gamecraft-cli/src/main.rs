@@ -1078,7 +1078,10 @@ fn cmd_new(
             }
         }
         match gamecraft_forge::create::create_game(&spec, out) {
-            Ok(summary) => println!("{summary}"),
+            Ok(summary) => {
+                println!("{summary}");
+                gate_new_side(out, summary.as_str());
+            }
             Err(reason) => {
                 eprintln!("generation failed: {reason}");
                 std::process::exit(1);
@@ -1121,11 +1124,42 @@ fn cmd_new(
         config = config.at(url);
     }
     match gamecraft_forge::create::generate_with_textures(idea.as_str(), &config, out, textures) {
-        Ok(summary) => println!("{summary}"),
+        Ok(summary) => {
+            println!("{summary}");
+            gate_new_side(out, summary.as_str());
+        }
         Err(reason) => {
             eprintln!("generation failed: {reason}");
             std::process::exit(1);
         }
+    }
+}
+
+/// A new 2D game (one with a `level.json`) has no Rust trace replay: run its
+/// headless Godot gate now and record `verify.json`. A failed gate keeps the game
+/// but exits 1; a missing Godot only warns, with the command to run later.
+fn gate_new_side(out: &Path, summary: &str) {
+    let slug = summary.split(':').next().unwrap_or("").trim();
+    let dir = out.join("depot").join("games").join(slug);
+    if slug.is_empty() || !dir.join("level.json").is_file() {
+        return;
+    }
+    let frames = catalog::godot_frames(dir.as_path());
+    let timeout = (frames / 60) * 2 + 60;
+    let run = catalog::godot_verify(dir.as_path(), frames, true, Some(timeout))
+        .and_then(|run| catalog::record_godot_verify(dir.as_path(), &run).map(|_| run));
+    match run {
+        Ok(run) => {
+            if run.get("won").and_then(serde_json::Value::as_bool) == Some(true) {
+                println!("{slug}: gate PASS (headless Godot autoplay reached the exit)");
+            } else {
+                eprintln!("{slug}: gate FAIL (no win marker within {frames} frames); the game was kept, see verify.json");
+                std::process::exit(1);
+            }
+        }
+        Err(reason) => eprintln!(
+            "{slug}: written, but the gate could not run ({reason}); set GAMECRAFT_GODOT and run `gamecraft-cli verify {slug}`"
+        ),
     }
 }
 

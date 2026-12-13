@@ -483,6 +483,8 @@ pub struct GameSpec {
     pub chess: ChessParams,
     /// Talk & key parameters (only used when `archetype` is `"talk"`).
     pub talk: TalkParams,
+    /// 2D level parameters (only used when `archetype` is `"sidescroller"`).
+    pub side: crate::side::SideParams,
 }
 
 impl Default for GameSpec {
@@ -499,6 +501,7 @@ impl Default for GameSpec {
             drive: DriveParams::default(),
             chess: ChessParams::default(),
             talk: TalkParams::default(),
+            side: crate::side::SideParams::default(),
         }
     }
 }
@@ -519,9 +522,10 @@ pub fn validate(spec: &GameSpec) -> Result<(), String> {
         && spec.archetype != "driving"
         && spec.archetype != "chess"
         && spec.archetype != "talk"
+        && spec.archetype != "sidescroller"
     {
         problems.push(format!(
-            "archetype '{}' is not supported (supported: platformer, runner, pong, maze, flight, driving, chess, talk)",
+            "archetype '{}' is not supported (supported: platformer, runner, pong, maze, flight, driving, chess, talk, sidescroller)",
             spec.archetype
         ));
     }
@@ -532,6 +536,15 @@ pub fn validate(spec: &GameSpec) -> Result<(), String> {
             .all(|c| c.is_ascii_alphanumeric() || c == '-')
     {
         problems.push("slug must be non-empty ascii [a-z0-9-]".to_string());
+    }
+    if spec.archetype == "sidescroller" {
+        // the 2D template builds its own level: only its parameters matter
+        crate::side::check(spec, &mut problems);
+        return if problems.is_empty() {
+            Ok(())
+        } else {
+            Err(problems.join("; "))
+        };
     }
     if spec.level.grounds.is_empty() {
         problems.push("level.grounds must contain at least one slab".to_string());
@@ -636,6 +649,12 @@ fn auto_script(level: &Level, physics: &Physics, frames: usize) -> Vec<sim::Trac
 /// would scatter a single construction sequence across helpers for no gain.
 #[allow(clippy::too_many_lines)]
 pub fn compile(spec: &GameSpec) -> Result<GameParts, String> {
+    if spec.archetype == "sidescroller" {
+        return Err(
+            "a sidescroller has no 3D scene to compile: create_game writes it from the 2D template"
+                .to_string(),
+        );
+    }
     if spec.archetype == "runner" {
         return crate::arcade::build_runner_with(&spec.theme, &spec.slug, &spec.title);
     }
@@ -1037,6 +1056,10 @@ pub fn textures_for_generated() -> Vec<textures::TextureFile> {
 /// Returns a reason when the spec is invalid, the level cannot be completed, the
 /// generated scene fails lint, or a file cannot be written.
 pub fn create_game(spec: &GameSpec, root: &Path) -> Result<String, String> {
+    if spec.archetype == "sidescroller" {
+        validate(spec)?;
+        return crate::side::create(spec, root);
+    }
     let parts = compile(spec)?;
     let diags = gamecraft_godot::scene_lint(parts.scene_text.as_str());
     if !diags.is_empty() {

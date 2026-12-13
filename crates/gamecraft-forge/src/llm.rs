@@ -473,7 +473,8 @@ Other archetypes (reply with one of these shapes instead of the platformer one):
 - driving: {{\"slug\":\"..\",\"title\":\"..\",\"archetype\":\"driving\",\"drive\":{{\"radius\":12,\"checkpoints\":8}}}}; checkpoints 4..16\n\
         - chess: {{\"slug\":\"..\",\"title\":\"..\",\"archetype\":\"chess\",\"chess\":{{\"board\":5,\"hops\":4,\"seed\":12}}}}; board 5..9, hops 2..8\n\
         - talk: {{\"slug\":\"..\",\"title\":\"..\",\"archetype\":\"talk\",\"talk\":{{\"visits\":3}}}}; visits 2..6
-Rules that decide whether the level is accepted:\n\
+- sidescroller: a 2D sprite jump-and-run (hills, springs, moving platforms, water, bridges, enemies, checkpoints) that the engine builds from a seed: {{\"slug\":\"..\",\"title\":\"..\",\"archetype\":\"sidescroller\",\"side\":{{\"theme\":\"grass\",\"hero\":\"p1\",\"difficulty\":2,\"acts\":3,\"autorun\":false}}}}; theme grass|sand|forest|snow|castle, hero p1|p2|p3, difficulty 1..3, acts 1..5. Prefer it when the idea asks for 2D, sprites, a side-scroller, pixel art or a long run.
+\n\
 - The player starts on the first ground slab and runs right.\n\
 - Gaps between grounds must be jumpable: width <= 3.2 units with the default jump.\n\
 - goal_x must sit on the last ground slab.\n\

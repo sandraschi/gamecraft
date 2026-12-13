@@ -1,0 +1,103 @@
+{
+  "slug": "glacier-sprint",
+  "title": "Glacier Sprint",
+  "archetype": "sidescroller",
+  "theme": {
+    "sky_top": [
+      0.24,
+      0.42,
+      0.75
+    ],
+    "sky_horizon": [
+      0.78,
+      0.87,
+      0.96
+    ],
+    "ground": [
+      0.55,
+      0.36,
+      0.18
+    ],
+    "platform": [
+      0.29,
+      0.63,
+      0.35
+    ],
+    "player": [
+      0.35,
+      0.59,
+      1.0
+    ],
+    "coin": [
+      1.0,
+      0.8,
+      0.24
+    ],
+    "surfaces": {}
+  },
+  "physics": {
+    "speed": 4.5,
+    "jump_velocity": 10.5,
+    "gravity": 24.0
+  },
+  "level": {
+    "grounds": [
+      {
+        "x": -6.0,
+        "w": 12.0
+      },
+      {
+        "x": 9.0,
+        "w": 12.0
+      }
+    ],
+    "platforms": [
+      {
+        "x": 2.0,
+        "y": 1.6,
+        "w": 2.5
+      }
+    ],
+    "coins": [
+      [
+        2.0,
+        2.2
+      ],
+      [
+        14.0,
+        1.5
+      ]
+    ],
+    "goal_x": 18.0
+  },
+  "maze": {
+    "size": 15,
+    "seed": 9
+  },
+  "flight": {
+    "gates": 5,
+    "spacing": 20.0,
+    "altitude": 4.0
+  },
+  "drive": {
+    "radius": 12.0,
+    "checkpoints": 8
+  },
+  "chess": {
+    "board": 5,
+    "hops": 4,
+    "seed": 12
+  },
+  "talk": {
+    "visits": 3
+  },
+  "side": {
+    "theme": "",
+    "hero": "p3",
+    "seed": 0,
+    "difficulty": 2,
+    "acts": 2,
+    "act_length": 150,
+    "autorun": false
+  }
+}

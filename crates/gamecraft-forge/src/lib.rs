@@ -18,6 +18,7 @@ pub mod props;
 pub mod puzzle;
 pub mod render;
 pub mod scripts;
+pub mod side;
 pub mod textures;
 pub mod tiling;
 
