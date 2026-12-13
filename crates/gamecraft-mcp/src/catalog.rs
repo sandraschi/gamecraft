@@ -70,7 +70,7 @@ impl GameKind {
 }
 
 /// Sidebar groups for Godot games, in display order.
-pub const GODOT_GROUPS: [&str; 4] = ["Arcade", "Action", "Puzzles", "Worlds"];
+pub const GODOT_GROUPS: [&str; 5] = ["Arcade", "Action", "Jump and run", "Puzzles", "Worlds"];
 /// Sidebar groups for web games, in display order (from `category` in `game.json`).
 pub const WEB_GROUPS: [&str; 3] = ["Seek and find", "Calm puzzles", "Worlds and sims"];
 
@@ -114,12 +114,16 @@ pub struct GameEntry {
     pub verify: Option<VerifySummary>,
 }
 
-/// The depot is forge-generated and never hand-edited, so Godot groups live here.
+/// The depot is forge-generated and never hand-edited (except the hand-built 2D jump-and-runs, which carry a
+/// `level.json` and come from `depot/templates/sidescroller`), so Godot groups live here.
 #[must_use]
 pub fn godot_group(slug: &str) -> &'static str {
     match slug {
         "breakout" | "flappy" | "pong" | "runner" | "topdown-shooter" => "Arcade",
         "platformer" | "driving" | "flight" => "Action",
+        "meadow-run" | "desert-dash" | "moonwood-run" | "frost-ridge" | "castle-keep" => {
+            "Jump and run"
+        }
         "maze" | "sokoban" | "chessboard-move" | "tower-place" => "Puzzles",
         "night-forest" | "snowy-mountain-pass" => "Worlds",
         _ => "Other",
@@ -250,7 +254,10 @@ fn bevy_verify_summary(dir: &Path) -> Option<VerifySummary> {
 
 fn godot_verify_summary(dir: &Path) -> Option<VerifySummary> {
     let trace_path = dir.join("trace.json");
-    let trace = read_json(trace_path.as_path())?;
+    let Some(trace) = read_json(trace_path.as_path()) else {
+        // Hand-built projects (a `level.json`, no forge trace) record their headless run in `verify.json`.
+        return bevy_verify_summary(dir);
+    };
     let won = trace.get("win").and_then(Value::as_bool).unwrap_or(false);
     let findings = read_json(dir.join("lint.json").as_path())
         .and_then(|l| l.as_array().map(Vec::len))
@@ -500,6 +507,57 @@ pub fn godot_verify(
         "engine_errors": errors,
         "tail": tail,
     }))
+}
+
+/// Frame budget for a Godot project's headless gate: `verify_frames` in a hand-built project's
+/// `level.json`, else 3600 (one minute at 60 fps, enough for every forge game).
+#[must_use]
+pub fn godot_frames(dir: &Path) -> u64 {
+    read_json(dir.join("level.json").as_path())
+        .and_then(|l| l.get("verify_frames").and_then(Value::as_u64))
+        .unwrap_or(3600)
+}
+
+/// Record a headless Godot run as `verify.json` for a hand-built project (one with a `level.json`).
+/// Forge projects keep their Rust trace replay (`trace.json`) and are left alone; returns whether it wrote.
+///
+/// # Errors
+///
+/// Returns a reason when the record cannot be written.
+pub fn record_godot_verify(dir: &Path, run: &Value) -> Result<bool, String> {
+    if !dir.join("level.json").is_file() {
+        return Ok(false);
+    }
+    let won = run.get("won").and_then(Value::as_bool).unwrap_or(false);
+    let timed_out = run
+        .get("timed_out")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let frames = run
+        .get("frames_budget")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let failed = if won {
+        None
+    } else if timed_out {
+        Some("headless Godot timed out".to_string())
+    } else {
+        Some(format!("no win marker within {frames} frames"))
+    };
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs());
+    let record = json!({
+        "pass": won,
+        "failed": failed,
+        "progress": format!("headless Godot autoplay, {frames} frame budget"),
+        "date": iso_date(now),
+        "self_test": null,
+    });
+    let text = serde_json::to_string_pretty(&record).map_err(|err| err.to_string())?;
+    std::fs::write(dir.join("verify.json"), text)
+        .map_err(|err| format!("cannot write verify.json: {err}"))?;
+    Ok(true)
 }
 
 /// Run the web gate for one game (`node scripts/verify.ts <slug>` in `web/`) and

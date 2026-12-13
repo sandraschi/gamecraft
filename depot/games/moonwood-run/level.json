@@ -1,0 +1,11 @@
+{
+    "title":  "Moonwood Run",
+    "theme":  "forest",
+    "hero":  "p3",
+    "seed":  3,
+    "acts":  3,
+    "act_length":  170,
+    "difficulty":  2,
+    "autorun":  false,
+    "verify_frames":  10800
+}

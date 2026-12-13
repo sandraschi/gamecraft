@@ -1,0 +1,11 @@
+{
+    "title":  "Castle Keep",
+    "theme":  "castle",
+    "hero":  "p2",
+    "seed":  21,
+    "acts":  3,
+    "act_length":  170,
+    "difficulty":  3,
+    "autorun":  false,
+    "verify_frames":  13500
+}

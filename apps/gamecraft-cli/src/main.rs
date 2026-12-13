@@ -917,7 +917,12 @@ fn cmd_verify(slug: &str, timeout: u64, json: bool) {
     let (root, game) = game_or_exit(slug);
     let run = match game.kind {
         GameKind::Web => catalog::web_verify(root.as_path(), game.slug.as_str(), timeout),
-        GameKind::Godot => catalog::godot_verify(game.dir.as_path(), 3600, true, Some(timeout)),
+        GameKind::Godot => {
+            let frames = catalog::godot_frames(game.dir.as_path());
+            let timeout = timeout.max((frames / 60) * 2 + 60);
+            catalog::godot_verify(game.dir.as_path(), frames, true, Some(timeout))
+                .and_then(|run| catalog::record_godot_verify(game.dir.as_path(), &run).map(|_| run))
+        }
         GameKind::Bevy => catalog::bevy_verify(root.as_path(), game.slug.as_str(), timeout),
         GameKind::Pixel => catalog::pixel_verify(root.as_path(), game.slug.as_str(), timeout),
     };

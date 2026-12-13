@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Five new 2D jump-and-runs** (Godot, `depot/games`): Meadow Run, Desert Dash (autorun), Moonwood Run,
+  Frost Ridge and Castle Keep. Real sprites and tiles (Kenney Platformer Art, CC0) instead of blobs,
+  parallax backdrops and clouds, three acts of about 170 tiles with checkpoint flags, and furniture:
+  springs to high ledges, moving platforms over wide pits, ponds with leaping fish, bridges, stairs,
+  coin boxes, spike beds, slimes, snails and flies. Coyote time, jump buffering and variable jump height;
+  hearts, coins and a progress bar on screen; pause; keyboard or any joypad. They are hand-built from the
+  new `depot/templates/sidescroller` (level generated at start from `level.json`), not forge output.
+  The Godot gate (CLI and MCP) now reads a per-game `verify_frames` from `level.json` and records the
+  run in `verify.json` for these projects; forge games keep their trace replay and 3600 frames.
 - **Game controllers and on-screen help.** Every Bevy game (Uhrwerk, Kodama, Nachtzug, Murmuration,
   Maze, Toy Railway) now takes a standard gamepad through `gamecraft_bevy::pad`: the left stick and
   d-pad act as the arrow keys and face buttons press the game's own keys, so keyboard play is

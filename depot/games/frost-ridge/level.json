@@ -1,0 +1,11 @@
+{
+    "title":  "Frost Ridge",
+    "theme":  "snow",
+    "hero":  "p1",
+    "seed":  5,
+    "acts":  3,
+    "act_length":  170,
+    "difficulty":  3,
+    "autorun":  false,
+    "verify_frames":  10800
+}

@@ -596,7 +596,9 @@ pub fn tool_game_verify(args: &Value) -> ToolOutcome {
             if std::env::var("GAMECRAFT_MCP_ALLOW_GODOT").ok().as_deref() != Some("1") {
                 return Err(fail("godot_gate_disabled", "Running Godot is turned off on this server.", "It launches a local Godot process, so it is opt-in. Restart the server with GAMECRAFT_MCP_ALLOW_GODOT=1, or read the last recorded trace instead.", format!("game_report {{\"slug\": \"{}\", \"kind\": \"godot\"}}", game.slug)));
             }
-            let run = catalog::godot_verify(game.dir.as_path(), 3600, true, Some(timeout))
+            let frames = catalog::godot_frames(game.dir.as_path());
+            let timeout = timeout.max((frames / 60) * 2 + 60);
+            let run = catalog::godot_verify(game.dir.as_path(), frames, true, Some(timeout))
                 .map_err(|reason| {
                     fail(
                         "godot_failed_to_run",
@@ -615,6 +617,14 @@ pub fn tool_game_verify(args: &Value) -> ToolOutcome {
             if let Some(map) = data.as_object_mut() {
                 map.insert("pass".to_string(), Value::Bool(won));
                 map.insert("kind".to_string(), json!("godot"));
+            }
+            if let Err(reason) = catalog::record_godot_verify(game.dir.as_path(), &data) {
+                return Err(fail(
+                    "verify_not_recorded",
+                    reason,
+                    "Check the project folder is writable.",
+                    "game_report for the last record",
+                ));
             }
             Ok((summary, data))
         }

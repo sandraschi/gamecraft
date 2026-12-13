@@ -1,0 +1,11 @@
+{
+    "title":  "Desert Dash",
+    "theme":  "sand",
+    "hero":  "p2",
+    "seed":  11,
+    "acts":  3,
+    "act_length":  170,
+    "difficulty":  2,
+    "autorun":  true,
+    "verify_frames":  10800
+}
