@@ -65,6 +65,11 @@ name = "gamecraft-bevy-uhrwerk"
 path = "src/bin/uhrwerk.rs"
 required-features = ["render"]
 
+[[bin]]
+name = "gamecraft-bevy-kodama"
+path = "src/bin/kodama.rs"
+required-features = ["render"]
+
 [dev-dependencies]
 # Parity tests: the real Bevy schedule must land on the same result as a replay.
 gamecraft-replay = { workspace = true }

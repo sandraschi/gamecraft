@@ -1,0 +1,9 @@
+{
+  "title": "Kodama",
+  "category": "Worlds and sims",
+  "experiment": "A forest spirit wakes 32 shrines in 16 valleys through four seasons by setting lanterns, wind charms and oni masks, never steering: koi bound to the river, fireflies that must flash together, starlings under hawks, crane pairs in a blizzard. Every valley is checked: the scripted spirit wakes it at full size and a careless one does not.",
+  "bin": "gamecraft-bevy-kodama",
+  "profile": "play",
+  "gate_args": ["--speed", "8"],
+  "win_marker": "the forest is awake"
+}

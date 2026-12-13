@@ -6,6 +6,7 @@
 
 pub mod clockwork;
 pub mod flock;
+pub mod kodama;
 pub mod rail;
 
 use std::collections::{HashMap, HashSet, VecDeque};

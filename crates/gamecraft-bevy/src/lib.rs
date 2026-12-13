@@ -32,11 +32,14 @@ pub mod analysis;
 #[cfg(feature = "audio")]
 pub mod audio;
 pub mod cues;
+pub mod kodama;
 pub mod maze;
 pub mod murmuration;
 pub mod railway;
 #[cfg(feature = "render")]
 pub mod render;
+#[cfg(feature = "render")]
+pub mod render_kodama;
 #[cfg(feature = "render")]
 pub mod render_murmuration;
 #[cfg(feature = "render")]

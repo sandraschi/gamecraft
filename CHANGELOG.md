@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **New game: Kodama** (Bevy, `bevy/games/kodama`). A forest spirit wakes 32 shrines in 16 valleys
+  through four seasons without ever steering: it sets lanterns, wind charms and oni masks and the
+  creatures' own behaviour does the rest. Spring koi can only swim in the river; summer fireflies
+  each flash on their own clock and pull their neighbours' clocks along, and a shrine only wakes for
+  a swarm flashing together (a lantern is a steady pacemaker); autumn starlings are hunted by hawks
+  that an oni mask keeps off; winter cranes count only in pairs and a blizzard pushes the valley one
+  way. The sim (`gamecraft_sim::kodama`) is deterministic like Murmuration's; valleys come from a
+  seeded generator and are kept only when the scripted spirit wakes them at full size and a careless
+  one (a lantern dropped straight into each shrine) does not. Cherry petals, paddies at night,
+  maples at dusk, snow, torii shrines that glow as they are held.
 - **New game: Uhrwerk** (Bevy, `bevy/games/uhrwerk`). Climb a baroque clocktower, twenty floors
   in five wings, as a small brass automaton. Bridges swing, pendulums sweep, turntables turn and great
   wheels carry platforms on the tower's own tick; a clutch holds a gear still or (in the upper wings)
