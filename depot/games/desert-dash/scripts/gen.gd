@@ -6,7 +6,8 @@ extends RefCounted
 ## platforms, moving platforms, springs, spikes, boxes, enemies, coins, props.
 ## Every piece is sized to what the player can always clear: a jump rises about
 ## three tiles and carries about four and a half at run speed, so gaps are at most
-## three tiles and steps at most two. The autoplay bot reads the same pieces.
+## three tiles and steps at most two; hills are 45 degree slopes the player simply walks.
+## The autoplay bot reads the same pieces.
 
 const TILE := 70.0
 
@@ -15,6 +16,7 @@ var heights: Array[int] = []        # ground height per column, 0 = pit
 var pieces: Array[Dictionary] = []  # {kind, x, y, ...} in tile units
 var acts: Array[int] = []           # first column of each act
 var length := 0
+var slopes := {}                   # column -> 1 (rises to the right) or -1 (falls); its height is the high side
 
 func build(cfg: Dictionary) -> void:
 	rng.seed = int(cfg.get("seed", 7))
@@ -147,14 +149,24 @@ func _chunk(h: int, act: int, diff: int) -> int:
 			_coin_row(px, h + 1, w)
 			_flat(3, h)
 		"stairs":
-			var up := rng.randi_range(2, 3)
-			for i in up:
-				_flat(2, clampi(h + i + 1, 2, 7))
-			h = clampi(h + up, 2, 7)
-			_flat(3, h)
-			for i in up:
-				_flat(2, clampi(h - i - 1, 2, 7))
-			h = clampi(h - up, 2, 7)
+			# a hill of 45 degree slopes: walked up and down, never jumped
+			var up := mini(rng.randi_range(2, 3), 7 - h)
+			if up <= 0:
+				_flat(3, h)
+			else:
+				_flat(1, h)
+				for i in up:
+					slopes[heights.size()] = 1
+					heights.append(h + i + 1)
+				h += up
+				var top := rng.randi_range(3, 5)
+				_coin_row(heights.size(), h + 1, top)
+				_flat(top, h)
+				for i in up:
+					slopes[heights.size()] = -1
+					heights.append(h - i)
+				h -= up
+				_flat(1, h)
 	return h
 
 func _pit(w: int) -> void:
@@ -175,7 +187,7 @@ func _decorate() -> void:
 	for p in pieces:
 		taken[int(p["x"])] = true
 	for x in range(2, length - 2):
-		if heights[x] == 0 or heights[x - 1] != heights[x] or heights[x + 1] != heights[x] or taken.has(x):
+		if heights[x] == 0 or slopes.has(x) or heights[x - 1] != heights[x] or heights[x + 1] != heights[x] or taken.has(x):
 			continue
 		if rng.randf() < 0.22:
 			pieces.append({"kind": "prop", "x": x, "y": heights[x], "v": rng.randi_range(0, 7)})

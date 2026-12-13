@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Walkable hills in the 2D jump-and-runs.** The stairs piece rose a full tile per step, so the hero had
+  to jump every step (and could not simply walk up the stairs before the exit). It is now a hill of 45 degree
+  slopes with Kenney hill tiles, walked up and down at full speed with no jump; the hero sticks to the slope
+  going down and its feet sit on the grass. The bot treats slopes as floor. All five runs pass their gates.
+
 - **Five new 2D jump-and-runs** (Godot, `depot/games`): Meadow Run, Desert Dash (autorun), Moonwood Run,
   Frost Ridge and Castle Keep. Real sprites and tiles (Kenney Platformer Art, CC0) instead of blobs,
   parallax backdrops and clouds, three acts of about 170 tiles with checkpoint flags, and furniture:

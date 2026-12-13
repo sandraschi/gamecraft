@@ -33,6 +33,10 @@ var sprite: AnimatedSprite2D
 
 func _ready() -> void:
 	sprite = $Sprite
+	# walk the 45 degree hills: count them as floor, keep speed on them, stick to them going down
+	floor_max_angle = deg_to_rad(50.0)
+	floor_constant_speed = true
+	floor_snap_length = 24.0
 
 func input_dir() -> float:
 	if bot:
@@ -104,6 +108,8 @@ func _animate() -> void:
 	if sprite == null:
 		return
 	sprite.flip_h = facing < 0.0
+	# on a 45 degree hill the capsule's round bottom rests off-centre: drop the feet onto the grass
+	sprite.position.y = -29.0 if is_on_floor() and get_floor_normal().y > -0.95 else -38.0
 	sprite.modulate.a = 0.45 if invulnerable > 0.0 and int(invulnerable * 12.0) % 2 == 0 else 1.0
 	var anim := "stand"
 	if not is_on_floor():

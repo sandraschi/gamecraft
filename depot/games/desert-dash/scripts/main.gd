@@ -183,8 +183,12 @@ func _ground() -> void:
 		if h == 0:
 			x += 1
 			continue
+		if gen.slopes.has(x):
+			_slope_column(x)
+			x += 1
+			continue
 		var x0 := x
-		while x < gen.length and hs[x] == h:
+		while x < gen.length and hs[x] == h and not gen.slopes.has(x):
 			x += 1
 		# one body per run of equal height
 		var body := StaticBody2D.new()
@@ -208,6 +212,30 @@ func _ground() -> void:
 			sprite(top, Vector2(c * T, -h * T))
 			for r in range(-4, h - 1):
 				sprite(g + "Center", Vector2(c * T, -(r + 1) * T))
+
+## One 45 degree hill column: a sloped collider down to the ground's depth, the
+## hill tile on top and its fill piece below, so the grass edge runs on unbroken.
+func _slope_column(c: int) -> void:
+	var g := str(theme["ground"])
+	var h: int = gen.heights[c]
+	var up: bool = int(gen.slopes[c]) > 0
+	var x0 := c * T
+	var x1 := (c + 1) * T
+	var y_left := -(h - 1) * T if up else -h * T
+	var y_right := -h * T if up else -(h - 1) * T
+	var body := StaticBody2D.new()
+	var shape := CollisionShape2D.new()
+	var poly := ConvexPolygonShape2D.new()
+	poly.points = PackedVector2Array([Vector2(x0, y_left), Vector2(x1, y_right), Vector2(x1, 600.0), Vector2(x0, 600.0)])
+	shape.shape = poly
+	body.add_child(shape)
+	add_child(body)
+	var side := "Left" if up else "Right"
+	sprite(g + "Hill" + side, Vector2(x0, -h * T))
+	if h > 1:
+		sprite(g + "Hill" + side + "2", Vector2(x0, -(h - 1) * T))
+	for r in range(-4, h - 2):
+		sprite(g + "Center", Vector2(x0, -(r + 1) * T))
 
 func _area(pos: Vector2, size: Vector2, on_enter: Callable) -> Area2D:
 	var a := Area2D.new()
@@ -614,7 +642,7 @@ func _bot(delta: float) -> void:
 		if on_floor:
 			var next := _solid_top(col + 1)
 			var next2 := _solid_top(col + 2)
-			var wall := next > here
+			var wall: bool = next > here and not gen.slopes.has(col + 1)
 			var pit := next == 0 or next < here - 1
 			var spikes := _danger(col + 1) or (_danger(col + 2) and within > 40.0)
 			if (pit or spikes) and within > T - 26.0:
