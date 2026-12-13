@@ -39,6 +39,9 @@ dev = ["bevy/dynamic_linking"]
 # Logic only by default: ECS, app, time. `cargo test -p gamecraft-bevy` never builds a renderer.
 bevy = { version = "0.20.1", default-features = false, features = ["std"] }
 gamecraft-sim = { workspace = true }
+# saved level progress (campaign.rs)
+serde = { workspace = true }
+serde_json = { workspace = true }
 # VRM avatars (Nekomimi-chan): unavi bevy_vrm 0.5.0 matches bevy 0.20. Verified 2026-11-04 via scratch resolve.
 bevy_vrm = { version = "0.5.0", optional = true }
 

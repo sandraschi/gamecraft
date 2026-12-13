@@ -16,6 +16,10 @@ use std::collections::HashMap;
 /// Stick deflection that counts as a direction.
 pub const DEADZONE: f32 = 0.45;
 
+/// Where the pad presses its keys, for systems that must read them after.
+#[derive(SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct PadSet;
+
 /// How a game's controls sit on a pad.
 #[derive(Resource, Debug, Clone)]
 pub struct PadMap {
@@ -57,7 +61,7 @@ impl Plugin for PadPlugin {
     fn build(&self, app: &mut App) {
         app.insert_resource(self.0.clone())
             .init_resource::<Held>()
-            .add_systems(PreUpdate, bridge.after(InputSystems));
+            .add_systems(PreUpdate, bridge.in_set(PadSet).after(InputSystems));
     }
 }
 

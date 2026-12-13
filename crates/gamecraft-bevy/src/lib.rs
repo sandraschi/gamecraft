@@ -31,10 +31,13 @@ use bevy_vrm as _;
 pub mod analysis;
 #[cfg(feature = "audio")]
 pub mod audio;
+pub mod campaign;
 pub mod cues;
 #[cfg(feature = "render")]
 pub mod hud;
 pub mod kodama;
+#[cfg(feature = "render")]
+pub mod map;
 pub mod maze;
 pub mod murmuration;
 pub mod nachtzug;

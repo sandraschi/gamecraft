@@ -3551,6 +3551,8 @@ dependencies = [
  "bevy_vrm",
  "gamecraft-replay",
  "gamecraft-sim",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

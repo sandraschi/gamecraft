@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **Level map and saved progress** for Uhrwerk, Kodama and Nachtzug. M (or clicking the left stick) opens a
+  map with a row per wing, season or chapter and a tile per level: gold at or under par, green cleared,
+  blue open, grey locked. Arrows or the d-pad move, Enter plays, Shift+Enter opens a locked level. A level
+  opens once the one before it is cleared; best scores (ticks, seconds, loops) are saved in
+  `<APPDATA or XDG data>/GameCraft/progress/<game>.json` (`GAMECRAFT_PROGRESS_DIR` overrides). Autoplay and
+  tests never save. `GAMECRAFT_MAP_SHOT=<png>` opens the map, saves a picture and quits.
+
 - **The forge makes 2D levels.** New `sidescroller` archetype: a spec with `"archetype": "sidescroller"` and an
   optional `side` block (theme, hero, seed, difficulty, acts, act length, autorun) becomes a 2D sprite
   jump-and-run from `depot/templates/sidescroller`; the theme is picked from the title, then the colours,

@@ -11,7 +11,9 @@
 #![allow(clippy::cast_precision_loss)]
 
 use bevy::prelude::*;
-use gamecraft_sim::nachtzug::{clock, nights, Level, Night, Outcome};
+use gamecraft_sim::nachtzug::{clock, nights, Level, Night, Outcome, CHAPTERS};
+
+use crate::campaign::{progress_dir, Campaign, Jump, LevelInfo, ResultWatch};
 
 /// Printed once when the last night is run with every train on time.
 pub const WIN_MARKER: &str = "GameCraft: nachtzug, every train ran on time";
@@ -182,11 +184,69 @@ impl Default for NachtzugLogicPlugin {
 
 impl Plugin for NachtzugLogicPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(Dispatch::new(self.start, self.pace))
-            .add_systems(Update, (autoplay, run_night, after_night).chain());
+        let dispatch = Dispatch::new(self.start, self.pace);
+        let campaign = campaign(&dispatch, self.autoplay);
+        app.insert_resource(dispatch)
+            .insert_resource(campaign)
+            .init_resource::<Jump>()
+            .add_systems(
+                Update,
+                (autoplay, run_night, after_night, follow_campaign).chain(),
+            );
         if self.autoplay {
             app.insert_resource(NachtzugAutoplay);
         }
+    }
+}
+
+/// The map's view: twenty nights in five chapters, par from the solver. Autoplay
+/// and tests keep progress in memory only.
+fn campaign(d: &Dispatch, autoplay: bool) -> Campaign {
+    let levels = d
+        .nights
+        .iter()
+        .map(|(l, _)| LevelInfo {
+            name: l.name.to_string(),
+            chapter: CHAPTERS
+                .get(l.chapter)
+                .copied()
+                .unwrap_or("Network")
+                .to_string(),
+        })
+        .collect();
+    let dir = if autoplay || cfg!(test) {
+        None
+    } else {
+        progress_dir()
+    };
+    Campaign::new("nachtzug", "Nachtzug", "loops", levels).saved_in(dir)
+}
+
+/// Keep the map in step: record each night won (loops against par), load a
+/// night picked on the map, and follow the night in hand.
+#[allow(clippy::needless_pass_by_value)]
+fn follow_campaign(
+    mut d: ResMut<Dispatch>,
+    mut campaign: ResMut<Campaign>,
+    mut jump: ResMut<Jump>,
+    mut watch: Local<ResultWatch>,
+) {
+    if watch.grew(d.results.len()) {
+        if let Some(&loops) = d.results.last() {
+            let par = u32::try_from(d.par()).ok();
+            let index = d.index;
+            campaign.record(index, u32::try_from(loops).unwrap_or(u32::MAX), par);
+        }
+    }
+    if let Some(i) = jump.0.take() {
+        if i < d.nights.len() {
+            d.won = false;
+            d.failed = false;
+            d.load(i);
+        }
+    }
+    if campaign.current != d.index {
+        campaign.current = d.index;
     }
 }
 

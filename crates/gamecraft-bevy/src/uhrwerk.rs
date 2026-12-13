@@ -11,6 +11,8 @@
 //! climbs all twenty floors at par; the tests assert it.
 
 use bevy::prelude::*;
+
+use crate::campaign::{progress_dir, Campaign, Jump, LevelInfo, ResultWatch};
 use gamecraft_sim::clockwork::{self, Action, Floor, Mode, Rules, State};
 
 /// Printed once when the last floor is climbed; contains the catalog's win marker.
@@ -162,6 +164,7 @@ impl Plugin for UhrwerkLogicPlugin {
         let mut tower = Tower::standard();
         let start = self.start_floor.min(tower.floors.len().saturating_sub(1));
         let climb = Climb::new(&tower, start);
+        let campaign = campaign(&tower, self.autoplay);
         if self.autoplay {
             let queue = tower.answer(start).unwrap_or_default();
             app.insert_resource(UhrwerkAutoplay {
@@ -172,10 +175,12 @@ impl Plugin for UhrwerkLogicPlugin {
         }
         app.insert_resource(tower)
             .insert_resource(climb)
+            .insert_resource(campaign)
+            .init_resource::<Jump>()
             .insert_resource(Pace(self.tick_seconds.max(0.05)))
             .init_resource::<NextAction>()
             .init_resource::<Happened>()
-            .add_systems(Update, (advance_clock, next_floor).chain());
+            .add_systems(Update, (advance_clock, next_floor, follow_campaign).chain());
     }
 }
 
@@ -329,6 +334,62 @@ fn next_floor(
     if let Some(a) = auto.as_mut() {
         a.queue = tower.answer(nf).unwrap_or_default();
         a.next = 0;
+    }
+}
+
+/// The map's view of the tower: twenty floors in five wings. Autoplay and tests
+/// keep progress in memory only.
+fn campaign(tower: &Tower, autoplay: bool) -> Campaign {
+    let levels = tower
+        .wings
+        .iter()
+        .enumerate()
+        .map(|(i, wing)| LevelInfo {
+            name: tower
+                .floors
+                .get(i)
+                .map_or_else(|| format!("Floor {}", i + 1), |f| f.name.clone()),
+            chapter: (*wing).to_string(),
+        })
+        .collect();
+    let dir = if autoplay || cfg!(test) {
+        None
+    } else {
+        progress_dir()
+    };
+    Campaign::new("uhrwerk", "Uhrwerk", "ticks", levels).saved_in(dir)
+}
+
+/// Keep the map in step: record each floor won (ticks against the solver's par),
+/// load a floor picked on the map, and follow the floor in hand.
+#[allow(clippy::needless_pass_by_value)]
+fn follow_campaign(
+    mut tower: ResMut<Tower>,
+    mut climb: ResMut<Climb>,
+    mut campaign: ResMut<Campaign>,
+    mut jump: ResMut<Jump>,
+    mut watch: Local<ResultWatch>,
+) {
+    if watch.grew(climb.results.len()) {
+        if let Some(&ticks) = climb.results.last() {
+            let floor = climb.floor;
+            let par = tower
+                .answer(floor)
+                .map(|a| u32::try_from(a.len()).unwrap_or(u32::MAX));
+            campaign.record(floor, ticks, par);
+        }
+    }
+    if let Some(floor) = jump.0.take() {
+        if floor < tower.floors.len() {
+            let results = std::mem::take(&mut climb.results);
+            *climb = Climb {
+                results,
+                ..Climb::new(&tower, floor)
+            };
+        }
+    }
+    if campaign.current != climb.floor {
+        campaign.current = climb.floor;
     }
 }
 

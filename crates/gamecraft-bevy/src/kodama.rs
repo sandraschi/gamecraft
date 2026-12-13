@@ -8,6 +8,8 @@
 #![allow(clippy::cast_precision_loss)]
 
 use bevy::prelude::*;
+
+use crate::campaign::{progress_dir, Campaign, Jump, LevelInfo, ResultWatch};
 use gamecraft_sim::kodama::{autopilot, levels, Garden, Level, Order};
 
 /// Printed once when the last shrine of the last valley wakes.
@@ -130,11 +132,14 @@ impl Plugin for KodamaLogicPlugin {
             y: valley.garden.level.start.1,
             ..Spirit::default()
         };
+        let campaign = campaign(&valley, self.autoplay);
         app.insert_resource(Time::<Fixed>::from_hz(60.0 * f64::from(self.speed.max(1))))
             .insert_resource(valley)
+            .insert_resource(campaign)
+            .init_resource::<Jump>()
             .insert_resource(spirit)
             .add_systems(FixedUpdate, step_valley)
-            .add_systems(Update, next_valley);
+            .add_systems(Update, (next_valley, follow_campaign).chain());
         if self.autoplay {
             app.insert_resource(KodamaAutoplay);
         }
@@ -235,6 +240,62 @@ fn next_valley(time: Res<Time>, mut valley: ResMut<Valley>, mut spirit: ResMut<S
         y: level.start.1,
         ..Spirit::default()
     };
+}
+
+/// The map's view: sixteen valleys, four to a season. Autoplay and tests keep
+/// progress in memory only.
+fn campaign(valley: &Valley, autoplay: bool) -> Campaign {
+    let levels = valley
+        .levels
+        .iter()
+        .map(|l| LevelInfo {
+            name: l.name.to_string(),
+            chapter: format!("{:?}", l.season),
+        })
+        .collect();
+    let dir = if autoplay || cfg!(test) {
+        None
+    } else {
+        progress_dir()
+    };
+    Campaign::new("kodama", "Kodama", "s", levels).saved_in(dir)
+}
+
+/// Keep the map in step: record each valley woken (seconds), load a valley
+/// picked on the map, and follow the valley in hand.
+#[allow(clippy::needless_pass_by_value)]
+fn follow_campaign(
+    mut valley: ResMut<Valley>,
+    mut spirit: ResMut<Spirit>,
+    mut campaign: ResMut<Campaign>,
+    mut jump: ResMut<Jump>,
+    mut watch: Local<ResultWatch>,
+) {
+    if watch.grew(valley.results.len()) {
+        if let Some(&tick) = valley.results.last() {
+            let index = valley.index;
+            campaign.record(index, tick.div_ceil(60), None);
+        }
+    }
+    if let Some(i) = jump.0.take() {
+        if i < valley.levels.len() {
+            let level = valley.levels[i].clone();
+            valley.index = i;
+            valley.attempt = 1;
+            valley.won = false;
+            valley.failed = false;
+            valley.garden = Valley::garden(&level, valley.count);
+            valley.ended_for = None;
+            *spirit = Spirit {
+                x: level.start.0,
+                y: level.start.1,
+                ..Spirit::default()
+            };
+        }
+    }
+    if campaign.current != valley.index {
+        campaign.current = valley.index;
+    }
 }
 
 #[cfg(test)]

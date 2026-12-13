@@ -21,6 +21,7 @@ use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use gamecraft_bevy::hud::HudPlugin;
+use gamecraft_bevy::map::MapPlugin;
 use gamecraft_bevy::nachtzug::{Dispatch, NachtzugLogicPlugin, Phase};
 use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::render_nachtzug::NachtzugRenderPlugin;
@@ -66,12 +67,14 @@ fn main() {
     })
     .add_plugins(NachtzugRenderPlugin)
     .add_plugins(HudPlugin)
+    .add_plugins(MapPlugin)
     .add_plugins(PadPlugin(PadMap::arrows(
         &[
             (Pad::South, KeyCode::Space),
             (Pad::Start, KeyCode::Enter),
             (Pad::LeftTrigger, KeyCode::Minus),
             (Pad::RightTrigger, KeyCode::Equal),
+            (Pad::LeftThumb, KeyCode::KeyM),
             (Pad::Select, KeyCode::F1),
         ],
         true,

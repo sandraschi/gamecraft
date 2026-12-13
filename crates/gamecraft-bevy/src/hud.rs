@@ -161,6 +161,8 @@ fn toggle_help(keys: Res<ButtonInput<KeyCode>>, mut shown: ResMut<HelpShown>) {
 fn show(
     hud: Res<Hud>,
     shown: Res<HelpShown>,
+    campaign: Option<Res<crate::campaign::Campaign>>,
+    map: Option<Res<crate::map::MapState>>,
     mut texts: ParamSet<(
         Query<&mut Text, With<TitleText>>,
         Query<&mut Text, With<StatusText>>,
@@ -170,7 +172,8 @@ fn show(
     mut bar: Query<&mut Visibility, (With<HelpBar>, Without<CardBox>)>,
     mut card: Query<&mut Visibility, (With<CardBox>, Without<HelpBar>)>,
 ) {
-    if !hud.is_changed() && !shown.is_changed() {
+    let map_changed = map.as_ref().is_some_and(DetectChanges::is_changed);
+    if !hud.is_changed() && !shown.is_changed() && !map_changed {
         return;
     }
     let set = |t: &mut Text, s: &str| {
@@ -185,7 +188,15 @@ fn show(
         set(&mut t, &hud.status);
     }
     for mut t in &mut texts.p2() {
-        set(&mut t, &format!("{}   |   F1 hides this", hud.help));
+        let map_hint = if campaign.is_some() {
+            "M map   |   "
+        } else {
+            ""
+        };
+        set(
+            &mut t,
+            &format!("{}   |   {map_hint}F1 hides this", hud.help),
+        );
     }
     for mut t in &mut texts.p3() {
         set(&mut t, hud.card.as_deref().unwrap_or(""));
@@ -198,7 +209,8 @@ fn show(
         };
     }
     for mut v in &mut card {
-        *v = if hud.card.is_some() {
+        // the level map covers the screen: no card on top of it
+        *v = if hud.card.is_some() && !map.as_ref().is_some_and(|m| m.open) {
             Visibility::Inherited
         } else {
             Visibility::Hidden
