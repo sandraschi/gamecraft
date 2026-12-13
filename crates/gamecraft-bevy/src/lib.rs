@@ -35,6 +35,7 @@ pub mod cues;
 pub mod kodama;
 pub mod maze;
 pub mod murmuration;
+pub mod nachtzug;
 pub mod railway;
 #[cfg(feature = "render")]
 pub mod render;
@@ -42,6 +43,8 @@ pub mod render;
 pub mod render_kodama;
 #[cfg(feature = "render")]
 pub mod render_murmuration;
+#[cfg(feature = "render")]
+pub mod render_nachtzug;
 #[cfg(feature = "render")]
 pub mod render_railway;
 #[cfg(feature = "render")]

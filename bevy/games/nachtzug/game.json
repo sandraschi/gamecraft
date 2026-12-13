@@ -1,0 +1,9 @@
+{
+  "title": "Nachtzug",
+  "category": "Puzzles",
+  "experiment": "Run twenty nights of night expresses, regional trains and freight across a single-track network from the Westbahn to Budapest, Praha and Zuerich: build passing loops within a budget, then watch the dispatcher run the timetable. A solver proves each night's par, the fewest loops that get every train in on time.",
+  "bin": "gamecraft-bevy-nachtzug",
+  "profile": "play",
+  "gate_args": ["--pace", "0.01"],
+  "win_marker": "every train ran on time"
+}

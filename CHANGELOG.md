@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **New game: Nachtzug** (Bevy, `bevy/games/nachtzug`). Twenty nights in five chapters (Westbahn,
+  Semmering, Arlberg with the Lake Constance ferry, Donau, and the whole network) on a stylised night
+  map from Zuerich to Budapest and Praha. Before each night you build passing loops on single-track
+  line points within a budget; then a fixed dispatcher runs the timetable minute by minute (night
+  expresses first, then regional trains, then freight). A night is lost when a train misses its
+  slack or trains block each other for good. The rules are `gamecraft_sim::nachtzug`; nights come
+  from a seeded generator and are kept only when they fail without loops and offer more sites than
+  needed, and an exhaustive solver gives par, the fewest loops that get every train in on time.
 - **New game: Kodama** (Bevy, `bevy/games/kodama`). A forest spirit wakes 32 shrines in 16 valleys
   through four seasons without ever steering: it sets lanterns, wind charms and oni masks and the
   creatures' own behaviour does the rest. Spring koi can only swim in the river; summer fireflies
