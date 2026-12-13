@@ -597,6 +597,9 @@ fn sync_trains(
         t.translation = w(x, y, 0.2) + side;
         t.scale = Vec3::splat(1.6);
         t.rotation = rot;
+        if tv.0 >= n.pos.len() {
+            continue;
+        }
         let late = n.minute > n.level.services[tv.0].sched.last().copied().unwrap_or(0)
             && !matches!(n.pos[tv.0], Pos::Arrived(_));
         if let Some(&first) = kids.first() {
@@ -624,6 +627,9 @@ fn sync_lamps(
     mut q: Query<(&Lamp, &mut MeshMaterial3d<StandardMaterial>)>,
 ) {
     for (l, mut m) in &mut q {
+        if l.0 >= d.night.loops.len() {
+            continue;
+        }
         let busy = d.night.load(l.0) >= d.night.cap(l.0);
         m.0 = if busy {
             kit.red.clone()

@@ -540,6 +540,9 @@ impl Night {
     /// how far into the current minute.
     #[must_use]
     pub fn place(&self, t: usize, frac: f32) -> Option<(f32, f32, f32)> {
+        if t >= self.pos.len() {
+            return None;
+        }
         let svc = &self.level.services[t];
         let nodes = &self.level.net.nodes;
         match self.pos[t] {
