@@ -17,10 +17,12 @@
 
 #![allow(clippy::needless_pass_by_value)]
 
+use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use gamecraft_bevy::audio::{self, MurmurationAudioPlugin};
 use gamecraft_bevy::murmuration::{FlockWorld, MurmurationLogicPlugin};
+use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::render_murmuration::MurmurationRenderPlugin;
 use gamecraft_sim::flock::FlockConfig;
 
@@ -56,6 +58,10 @@ fn main() {
         ..default()
     }))
     .add_plugins(MurmurationLogicPlugin { cfg, autoplay })
+    .add_plugins(PadPlugin(PadMap::arrows(
+        &[(Pad::South, KeyCode::Space), (Pad::Select, KeyCode::KeyC)],
+        false,
+    )))
     .add_plugins(MurmurationRenderPlugin {
         follow: !args.iter().any(|a| a == "--overview"),
     });

@@ -17,6 +17,7 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use gamecraft_bevy::audio::{self, MazeAudioPlugin};
 use gamecraft_bevy::maze::{MazeLevel, MazeLogicPlugin, MazeRun};
+use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::render::MazeRenderPlugin;
 
 /// Where `--screenshot` saves, if asked.
@@ -45,7 +46,8 @@ fn main() {
         level: MazeLevel::challenge(),
         autoplay,
     })
-    .add_plugins(MazeRenderPlugin);
+    .add_plugins(MazeRenderPlugin)
+    .add_plugins(PadPlugin(PadMap::arrows(&[], true)));
     if let Some(path) = shot {
         app.insert_resource(ShotPath(path));
     }

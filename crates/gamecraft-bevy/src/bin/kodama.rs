@@ -17,9 +17,12 @@
 
 #![allow(clippy::needless_pass_by_value)]
 
+use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use gamecraft_bevy::hud::HudPlugin;
 use gamecraft_bevy::kodama::{KodamaLogicPlugin, Valley};
+use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::render_kodama::KodamaRenderPlugin;
 
 /// Where `--tour` saves, and which valleys it has pictured.
@@ -63,7 +66,19 @@ fn main() {
         speed,
         count,
     })
-    .add_plugins(KodamaRenderPlugin);
+    .add_plugins(KodamaRenderPlugin)
+    .add_plugins(HudPlugin)
+    .add_plugins(PadPlugin(PadMap::arrows(
+        &[
+            (Pad::South, KeyCode::Digit1),
+            (Pad::West, KeyCode::Digit2),
+            (Pad::North, KeyCode::Digit3),
+            (Pad::East, KeyCode::KeyX),
+            (Pad::Select, KeyCode::KeyC),
+            (Pad::Start, KeyCode::F1),
+        ],
+        false,
+    )));
     if let Some(dir) = arg_value(&args, "--tour") {
         if let Err(e) = std::fs::create_dir_all(&dir) {
             eprintln!("cannot create {dir}: {e}");

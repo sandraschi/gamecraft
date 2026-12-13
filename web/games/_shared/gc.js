@@ -182,8 +182,75 @@ export function wireHelp(onClose) {
   return { open, close, isOpen: () => !help.hidden };
 }
 
+// ------------------------------------------------------------------ gamepad
+// Any standard-mapping controller plays every game here: the left stick moves an
+// on-screen cursor and A clicks under it, so pointer games need no changes; the
+// d-pad sends arrow keys and the other buttons send keys a game can map. Off in
+// verify runs (the gate never sees a pad) and when the browser has no Gamepad API.
+const PAD_DIRS = { 12: 'ArrowUp', 13: 'ArrowDown', 14: 'ArrowLeft', 15: 'ArrowRight' };
+let padOn = false;
+export function gamepad({ keys = {}, speed = 900 } = {}) {
+  if (padOn || VERIFY || typeof navigator === 'undefined' || !('getGamepads' in navigator)) return;
+  padOn = true;
+  // standard mapping: 0 A, 1 B, 2 X, 3 Y, 4 LB, 5 RB, 8 Select, 9 Start
+  const map = { 1: 'Escape', 2: 'z', 3: 'h', 8: 'c', 9: 'Enter', ...keys };
+  let x = innerWidth / 2, y = innerHeight / 2, last = performance.now(), seen = false;
+  const prev = {};
+  const dot = document.createElement('div');
+  dot.style.cssText = 'position:fixed;width:22px;height:22px;margin:-11px 0 0 -11px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000,0 0 10px #fff;pointer-events:none;z-index:99999;display:none';
+  document.body.appendChild(dot);
+  const key = (k, type) => dispatchEvent(new KeyboardEvent(type, { key: k, code: k, bubbles: true, cancelable: true }));
+  const at = () => document.elementFromPoint(x, y) || document.body;
+  const pointer = (type) => {
+    const opts = { clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1, bubbles: true, cancelable: true, pointerType: 'mouse', isPrimary: true };
+    at().dispatchEvent(new PointerEvent(type, opts));
+  };
+  function down(i) {
+    if (i === 0) { pointer('pointerdown'); at().dispatchEvent(new MouseEvent('mousedown', { clientX: x, clientY: y, bubbles: true })); }
+    else if (PAD_DIRS[i]) key(PAD_DIRS[i], 'keydown');
+    else if (map[i]) key(map[i], 'keydown');
+  }
+  function up(i) {
+    if (i === 0) {
+      pointer('pointerup');
+      at().dispatchEvent(new MouseEvent('mouseup', { clientX: x, clientY: y, bubbles: true }));
+      at().dispatchEvent(new MouseEvent('click', { clientX: x, clientY: y, bubbles: true }));
+    } else if (PAD_DIRS[i]) key(PAD_DIRS[i], 'keyup');
+    else if (map[i]) key(map[i], 'keyup');
+  }
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    for (const pad of navigator.getGamepads()) {
+      if (!pad) continue;
+      const [sx = 0, sy = 0] = pad.axes;
+      const m = Math.hypot(sx, sy);
+      if (m > 0.18) {
+        const k = speed * dt * Math.min(1, (m - 0.18) / 0.82) ** 1.6 / m;
+        x = Math.max(0, Math.min(innerWidth - 1, x + sx * k));
+        y = Math.max(0, Math.min(innerHeight - 1, y + sy * k));
+        seen = true;
+        pointer('pointermove');
+      }
+      pad.buttons.forEach((b, i) => {
+        const p = b.pressed;
+        if (p && !prev[i]) { seen = true; down(i); }
+        if (!p && prev[i]) up(i);
+        prev[i] = p;
+      });
+    }
+    dot.style.display = seen ? 'block' : 'none';
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    requestAnimationFrame(loop);
+  }
+  addEventListener('mousemove', () => { if (seen) { seen = false; dot.style.display = 'none'; } });
+  requestAnimationFrame(loop);
+}
+
 // ------------------------------------------------------------------ harness
 export function harness({ checks, tick, bot, render, extraState, selfTest, winNote, stuckSteps = 36000, paused }) {
+  gamepad();
   const st = { ready: false, steps: 0, checkpoints: [], log: [], won: false, failed: null };
   let auto = false;
   let next = 0;

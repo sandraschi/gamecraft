@@ -11,6 +11,7 @@
 //! and the state after it, blended over the tick, so the picture is always what the
 //! rules say.
 
+use crate::hud::Hud;
 use crate::uhrwerk::{clutch_toggle, wind_back, Climb, NextAction, Pace, Tower, UhrwerkAutoplay};
 use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::post_process::bloom::Bloom;
@@ -46,6 +47,7 @@ impl Plugin for UhrwerkRenderPlugin {
                     camera_follow,
                     turn_gears,
                     title,
+                    hud,
                 )
                     .chain(),
             );
@@ -984,5 +986,99 @@ fn title(
         if w.title != text {
             w.title.clone_from(&text);
         }
+    }
+}
+
+/// The on-screen panel: where you are, what the clock is doing, the controls.
+#[allow(clippy::needless_pass_by_value, clippy::format_push_string)]
+fn hud(
+    tower: Res<Tower>,
+    climb: Res<Climb>,
+    auto: Option<Res<UhrwerkAutoplay>>,
+    hud: Option<ResMut<Hud>>,
+) {
+    let Some(mut hud) = hud else { return };
+    if !climb.is_changed() && !hud.is_added() {
+        return;
+    }
+    let Some(fl) = tower.floors.get(climb.floor) else {
+        return;
+    };
+    let wing = tower.wings.get(climb.floor).copied().unwrap_or("");
+    let par = tower
+        .answers
+        .get(climb.floor)
+        .cloned()
+        .flatten()
+        .map_or(0, |a| a.len());
+    let mut status = format!("Tick {}   (par {par})", climb.ticks);
+    status.push_str(if climb.paused {
+        "\nClock stopped: each step runs one tick"
+    } else {
+        "\nClock running: the tower ticks on its own"
+    });
+    if fl.clutches > 0 {
+        let engaged = climb.state.mode[..fl.mechs.len()]
+            .iter()
+            .filter(|m| **m != Mode::Run)
+            .count();
+        status.push_str(&format!(
+            "\nClutch: {engaged} of {} in use, gear {} of {} selected{}",
+            fl.clutches,
+            climb.selected + 1,
+            fl.mechs.len(),
+            if fl.reverse {
+                ", may run backwards"
+            } else {
+                ""
+            }
+        ));
+    }
+    if climb.unwound > 0 {
+        status.push_str(&format!(
+            "\nThe clock saved you {} time(s) from the shaft",
+            climb.unwound
+        ));
+    }
+    let mut help = String::from("Arrows/WASD or stick: step   Space/Start: run or stop the clock   Enter/A: one tick   Backspace/B: wind back");
+    if fl.clutches > 0 {
+        help.push_str("   Tab/LB/RB: pick gear   H/X: hold it");
+        if fl.reverse {
+            help.push_str("   R/Y: run it backwards");
+        }
+    }
+    let card = if climb.won {
+        Some("The tower is wound.\nAll twenty floors climbed.".to_string())
+    } else if climb.done_for.is_some() {
+        Some(format!(
+            "{} climbed in {} ticks (par {par})\nUp the stair...",
+            fl.name, climb.ticks
+        ))
+    } else if climb.ticks == 0 && climb.paused && auto.is_none() {
+        Some(format!(
+            "Floor {}: {}\nReach the golden stair. Bridges, pendulums and wheels move on every tick;\nstep when the way is there. Space starts the clock, or step tick by tick.",
+            climb.floor + 1,
+            fl.name
+        ))
+    } else {
+        None
+    };
+    let new = Hud {
+        title: format!(
+            "Uhrwerk   {wing}: {} ({}/{})",
+            fl.name,
+            climb.floor + 1,
+            tower.floors.len()
+        ),
+        status,
+        help: if auto.is_some() {
+            "Autoplay: the solver climbs at par".to_string()
+        } else {
+            help
+        },
+        card,
+    };
+    if *hud != new {
+        *hud = new;
     }
 }

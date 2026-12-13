@@ -17,9 +17,12 @@
 
 #![allow(clippy::needless_pass_by_value)]
 
+use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use gamecraft_bevy::hud::HudPlugin;
 use gamecraft_bevy::nachtzug::{Dispatch, NachtzugLogicPlugin, Phase};
+use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::render_nachtzug::NachtzugRenderPlugin;
 
 /// Where `--tour` saves, and which nights it has pictured.
@@ -61,7 +64,18 @@ fn main() {
         start,
         pace,
     })
-    .add_plugins(NachtzugRenderPlugin);
+    .add_plugins(NachtzugRenderPlugin)
+    .add_plugins(HudPlugin)
+    .add_plugins(PadPlugin(PadMap::arrows(
+        &[
+            (Pad::South, KeyCode::Space),
+            (Pad::Start, KeyCode::Enter),
+            (Pad::LeftTrigger, KeyCode::Minus),
+            (Pad::RightTrigger, KeyCode::Equal),
+            (Pad::Select, KeyCode::F1),
+        ],
+        true,
+    )));
     if let Some(dir) = arg_value(&args, "--tour") {
         if let Err(e) = std::fs::create_dir_all(&dir) {
             eprintln!("cannot create {dir}: {e}");

@@ -109,7 +109,8 @@ impl Climb {
             done_for: None,
             results: Vec::new(),
             won: false,
-            paused: false,
+            // humans start each floor with the clock stopped: a step taken then runs one tick
+            paused: true,
             tick_t: 0.0,
             prev: state,
             selected: 0,

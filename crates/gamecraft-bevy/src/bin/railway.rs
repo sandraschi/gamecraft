@@ -17,8 +17,10 @@
 
 #![allow(clippy::needless_pass_by_value)]
 
+use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::railway::{
     prove_a_day, Clockwork, RailWorld, RailwayLogicPlugin, LOSS_MARKER, TPS, WIN_MARKER,
 };
@@ -122,7 +124,19 @@ fn main() {
         ..default()
     }))
     .add_plugins(RailwayLogicPlugin { rail, speed })
-    .add_plugins(RailwayRenderPlugin);
+    .add_plugins(RailwayRenderPlugin)
+    .add_plugins(PadPlugin(PadMap::arrows(
+        &[
+            (Pad::South, KeyCode::Space),
+            (Pad::West, KeyCode::KeyN),
+            (Pad::North, KeyCode::Tab),
+            (Pad::East, KeyCode::KeyF),
+            (Pad::Select, KeyCode::Home),
+            (Pad::LeftTrigger, KeyCode::Minus),
+            (Pad::RightTrigger, KeyCode::Equal),
+        ],
+        false,
+    )));
     if let Some(dir) = arg_value(&args, "--tour") {
         if let Err(e) = std::fs::create_dir_all(&dir) {
             eprintln!("cannot create {dir}: {e}");

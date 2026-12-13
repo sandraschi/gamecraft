@@ -13,8 +13,8 @@ default = []
 # Procedural sound: Bevy's audio output and the WAV decoder (the clips are synthesised
 # in `synth.rs` and handed over as WAV bytes). No ogg/mp3/flac, no spatial audio use.
 audio = ["bevy/bevy_audio", "bevy/wav"]
-# Window, PBR rendering, keyboard and sound: what the playable binary needs. No UI,
-# sprites, scenes, picking or gamepad.
+# Window, PBR rendering, keyboard, mouse, gamepads, on-screen text and sound: what the
+# playable binaries need. No sprites, scenes or picking.
 render = [
     "audio",
     "bevy/3d_bevy_render",
@@ -22,6 +22,12 @@ render = [
     "bevy/multi_threaded",
     "bevy/bevy_winit",
     "bevy/keyboard",
+    # controllers (gilrs), mouse picking of map points, on-screen text
+    "bevy/bevy_gilrs",
+    "bevy/mouse",
+    "bevy/ui_api",
+    "bevy/ui_bevy_render",
+    "bevy/default_font",
 ]
 # VRM avatars (Nekomimi-chan). Opt-in: only the avatar work needs it, so render and test
 # builds of the other games do not pull it in.

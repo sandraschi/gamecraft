@@ -15,7 +15,8 @@
     clippy::many_single_char_names
 )]
 
-use crate::nachtzug::{Dispatch, NachtzugAutoplay, Phase};
+use crate::hud::Hud;
+use crate::nachtzug::{Dispatch, NachtzugAutoplay, Phase, NIGHT_PAUSE};
 use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::post_process::bloom::Bloom;
 use bevy::prelude::*;
@@ -50,6 +51,8 @@ impl Plugin for NachtzugRenderPlugin {
                     sync_lamps,
                     camera_rig,
                     title,
+                    hud,
+                    click,
                 )
                     .chain(),
             );
@@ -748,5 +751,133 @@ fn title(d: Res<Dispatch>, auto: Option<Res<NachtzugAutoplay>>, mut windows: Que
         if win.title != text {
             win.title.clone_from(&text);
         }
+    }
+}
+
+/// Click a ringed line point to build or remove a loop there.
+#[allow(clippy::needless_pass_by_value)]
+fn click(
+    buttons: Res<ButtonInput<MouseButton>>,
+    windows: Query<&Window>,
+    cams: Query<(&Camera, &GlobalTransform), With<MainCam>>,
+    mut d: ResMut<Dispatch>,
+    auto: Option<Res<NachtzugAutoplay>>,
+) {
+    if auto.is_some() || d.phase != Phase::Planning || !buttons.just_pressed(MouseButton::Left) {
+        return;
+    }
+    let Some(cursor) = windows.iter().next().and_then(Window::cursor_position) else {
+        return;
+    };
+    let Some((cam, gt)) = cams.iter().next() else {
+        return;
+    };
+    let Ok(ray) = cam.viewport_to_world(gt, cursor) else {
+        return;
+    };
+    let Some(dist) = ray.intersect_plane(Vec3::ZERO, InfinitePlane3d::new(Vec3::Y)) else {
+        return;
+    };
+    let p = ray.get_point(dist);
+    let (x, y) = (p.x / SCALE + CENTRE.0, p.z / SCALE + CENTRE.1);
+    let nodes = &d.level().net.nodes;
+    let best = d
+        .order
+        .iter()
+        .enumerate()
+        .map(|(k, &n)| (k, (nodes[n].x - x).hypot(nodes[n].y - y)))
+        .min_by(|a, b| a.1.total_cmp(&b.1));
+    if let Some((k, near)) = best {
+        if near < 3.5 {
+            d.cursor = k;
+            d.toggle();
+        }
+    }
+}
+
+/// The on-screen panel: clock, loops, and every train's timetable and state.
+#[allow(clippy::needless_pass_by_value, clippy::format_push_string)]
+fn hud(d: Res<Dispatch>, auto: Option<Res<NachtzugAutoplay>>, hud: Option<ResMut<Hud>>) {
+    let Some(mut hud) = hud else { return };
+    if !d.is_changed() && !hud.is_added() {
+        return;
+    }
+    let level = d.level();
+    let n = &d.night;
+    let mut status = format!(
+        "{}   Loops {} of {} (par {})",
+        clock(n.minute),
+        d.built.len(),
+        level.budget,
+        d.par()
+    );
+    if d.phase == Phase::Planning {
+        if let Some(&s) = d.order.get(d.cursor) {
+            let built = if d.built.contains(&s) {
+                "loop built"
+            } else {
+                "no loop"
+            };
+            status.push_str(&format!(
+                "\nPoint {} of {} on {}: {built}",
+                d.cursor + 1,
+                d.order.len(),
+                level.net.nodes[s].name
+            ));
+        }
+    }
+    for (t, svc) in level.services.iter().enumerate() {
+        let state = match n.pos.get(t) {
+            Some(Pos::Waiting) => format!("leaves {}", clock(svc.depart)),
+            Some(Pos::Arrived(m)) => format!("in at {}", clock(*m)),
+            Some(Pos::At { i, .. }) => format!("at {}", level.net.nodes[svc.path[*i]].name),
+            Some(Pos::On { .. }) => "running".to_string(),
+            None => String::new(),
+        };
+        let late = n.delay.get(t).copied().unwrap_or(0);
+        status.push_str(&format!(
+            "\n{}  due {}  {state}{}",
+            svc.name,
+            clock(svc.due()),
+            if late > 0 && !matches!(n.pos.get(t), Some(Pos::Arrived(_))) {
+                format!("  (held {late} min)")
+            } else {
+                String::new()
+            }
+        ));
+    }
+    let card = match d.phase {
+        Phase::Planning if d.built.is_empty() && auto.is_none() => Some(format!(
+            "{}: {}\nTrains meet head-on on single track. Build passing loops where they can wait,\nso every train gets in within its slack. You may build {}.",
+            CHAPTERS[level.chapter],
+            level.name,
+            level.budget
+        )),
+        Phase::Over(t) if t < NIGHT_PAUSE => Some(match n.outcome {
+            Outcome::Won if d.won => "Every train ran on time.\nAll twenty nights.".to_string(),
+            Outcome::Won => format!("Every train on time.\n{} loops (par {})", d.built.len(), d.par()),
+            Outcome::Late(t) => format!("{} is late.\nPlan again: your loops are kept.", level.services[t].name),
+            _ => "Two trains blocked each other for good.\nPlan again: your loops are kept.".to_string(),
+        }),
+        _ => None,
+    };
+    let help = match (auto.is_some(), d.phase) {
+        (true, _) => "Autoplay: the solver's loops, then the night   +/-: pace".to_string(),
+        (false, Phase::Planning) => "Left/Right or stick: pick a point   Space/A or click a ring: build or remove a loop   Enter/Start: run the night".to_string(),
+        _ => "+/- or RB/LB: faster or slower".to_string(),
+    };
+    let new = Hud {
+        title: format!(
+            "Nachtzug   {} {}/4: {}",
+            CHAPTERS[level.chapter],
+            d.index % 4 + 1,
+            level.name
+        ),
+        status,
+        help,
+        card,
+    };
+    if *hud != new {
+        *hud = new;
     }
 }

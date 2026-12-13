@@ -17,8 +17,11 @@
 
 #![allow(clippy::needless_pass_by_value)]
 
+use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use gamecraft_bevy::hud::HudPlugin;
+use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::render_uhrwerk::UhrwerkRenderPlugin;
 use gamecraft_bevy::uhrwerk::{Climb, UhrwerkLogicPlugin, TICK_SECONDS};
 
@@ -61,7 +64,21 @@ fn main() {
         start_floor,
         tick_seconds: pace,
     })
-    .add_plugins(UhrwerkRenderPlugin);
+    .add_plugins(UhrwerkRenderPlugin)
+    .add_plugins(HudPlugin)
+    .add_plugins(PadPlugin(PadMap::arrows(
+        &[
+            (Pad::South, KeyCode::Enter),
+            (Pad::East, KeyCode::Backspace),
+            (Pad::West, KeyCode::KeyH),
+            (Pad::North, KeyCode::KeyR),
+            (Pad::Start, KeyCode::Space),
+            (Pad::LeftTrigger, KeyCode::Tab),
+            (Pad::RightTrigger, KeyCode::Tab),
+            (Pad::Select, KeyCode::F1),
+        ],
+        true,
+    )));
     if let Some(dir) = arg_value(&args, "--tour") {
         if let Err(e) = std::fs::create_dir_all(&dir) {
             eprintln!("cannot create {dir}: {e}");

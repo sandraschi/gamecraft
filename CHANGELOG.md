@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Game controllers and on-screen help.** Every Bevy game (Uhrwerk, Kodama, Nachtzug, Murmuration,
+  Maze, Toy Railway) now takes a standard gamepad through `gamecraft_bevy::pad`: the left stick and
+  d-pad act as the arrow keys and face buttons press the game's own keys, so keyboard play is
+  unchanged. Uhrwerk, Kodama and Nachtzug gain a HUD (`gamecraft_bevy::hud`): a status panel, a help
+  bar (F1 hides it) and a card at each level start and result. Kodama moves the spirit with a left
+  click and lifts a charm with a right click; Nachtzug toggles a loop by clicking its point. Uhrwerk
+  now starts each floor with the clock stopped so a human can look first. Web games that use the
+  shared harness get a pad cursor: the left stick moves a ring, A clicks under it, the d-pad sends
+  arrow keys (off in verify runs).
 - **New game: Nachtzug** (Bevy, `bevy/games/nachtzug`). Twenty nights in five chapters (Westbahn,
   Semmering, Arlberg with the Lake Constance ferry, Donau, and the whole network) on a stylised night
   map from Zuerich to Budapest and Praha. Before each night you build passing loops on single-track

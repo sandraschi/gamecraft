@@ -11,7 +11,8 @@
 //! downwind. Petals, leaves and snow are decoration only and never touch the sim.
 #![allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
 
-use crate::kodama::{KodamaAutoplay, Spirit, Valley};
+use crate::hud::Hud;
+use crate::kodama::{KodamaAutoplay, Spirit, Valley, VALLEY_PAUSE};
 use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::post_process::bloom::Bloom;
 use bevy::prelude::*;
@@ -53,6 +54,8 @@ impl Plugin for KodamaRenderPlugin {
                     drift,
                     camera_rig,
                     title,
+                    hud,
+                    click,
                 )
                     .chain(),
             );
@@ -1383,5 +1386,149 @@ fn title(
         if w.title != text {
             w.title.clone_from(&text);
         }
+    }
+}
+
+/// Left click: the spirit flies to that spot. Right click: pick up the nearest charm.
+#[allow(clippy::needless_pass_by_value)]
+fn click(
+    buttons: Res<ButtonInput<MouseButton>>,
+    windows: Query<&Window>,
+    cams: Query<(&Camera, &GlobalTransform), With<MainCam>>,
+    valley: Res<Valley>,
+    mut spirit: ResMut<Spirit>,
+    auto: Option<Res<KodamaAutoplay>>,
+) {
+    if auto.is_some()
+        || !(buttons.just_pressed(MouseButton::Left) || buttons.just_pressed(MouseButton::Right))
+    {
+        return;
+    }
+    let Some(cursor) = windows.iter().next().and_then(Window::cursor_position) else {
+        return;
+    };
+    let Some((cam, gt)) = cams.iter().next() else {
+        return;
+    };
+    let Ok(ray) = cam.viewport_to_world(gt, cursor) else {
+        return;
+    };
+    let Some(d) = ray.intersect_plane(Vec3::ZERO, InfinitePlane3d::new(Vec3::Y)) else {
+        return;
+    };
+    let p = ray.get_point(d);
+    let (x, y) = (
+        (p.x + HALF).clamp(2.0, ARENA - 2.0),
+        (p.z + HALF).clamp(2.0, ARENA - 2.0),
+    );
+    if buttons.just_pressed(MouseButton::Left) {
+        let (dx, dy) = (x - spirit.x, y - spirit.y);
+        let len = dx.hypot(dy);
+        if len > 0.5 {
+            spirit.dir = (dx / len, dy / len);
+        }
+        spirit.x = x;
+        spirit.y = y;
+    } else if let Some((i, dist)) = valley
+        .garden
+        .charms
+        .iter()
+        .enumerate()
+        .map(|(i, c)| (i, (c.x - x).hypot(c.y - y)))
+        .min_by(|a, b| a.1.total_cmp(&b.1))
+    {
+        if dist < 25.0 {
+            spirit.order = Order::Remove(i);
+        }
+    }
+}
+
+/// The on-screen panel: the valley, its shrines, the creature's rule, the controls.
+#[allow(clippy::needless_pass_by_value, clippy::format_push_string)]
+fn hud(
+    valley: Res<Valley>,
+    auto: Option<Res<KodamaAutoplay>>,
+    hud: Option<ResMut<Hud>>,
+    mut last: Local<u32>,
+) {
+    let Some(mut hud) = hud else { return };
+    let g = &valley.garden;
+    let s = g.stats();
+    let stamp = s.tick / 10 + valley.index as u32 * 100_000 + valley.attempt * 10_000_000;
+    if stamp == *last && !valley.is_changed() && !hud.is_added() {
+        return;
+    }
+    *last = stamp;
+    let level = &g.level;
+    let season = level.season;
+    let rule = match season {
+        Season::Spring => "Koi only swim in the river and its ponds: lead them along it.",
+        Season::Summer => "Fireflies must flash together in a shrine; a lantern is a steady beat they fall in with.",
+        Season::Autumn => "Hawks hunt the flock. An oni mask keeps them away.",
+        Season::Winter => "Cranes count only in pairs, and the blizzard pushes everything downwind.",
+    };
+    let mut status = format!("Shrines awake {} of {}", s.awake, s.shrines);
+    if let Some(i) = (0..g.awake.len()).find(|i| !g.awake[*i]) {
+        let (n, sync) = g.census(i);
+        status.push_str(&format!(
+            "\nShrine {}: {n} of {} {} inside, held {}%",
+            i + 1,
+            g.needed(),
+            season.creature(),
+            g.hold[i] * 100 / WAKE_STEPS
+        ));
+        if season == Season::Summer {
+            status.push_str(&format!(
+                ", flashing together {:.0}% (needs 70%)",
+                sync * 100.0
+            ));
+        }
+    }
+    let left = level.time_limit.saturating_sub(s.tick) / 60;
+    status.push_str(&format!(
+        "\n{} {} left{}   Charms {} of {}   Night falls in {left} s",
+        s.alive,
+        season.creature(),
+        if s.eaten > 0 {
+            format!(" ({} taken)", s.eaten)
+        } else {
+            String::new()
+        },
+        g.charms.len(),
+        level.max_charms
+    ));
+    status.push_str(&format!("\n{rule}"));
+    let card = match valley.ended_for {
+        Some(t) if t < VALLEY_PAUSE => Some(if valley.won {
+            "The forest is awake.\nAll sixteen valleys, all four seasons.".to_string()
+        } else if s.won {
+            format!("{} is awake.", level.name)
+        } else {
+            format!("Night falls on {}.\nThe valley begins again.", level.name)
+        }),
+        _ if s.tick < 240 && auto.is_none() => Some(format!(
+            "{}: {}\nWake every shrine. {rule}\nSet a lantern (1 or A) near the creatures and walk it on, a little at a time.",
+            season.name(),
+            level.name
+        )),
+        _ => None,
+    };
+    let new = Hud {
+        title: format!(
+            "Kodama   {} {}/4: {}",
+            season.name(),
+            valley.index % 4 + 1,
+            level.name
+        ),
+        status,
+        help: if auto.is_some() {
+            "Autoplay: the scripted spirit plays   C/Select: camera".to_string()
+        } else {
+            "Arrows/WASD or stick, or click: move the spirit   1/A: lantern   2/X: wind   3/Y: oni mask   X/B or right click: pick up   C/Select: camera".to_string()
+        },
+        card,
+    };
+    if *hud != new {
+        *hud = new;
     }
 }
