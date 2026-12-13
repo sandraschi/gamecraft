@@ -4,6 +4,7 @@
 //! BFS pathfinder. Every verifier is pure and seedable, so traces replay
 //! byte-identically.
 
+pub mod clockwork;
 pub mod flock;
 pub mod rail;
 

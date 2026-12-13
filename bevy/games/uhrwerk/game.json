@@ -1,0 +1,9 @@
+{
+  "title": "Uhrwerk",
+  "category": "Puzzles",
+  "experiment": "Climb a baroque clocktower: twenty generated floors of swinging bridges, pendulums, turntables and great wheels that move on the tower's tick; hold or reverse gears with a clutch, every floor proven solvable with a fewest-tick par.",
+  "bin": "gamecraft-bevy-uhrwerk",
+  "profile": "play",
+  "gate_args": ["--pace", "0.2"],
+  "win_marker": "the tower is wound"
+}

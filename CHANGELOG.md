@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **New game: Uhrwerk** (Bevy, `bevy/games/uhrwerk`). Climb a baroque clocktower, twenty floors
+  in five wings, as a small brass automaton. Bridges swing, pendulums sweep, turntables turn and great
+  wheels carry platforms on the tower's own tick; a clutch holds a gear still or (in the upper wings)
+  runs it backwards. The rules live in `gamecraft_sim::clockwork` with a BFS solver; floors come from
+  a seeded generator kept only when they pass acceptance checks (par in range, waiting or the clutch
+  actually needed). Tests prove every floor and have autoplay climb all twenty at par. Moonlit stone
+  shaft, gilded gears turning below, bloom and fog.
 - **New game: Rosette** (three.js, `web/games/rosette`). Bring sunlight through a dark cathedral to
   rose-window petals, each in exactly its colour, with mirrors, stained glass, half-silvered glass and
   prisms; light adds (red and blue make violet). Twenty chapels in five wings; in the Clock Chapel the
