@@ -9,6 +9,7 @@ pub mod combat;
 pub mod create;
 pub mod driving;
 pub mod economy;
+pub mod figure;
 pub mod flight;
 pub mod llm;
 pub mod model;

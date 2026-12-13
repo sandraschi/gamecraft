@@ -204,14 +204,7 @@ fn trace() -> (sim::TraceRun, Vec<TraceInput>) {
 fn frames(run: &sim::TraceRun) -> Vec<Vec<Glyph>> {
     let mut out: Vec<Vec<Glyph>> = Vec::new();
     for (index, pos) in run.path.iter().enumerate() {
-        let mut frame = vec![Glyph {
-            x: pos.0,
-            y: pos.1,
-            w: 0.6,
-            h: 1.0,
-            color: 2,
-            circle: false,
-        }];
+        let mut frame = crate::figure::glyphs(pos.0, pos.1);
         for (coin_index, coin) in COINS.iter().enumerate() {
             let taken = match run.coin_at.get(coin_index) {
                 Some(Some(tick)) => *tick <= index,
@@ -423,11 +416,7 @@ fn player(forge: &mut Forge, root: NodeId) -> Result<NodeId, String> {
     forge
         .set_prop(id, "gravity", PropertyValue::Float(22.0))
         .map_err(|err| err.to_string())?;
-    let mesh = forge.capsule_mesh("player", 0.3, 1.0);
-    let material = forge.material("player", 0.35, 0.59, 1.0);
-    forge
-        .mesh_child("Mesh", id, mesh.as_str(), material.as_str())
-        .map_err(|err| err.to_string())?;
+    crate::figure::snowman(forge, id, [0.35, 0.59, 1.0])?;
     let shape = forge.capsule_shape("player", 0.3, 1.0);
     forge
         .shape_child("Shape", id, shape.as_str())

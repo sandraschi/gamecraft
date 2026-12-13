@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Snowmen instead of blobs.** The forge's runner and platformer heroes (platformer, runner, Night Forest
+  Run, Snowy Mountain Pass and every spec platformer) are now snowmen built from primitives: three
+  snowballs, coal eyes and buttons, a carrot nose, twig arms with mittens, a scarf and a tilted top hat,
+  with the game's player colour on the scarf, hat band and mittens (`gamecraft_forge::figure`). Thumbnails
+  and play GIFs draw a matching snowman. Colliders and physics are unchanged, so the verified traces hold.
+
 - **Walkable hills in the 2D jump-and-runs.** The stairs piece rose a full tile per step, so the hero had
   to jump every step (and could not simply walk up the stairs before the exit). It is now a hill of 45 degree
   slopes with Kenney hill tiles, walked up and down at full speed with no jump; the hero sticks to the slope

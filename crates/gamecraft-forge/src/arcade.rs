@@ -95,11 +95,7 @@ fn runner_player(
     forge
         .set_prop(id, "gravity", PropertyValue::Float(f64::from(gravity)))
         .map_err(|err| err.to_string())?;
-    let mesh = forge.box_mesh("player", [0.6, 1.0, 0.6]);
-    let material = forge.material("player", 0.35, 0.59, 1.0);
-    forge
-        .mesh_child("Mesh", id, mesh.as_str(), material.as_str())
-        .map_err(|err| err.to_string())?;
+    crate::figure::snowman(forge, id, [0.35, 0.59, 1.0])?;
     let shape = forge.box_shape("player", [0.6, 1.0, 0.6]);
     forge
         .shape_child("Shape", id, shape.as_str())
@@ -295,16 +291,7 @@ pub fn build_runner_with(
     let frames = run
         .path
         .iter()
-        .map(|pos| {
-            vec![Glyph {
-                x: pos.0,
-                y: pos.1,
-                w: 0.6,
-                h: 1.0,
-                color: 2,
-                circle: false,
-            }]
-        })
+        .map(|pos| crate::figure::glyphs(pos.0, pos.1))
         .collect::<Vec<Vec<Glyph>>>();
     Ok(GameParts {
         slug: Box::leak(slug.to_string().into_boxed_str()),

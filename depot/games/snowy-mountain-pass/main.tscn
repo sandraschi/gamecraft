@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3 uid="uid://2ehq20uv694fu"]
+[gd_scene load_steps=61 format=3 uid="uid://2ehq20uv694fu"]
 
 [ext_resource type="Script" path="res://scripts/gamecraft_runtime.gd" id="1_runtime"]
 
@@ -65,83 +65,192 @@ albedo_color = Color(0.7, 0.8, 1.0, 1)
 [sub_resource type="BoxShape3D" id="Platform1_shape11"]
 size = Vector3(2.0, 0.4, 2.0)
 
-[sub_resource type="CapsuleMesh" id="player_capsule12"]
-radius = 0.3
-height = 1
-radial_segments = 20
-rings = 6
+[sub_resource type="StandardMaterial3D" id="snow_mat12"]
+shading_mode = 0
+albedo_color = Color(0.95, 0.97, 1.0, 1)
 
-[sub_resource type="StandardMaterial3D" id="player_mat13"]
+[sub_resource type="StandardMaterial3D" id="coal_mat13"]
+shading_mode = 0
+albedo_color = Color(0.07, 0.07, 0.09, 1)
+
+[sub_resource type="StandardMaterial3D" id="carrot_mat14"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.48, 0.1, 1)
+
+[sub_resource type="StandardMaterial3D" id="twig_mat15"]
+shading_mode = 0
+albedo_color = Color(0.42, 0.27, 0.13, 1)
+
+[sub_resource type="StandardMaterial3D" id="scarf_mat16"]
 shading_mode = 0
 albedo_color = Color(1.0, 0.2, 0.2, 1)
 
-[sub_resource type="CapsuleShape3D" id="player_capsule_shape14"]
+[sub_resource type="SphereMesh" id="Base_sphere17"]
+radius = 0.27
+height = 0.54
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="Belly_sphere18"]
+radius = 0.2
+height = 0.4
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="Head_sphere19"]
+radius = 0.145
+height = 0.29
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="EyeL_sphere20"]
+radius = 0.024
+height = 0.048
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="EyeR_sphere21"]
+radius = 0.024
+height = 0.048
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="nose_cylinder22"]
+top_radius = 0
+bottom_radius = 0.03
+height = 0.16
+
+[sub_resource type="SphereMesh" id="Button0_sphere23"]
+radius = 0.028
+height = 0.056
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="Button1_sphere24"]
+radius = 0.028
+height = 0.056
+radial_segments = 24
+rings = 12
+
+[sub_resource type="SphereMesh" id="Button2_sphere25"]
+radius = 0.028
+height = 0.056
+radial_segments = 24
+rings = 12
+
+[sub_resource type="TorusMesh" id="scarf_torus26"]
+inner_radius = 0.1
+outer_radius = 0.165
+rings = 32
+ring_segments = 12
+
+[sub_resource type="BoxMesh" id="scarf_end_mesh27"]
+size = Vector3(0.07, 0.2, 0.035)
+
+[sub_resource type="CylinderMesh" id="ArmL_cylinder28"]
+top_radius = 0.012
+bottom_radius = 0.016
+height = 0.3
+
+[sub_resource type="SphereMesh" id="ArmLMitten_sphere29"]
+radius = 0.045
+height = 0.09
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="ArmR_cylinder30"]
+top_radius = 0.012
+bottom_radius = 0.016
+height = 0.3
+
+[sub_resource type="SphereMesh" id="ArmRMitten_sphere31"]
+radius = 0.045
+height = 0.09
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="Brim_cylinder32"]
+top_radius = 0.16
+bottom_radius = 0.16
+height = 0.025
+
+[sub_resource type="CylinderMesh" id="Crown_cylinder33"]
+top_radius = 0.1
+bottom_radius = 0.105
+height = 0.17
+
+[sub_resource type="CylinderMesh" id="Band_cylinder34"]
+top_radius = 0.108
+bottom_radius = 0.108
+height = 0.035
+
+[sub_resource type="CapsuleShape3D" id="player_capsule_shape35"]
 radius = 0.3
 height = 1
 
-[sub_resource type="BoxShape3D" id="Coin0_shape15"]
+[sub_resource type="BoxShape3D" id="Coin0_shape36"]
 size = Vector3(0.6, 0.6, 0.6)
 
-[sub_resource type="SphereMesh" id="Coin0_sphere16"]
+[sub_resource type="SphereMesh" id="Coin0_sphere37"]
 radius = 0.28
 height = 0.56
 radial_segments = 24
 rings = 12
 
-[sub_resource type="StandardMaterial3D" id="Coin0_mat17"]
+[sub_resource type="StandardMaterial3D" id="Coin0_mat38"]
 shading_mode = 0
 albedo_color = Color(0.0, 0.8, 1.0, 1)
 
-[sub_resource type="BoxShape3D" id="Coin1_shape18"]
+[sub_resource type="BoxShape3D" id="Coin1_shape39"]
 size = Vector3(0.6, 0.6, 0.6)
 
-[sub_resource type="SphereMesh" id="Coin1_sphere19"]
+[sub_resource type="SphereMesh" id="Coin1_sphere40"]
 radius = 0.28
 height = 0.56
 radial_segments = 24
 rings = 12
 
-[sub_resource type="StandardMaterial3D" id="Coin1_mat20"]
+[sub_resource type="StandardMaterial3D" id="Coin1_mat41"]
 shading_mode = 0
 albedo_color = Color(0.0, 0.8, 1.0, 1)
 
-[sub_resource type="BoxShape3D" id="Coin2_shape21"]
+[sub_resource type="BoxShape3D" id="Coin2_shape42"]
 size = Vector3(0.6, 0.6, 0.6)
 
-[sub_resource type="SphereMesh" id="Coin2_sphere22"]
+[sub_resource type="SphereMesh" id="Coin2_sphere43"]
 radius = 0.28
 height = 0.56
 radial_segments = 24
 rings = 12
 
-[sub_resource type="StandardMaterial3D" id="Coin2_mat23"]
+[sub_resource type="StandardMaterial3D" id="Coin2_mat44"]
 shading_mode = 0
 albedo_color = Color(0.0, 0.8, 1.0, 1)
 
-[sub_resource type="BoxShape3D" id="Coin3_shape24"]
+[sub_resource type="BoxShape3D" id="Coin3_shape45"]
 size = Vector3(0.6, 0.6, 0.6)
 
-[sub_resource type="SphereMesh" id="Coin3_sphere25"]
+[sub_resource type="SphereMesh" id="Coin3_sphere46"]
 radius = 0.28
 height = 0.56
 radial_segments = 24
 rings = 12
 
-[sub_resource type="StandardMaterial3D" id="Coin3_mat26"]
+[sub_resource type="StandardMaterial3D" id="Coin3_mat47"]
 shading_mode = 0
 albedo_color = Color(0.0, 0.8, 1.0, 1)
 
-[sub_resource type="BoxShape3D" id="Goal_shape27"]
+[sub_resource type="BoxShape3D" id="Goal_shape48"]
 size = Vector3(1.5, 3.0, 2.0)
 
-[sub_resource type="BoxMesh" id="goal_pole_mesh28"]
+[sub_resource type="BoxMesh" id="goal_pole_mesh49"]
 size = Vector3(0.25, 3.0, 0.25)
 
-[sub_resource type="StandardMaterial3D" id="goal_pole_mat29"]
+[sub_resource type="StandardMaterial3D" id="goal_pole_mat50"]
 shading_mode = 0
 albedo_color = Color(0.0, 0.8, 1.0, 1)
 
-[sub_resource type="BoxShape3D" id="Kill_shape30"]
+[sub_resource type="BoxShape3D" id="Kill_shape51"]
 size = Vector3(70.0, 1.0, 6.0)
 
 [node name="World" type="Node3D"]
@@ -213,14 +322,105 @@ gravity = 24.0
 jump_velocity = 10.5
 speed = 4.5
 
-[node name="Mesh" type="MeshInstance3D" parent="Player"]
+[node name="Mesh" type="Node3D" parent="Player"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-material_override = SubResource("player_mat13")
-mesh = SubResource("player_capsule12")
+
+[node name="Base" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, -0.23, 0.0)
+material_override = SubResource("snow_mat12")
+mesh = SubResource("Base_sphere17")
+
+[node name="Belly" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.12, 0.0)
+material_override = SubResource("snow_mat12")
+mesh = SubResource("Belly_sphere18")
+
+[node name="Head" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.39, 0.0)
+material_override = SubResource("snow_mat12")
+mesh = SubResource("Head_sphere19")
+
+[node name="EyeL" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.034684405, 0.42781392, 0.12939759)
+material_override = SubResource("coal_mat13")
+mesh = SubResource("EyeL_sphere20")
+
+[node name="EyeR" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.10920289, 0.42781392, 0.077598155)
+material_override = SubResource("coal_mat13")
+mesh = SubResource("EyeR_sphere21")
+
+[node name="Nose" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(0.67422044, 0.57077104, -0.46866536, -0.57077104, 1.1920929e-7, -0.8211092, -0.46866536, 0.8211092, 0.32577968, 0.11700806, 0.39, 0.16832738)
+material_override = SubResource("carrot_mat14")
+mesh = SubResource("nose_cylinder22")
+
+[node name="Button0" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.10401636, 0.18652219, 0.14963758)
+material_override = SubResource("coal_mat13")
+mesh = SubResource("Button0_sphere23")
+
+[node name="Button1" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.11017641, 0.10063231, 0.1584994)
+material_override = SubResource("coal_mat13")
+mesh = SubResource("Button1_sphere24")
+
+[node name="Button2" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.1346033, -0.11608251, 0.19363983)
+material_override = SubResource("coal_mat13")
+mesh = SubResource("Button2_sphere25")
+
+[node name="Scarf" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.284, 0.0)
+material_override = SubResource("scarf_mat16")
+mesh = SubResource("scarf_torus26")
+
+[node name="ScarfEnd" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(0.9798695, 0.19914824, 0.013993177, -0.19914824, 0.9701425, 0.13843231, 0.013993177, -0.13843231, 0.99027306, 0.13808654, 0.18400002, 0.11105001)
+material_override = SubResource("scarf_mat16")
+mesh = SubResource("scarf_end_mesh27")
+
+[node name="ArmL" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(0.650699, -0.71946895, 0.24280673, 0.71946895, 0.48191875, -0.5001186, 0.24280673, 0.5001186, 0.83121973, -0.25572002, 0.23228781, 0.1777566)
+material_override = SubResource("twig_mat15")
+mesh = SubResource("ArmL_cylinder28")
+
+[node name="ArmLMitten" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, -0.37083507, 0.3093948, 0.25777557)
+material_override = SubResource("scarf_mat16")
+mesh = SubResource("ArmLMitten_sphere29")
+
+[node name="ArmR" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(0.650699, 0.71946895, 0.24280673, -0.71946895, 0.48191875, 0.5001186, 0.24280673, -0.5001186, 0.83121973, 0.25572002, 0.23228781, -0.1777566)
+material_override = SubResource("twig_mat15")
+mesh = SubResource("ArmR_cylinder30")
+
+[node name="ArmRMitten" type="MeshInstance3D" parent="Player/Mesh"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.37083507, 0.3093948, -0.25777557)
+material_override = SubResource("scarf_mat16")
+mesh = SubResource("ArmRMitten_sphere31")
+
+[node name="Hat" type="Node3D" parent="Player/Mesh"]
+transform = Transform3D(0.9947366, -0.10218491, -0.0075719035, 0.10218491, 0.9838437, 0.14700286, -0.0075719035, -0.14700286, 0.9891071, 0.0, 0.51325, 0.0)
+
+[node name="Brim" type="MeshInstance3D" parent="Player/Mesh/Hat"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+material_override = SubResource("coal_mat13")
+mesh = SubResource("Brim_cylinder32")
+
+[node name="Crown" type="MeshInstance3D" parent="Player/Mesh/Hat"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.095, 0.0)
+material_override = SubResource("coal_mat13")
+mesh = SubResource("Crown_cylinder33")
+
+[node name="Band" type="MeshInstance3D" parent="Player/Mesh/Hat"]
+transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.035, 0.0)
+material_override = SubResource("scarf_mat16")
+mesh = SubResource("Band_cylinder34")
 
 [node name="Shape" type="CollisionShape3D" parent="Player"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-shape = SubResource("player_capsule_shape14")
+shape = SubResource("player_capsule_shape35")
 
 [node name="Coin0" type="Area3D" parent="."]
 script = ExtResource("3_coin")
@@ -228,12 +428,12 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 2.5, 3.5, 0
 
 [node name="Shape" type="CollisionShape3D" parent="Coin0"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-shape = SubResource("Coin0_shape15")
+shape = SubResource("Coin0_shape36")
 
 [node name="Mesh" type="MeshInstance3D" parent="Coin0"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-material_override = SubResource("Coin0_mat17")
-mesh = SubResource("Coin0_sphere16")
+material_override = SubResource("Coin0_mat38")
+mesh = SubResource("Coin0_sphere37")
 
 [node name="Coin1" type="Area3D" parent="."]
 script = ExtResource("3_coin")
@@ -241,12 +441,12 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 5.0, 5.5, 0
 
 [node name="Shape" type="CollisionShape3D" parent="Coin1"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-shape = SubResource("Coin1_shape18")
+shape = SubResource("Coin1_shape39")
 
 [node name="Mesh" type="MeshInstance3D" parent="Coin1"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-material_override = SubResource("Coin1_mat20")
-mesh = SubResource("Coin1_sphere19")
+material_override = SubResource("Coin1_mat41")
+mesh = SubResource("Coin1_sphere40")
 
 [node name="Coin2" type="Area3D" parent="."]
 script = ExtResource("3_coin")
@@ -254,12 +454,12 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 7.0, 6.0, 0
 
 [node name="Shape" type="CollisionShape3D" parent="Coin2"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-shape = SubResource("Coin2_shape21")
+shape = SubResource("Coin2_shape42")
 
 [node name="Mesh" type="MeshInstance3D" parent="Coin2"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-material_override = SubResource("Coin2_mat23")
-mesh = SubResource("Coin2_sphere22")
+material_override = SubResource("Coin2_mat44")
+mesh = SubResource("Coin2_sphere43")
 
 [node name="Coin3" type="Area3D" parent="."]
 script = ExtResource("3_coin")
@@ -267,31 +467,31 @@ transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 8.0, 7.0, 0
 
 [node name="Shape" type="CollisionShape3D" parent="Coin3"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-shape = SubResource("Coin3_shape24")
+shape = SubResource("Coin3_shape45")
 
 [node name="Mesh" type="MeshInstance3D" parent="Coin3"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-material_override = SubResource("Coin3_mat26")
-mesh = SubResource("Coin3_sphere25")
+material_override = SubResource("Coin3_mat47")
+mesh = SubResource("Coin3_sphere46")
 
 [node name="Goal" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 15.0, 1.5, 0.0)
 
 [node name="Shape" type="CollisionShape3D" parent="Goal"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-shape = SubResource("Goal_shape27")
+shape = SubResource("Goal_shape48")
 
 [node name="Pole" type="MeshInstance3D" parent="Goal"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-material_override = SubResource("goal_pole_mat29")
-mesh = SubResource("goal_pole_mesh28")
+material_override = SubResource("goal_pole_mat50")
+mesh = SubResource("goal_pole_mesh49")
 
 [node name="Kill" type="Area3D" parent="."]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 7.5, -7.0, 0.0)
 
 [node name="Shape" type="CollisionShape3D" parent="Kill"]
 transform = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
-shape = SubResource("Kill_shape30")
+shape = SubResource("Kill_shape51")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 script = ExtResource("4_camera")

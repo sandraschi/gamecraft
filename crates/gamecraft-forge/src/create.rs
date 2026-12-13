@@ -871,16 +871,7 @@ pub fn compile(spec: &GameSpec) -> Result<GameParts, String> {
             PropertyValue::Float(f64::from(physics.gravity)),
         )
         .map_err(|err| err.to_string())?;
-    let body_mesh = forge.capsule_mesh("player", 0.3, 1.0);
-    let body_mat = forge.material(
-        "player",
-        spec.theme.player[0],
-        spec.theme.player[1],
-        spec.theme.player[2],
-    );
-    forge
-        .mesh_child("Mesh", player, body_mesh.as_str(), body_mat.as_str())
-        .map_err(|err| err.to_string())?;
+    crate::figure::snowman(&mut forge, player, spec.theme.player)?;
     let body_shape = forge.capsule_shape("player", 0.3, 1.0);
     forge
         .shape_child("Shape", player, body_shape.as_str())
@@ -966,16 +957,7 @@ pub fn compile(spec: &GameSpec) -> Result<GameParts, String> {
     let frames = run
         .path
         .iter()
-        .map(|(x, y)| {
-            vec![Glyph {
-                x: *x,
-                y: *y,
-                w: 0.6,
-                h: 1.0,
-                color: 2,
-                circle: false,
-            }]
-        })
+        .map(|(x, y)| crate::figure::glyphs(*x, *y))
         .collect::<Vec<Vec<Glyph>>>();
     let commands_json = forge
         .log
