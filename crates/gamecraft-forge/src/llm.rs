@@ -68,7 +68,7 @@ impl LlmConfig {
             }),
             "deepseek" => Ok(Self {
                 kind: ProviderKind::DeepSeek,
-                model: model.unwrap_or("deepseek-chat").to_string(),
+                model: model.unwrap_or("deepseek-flash").to_string(),
                 endpoint: "https://api.deepseek.com".to_string(),
                 api_key: gamecraft_core::config::AppConfig::load().deepseek_key(),
             }),

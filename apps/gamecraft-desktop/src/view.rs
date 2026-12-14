@@ -80,8 +80,7 @@ fn model_presets(provider: &str) -> &'static [(&'static str, &'static str)] {
         "openai" => &[("gpt-4o-mini (cheap)", "gpt-4o-mini"), ("gpt-4o", "gpt-4o")],
         "anthropic" => &[("claude-sonnet-4-5", "claude-sonnet-4-5")],
         "deepseek" => &[
-            ("deepseek-chat (general)", "deepseek-chat"),
-            ("deepseek-reasoner (thinking)", "deepseek-reasoner"),
+            ("deepseek-flash (general + thinking)", "deepseek-flash"),
         ],
         "meta" => &[
             (
