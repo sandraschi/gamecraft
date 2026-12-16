@@ -23,7 +23,7 @@ image = { workspace = true }
 serde_json = { workspace = true }
 serde = { workspace = true }
 # Suite UI kit: kanban board, skins, theme tokens. Pinned; bump the rev to update.
-craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", tag = "v0.3.5", default-features = false }
+craft-biz-ui = { git = "https://github.com/sandraschi/craft-biz", tag = "v0.3.6", default-features = false }
 
 [dev-dependencies]
 # Golden PNG tests of the library screen (headless wgpu). Refresh with UPDATE_SNAPSHOTS=1.
