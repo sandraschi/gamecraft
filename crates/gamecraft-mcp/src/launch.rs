@@ -386,6 +386,7 @@ pub fn launch(
                     .map(str::to_string)
                     .or_else(|| std::env::var("GAMECRAFT_GODOT").ok())
                     .unwrap_or_else(|| "godot".to_string());
+                catalog::godot_prepare(binary.as_str(), game.dir.as_path())?;
                 let mut c = Command::new(binary);
                 c.arg("--path").arg(&game.dir);
                 if mode == Mode::Demo {
@@ -653,7 +654,7 @@ mod tests {
         let dir = root.join("web").join("games").join("case");
         assert!(std::fs::create_dir_all(&dir).is_ok());
         assert!(std::fs::write(dir.join("game.json"), r#"{"title":"Case"}"#).is_ok());
-        let games = catalog::discover(root.as_path());
+        let games = catalog::discover_all(root.as_path());
         let case = catalog::find(&games, "case", None);
         let refused = case.map(|g| launch(g, root.as_path(), Mode::Play, false, None));
         assert!(refused.is_some_and(|r| r.err().is_some_and(|e| e.contains("index.html"))));

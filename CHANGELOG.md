@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Sound for the silent games.** Uhrwerk ticks and tocks, clunks its clutches, rattles when it unwinds and
+  rings a bell per floor. Kodama has a bed per season (river, crickets, wind, blizzard), a singing bowl per shrine
+  and a plucked string per charm. Nachtzug and the toy railway whistle on departure and ring the station gong on
+  arrival. The 2D jump-and-runs have nine effects and a tune made from theme and seed. All of it is computed
+  (`synth.rs`, `sfx.gd`), no audio files. F2 (Bevy) or M (2D) switches the sound off; gates stay silent.
+
+- **A Godot pass now means Godot.** The catalog read the Rust replay for forge games, so five that did not win or
+  even start showed green. It now shows the last headless engine run (`verify.json`), marks a replay without one as
+  "simulation only", and expires a pass when the scene or scripts change. `godot/maze` style names pick the
+  runtime. Entries with no page behind them (`detective-case`) are no longer listed as games; the doctor names them.
+
+- **Flight starts again.** The barn texture had no Godot import settings, so the scene did not load. The forge now
+  writes them with every texture, and play and verify run Godot's import step first when a clone has not done it.
+
 - **Level map and saved progress** for Uhrwerk, Kodama and Nachtzug. M (or clicking the left stick) opens a
   map with a row per wing, season or chapter and a tile per level: gold at or under par, green cleared,
   blue open, grey locked. Arrows or the d-pad move, Enter plays, Shift+Enter opens a locked level. A level

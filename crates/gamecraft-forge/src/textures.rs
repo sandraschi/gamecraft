@@ -86,7 +86,8 @@ pub fn grass() -> Vec<u8> {
     })
 }
 
-/// The whole depot, ready to write beside a scene.
+/// The whole depot, ready to write beside a scene, each picture with its Godot import
+/// settings (a texture without them does not load, and the scene with it).
 #[must_use]
 pub fn depot() -> Vec<TextureFile> {
     vec![
@@ -95,6 +96,26 @@ pub fn depot() -> Vec<TextureFile> {
         ("roof_tile.png", roof_tile()),
         ("grass.png", grass()),
         ("barn_pbr.png", barn_pbr()),
+        (
+            "brick.png.import",
+            include_bytes!("../assets/import/brick.png.import").to_vec(),
+        ),
+        (
+            "plaster.png.import",
+            include_bytes!("../assets/import/plaster.png.import").to_vec(),
+        ),
+        (
+            "roof_tile.png.import",
+            include_bytes!("../assets/import/roof_tile.png.import").to_vec(),
+        ),
+        (
+            "grass.png.import",
+            include_bytes!("../assets/import/grass.png.import").to_vec(),
+        ),
+        (
+            "barn_pbr.png.import",
+            include_bytes!("../assets/import/barn_pbr.png.import").to_vec(),
+        ),
     ]
 }
 
@@ -112,7 +133,7 @@ mod tests {
 
     #[test]
     fn every_texture_is_a_png() {
-        for (name, bytes) in depot() {
+        for (name, bytes) in depot().into_iter().filter(|(n, _)| !n.contains(".import")) {
             assert!(bytes.len() > 100, "{name} is too small to be a png");
             // PNG magic.
             assert_eq!(&bytes[0..8], &[137, 80, 78, 71, 13, 10, 26, 10], "{name}");
@@ -128,6 +149,17 @@ mod tests {
     #[test]
     fn textures_differ_from_each_other() {
         let hashes: HashSet<Vec<u8>> = depot().into_iter().map(|(_, bytes)| bytes).collect();
-        assert_eq!(hashes.len(), 5, "patterns should not collide");
+        assert_eq!(hashes.len(), 10, "patterns should not collide");
+    }
+
+    #[test]
+    fn every_texture_ships_its_import_settings() {
+        let files = depot();
+        for (name, _) in files.iter().filter(|(n, _)| !n.contains(".import")) {
+            let settings = files.iter().find(|(n, _)| *n == format!("{name}.import"));
+            let text = settings.map_or_default(|(_, b)| String::from_utf8_lossy(b).into_owned());
+            let source = format!("source_file=\"res://textures/{name}\"");
+            assert!(text.contains(&source), "{name} has no matching .import");
+        }
     }
 }

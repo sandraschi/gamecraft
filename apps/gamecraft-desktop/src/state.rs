@@ -720,6 +720,12 @@ impl DesktopState {
             self.app_cfg.godot_binary.clone()
         };
         let replaced = self.stop_game();
+        if let Err(reason) =
+            gamecraft_mcp::catalog::godot_prepare(binary.as_str(), game.dir.as_path())
+        {
+            self.status = format!("{}: {reason}", game.slug);
+            return;
+        }
         let mut command = std::process::Command::new(binary.as_str());
         command.arg("--path").arg(&game.dir);
         if demo {

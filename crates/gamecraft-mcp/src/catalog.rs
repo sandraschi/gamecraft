@@ -87,9 +87,9 @@ pub struct VerifySummary {
     pub pass: bool,
     /// What failed, when it did not.
     pub failed: Option<String>,
-    /// Checkpoints reached on the tour (web) or frames to the win (Godot).
+    /// Checkpoints reached on the tour (web) or how the engine run went (Godot).
     pub progress: String,
-    /// When the gate ran: ISO date from `verify.json` (web) or unix seconds of `trace.json` (Godot).
+    /// When the gate ran: ISO date from `verify.json`.
     pub when: String,
     /// Self-test verdict and summary, for web games that have one.
     pub self_test: Option<String>,
@@ -252,36 +252,61 @@ fn bevy_verify_summary(dir: &Path) -> Option<VerifySummary> {
     })
 }
 
+/// The verdict on a Godot game is the engine's own run (`verify.json`), never the Rust
+/// trace replay alone: a replay can win while the project does not even load in Godot.
 fn godot_verify_summary(dir: &Path) -> Option<VerifySummary> {
-    let trace_path = dir.join("trace.json");
-    let Some(trace) = read_json(trace_path.as_path()) else {
-        // Hand-built projects (a `level.json`, no forge trace) record their headless run in `verify.json`.
-        return bevy_verify_summary(dir);
-    };
-    let won = trace.get("win").and_then(Value::as_bool).unwrap_or(false);
+    let trace = read_json(dir.join("trace.json").as_path());
     let findings = read_json(dir.join("lint.json").as_path())
         .and_then(|l| l.as_array().map(Vec::len))
         .unwrap_or(0);
-    let frames = trace.get("frames").and_then(Value::as_u64).unwrap_or(0);
-    let when = std::fs::metadata(&trace_path)
-        .and_then(|m| m.modified())
-        .ok()
-        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-        .map_or_else(String::new, |d| d.as_secs().to_string());
-    let failed = if !won {
-        Some("Rust trace replay did not reach the goal".to_string())
-    } else if findings > 0 {
-        Some(format!("{findings} lint findings"))
-    } else {
-        None
+    let engine = read_json(dir.join("verify.json").as_path());
+    let mut summary = match bevy_verify_summary(dir) {
+        Some(summary) => summary,
+        None => VerifySummary {
+            pass: false,
+            failed: Some(if trace.as_ref()?.get("win") == Some(&Value::Bool(true)) {
+                "simulation only: the Rust replay wins, Godot has not run it yet".to_string()
+            } else {
+                "Rust trace replay did not reach the goal".to_string()
+            }),
+            progress: "simulation only".to_string(),
+            when: String::new(),
+            self_test: None,
+        },
     };
-    Some(VerifySummary {
-        pass: won && findings == 0,
-        failed,
-        progress: format!("won in {frames} frames"),
-        when,
-        self_test: None,
-    })
+    let recorded = engine.as_ref().and_then(|v| str_field(v, "source"));
+    if summary.pass && recorded.is_some_and(|hash| hash != godot_source_hash(dir)) {
+        summary.pass = false;
+        summary.failed = Some("scene or scripts changed since the last Godot run".to_string());
+    }
+    if summary.pass && findings > 0 {
+        summary.pass = false;
+        summary.failed = Some(format!("{findings} lint findings"));
+    }
+    Some(summary)
+}
+
+/// Fingerprint of what a Godot run proves (scene, level and scripts), so a pass expires when
+/// they change. Carriage returns are skipped: a checkout's line endings do not matter.
+fn godot_source_hash(dir: &Path) -> String {
+    let mut files: Vec<PathBuf> = std::fs::read_dir(dir.join("scripts")).map_or_default(|d| {
+        d.flatten()
+            .map(|e| e.path())
+            .filter(|p| p.extension().is_some_and(|x| x == "gd"))
+            .collect()
+    });
+    files.sort();
+    files.push(dir.join("main.tscn"));
+    files.push(dir.join("level.json"));
+    let mut hash = 0xcbf2_9ce4_8422_2325_u64;
+    for file in files {
+        for byte in std::fs::read(file).unwrap_or_default() {
+            if byte != b'\r' {
+                hash = (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+    }
+    format!("{hash:016x}")
 }
 
 fn collect(root: &Path, kind: GameKind, out: &mut Vec<GameEntry>) {
@@ -342,9 +367,18 @@ fn collect(root: &Path, kind: GameKind, out: &mut Vec<GameEntry>) {
     }
 }
 
-/// Every game under `root`, sorted by title.
+/// Every game under `root` that can be started, sorted by title.
 #[must_use]
 pub fn discover(root: &Path) -> Vec<GameEntry> {
+    let mut games = discover_all(root);
+    games.retain(|g| playable(g).is_ok());
+    games
+}
+
+/// Every catalog entry under `root`, also those with data but no game behind them
+/// (the doctor names these), sorted by title.
+#[must_use]
+pub fn discover_all(root: &Path) -> Vec<GameEntry> {
     let mut games = Vec::new();
     collect(root, GameKind::Godot, &mut games);
     collect(root, GameKind::Web, &mut games);
@@ -369,14 +403,18 @@ pub fn matches(game: &GameEntry, filter: &str) -> bool {
         .any(|text| text.to_lowercase().contains(filter.as_str()))
 }
 
-/// Find one game by slug. With the same slug in both runtimes, `kind` decides
-/// (default: the web game, which is the newer family).
+/// Find one game by slug. With the same slug in several runtimes, `kind` or a prefix
+/// (`godot/maze`) decides (default: the web game, which is the newer family).
 #[must_use]
 pub fn find<'a>(
     games: &'a [GameEntry],
     slug: &str,
     kind: Option<GameKind>,
 ) -> Option<&'a GameEntry> {
+    let (slug, kind) = match slug.split_once('/') {
+        Some((prefix, rest)) => (rest, Some(GameKind::parse(prefix)?)),
+        None => (slug, kind),
+    };
     let hits: Vec<&GameEntry> = games
         .iter()
         .filter(|g| g.slug == slug && kind.is_none_or(|k| g.kind == k))
@@ -415,6 +453,7 @@ pub fn report(game: &GameEntry) -> Value {
             read_json(game.dir.join("verify.json").as_path())
         }
         GameKind::Godot => Some(json!({
+            "engine": read_json(game.dir.join("verify.json").as_path()),
             "trace": read_json(game.dir.join("trace.json").as_path()),
             "lint": read_json(game.dir.join("lint.json").as_path()),
         })),
@@ -447,6 +486,55 @@ pub const WIN_MARKERS: [&str; 4] = [
     "all hostiles down",
 ];
 
+/// Does the project load textures that Godot has not imported on this machine? The import
+/// cache (`.godot/`) is never committed, so every fresh clone needs one import pass; without
+/// it the scene does not load at all.
+fn godot_needs_import(dir: &Path) -> bool {
+    let scene = std::fs::read_to_string(dir.join("main.tscn")).unwrap_or_default();
+    if !scene.contains("res://textures/") {
+        return false;
+    }
+    let cached: Vec<String> = std::fs::read_dir(dir.join(".godot").join("imported"))
+        .map_or_default(|d| {
+            d.flatten()
+                .filter_map(|e| e.file_name().into_string().ok())
+                .collect()
+        });
+    std::fs::read_dir(dir.join("textures")).is_ok_and(|d| {
+        d.flatten()
+            .filter_map(|e| e.file_name().into_string().ok())
+            .filter(|n| Path::new(n).extension().is_some_and(|x| x == "png"))
+            .any(|png| {
+                !dir.join("textures").join(format!("{png}.import")).is_file()
+                    || !cached.iter().any(|c| c.starts_with(png.as_str()))
+            })
+    })
+}
+
+/// Import a Godot project's textures when this machine has not done it yet; call it before
+/// starting any Godot game. Returns whether an import ran.
+///
+/// # Errors
+///
+/// Returns a reason when the engine cannot be launched or the textures stay unimported.
+pub fn godot_prepare(binary: &str, dir: &Path) -> Result<bool, String> {
+    if !godot_needs_import(dir) {
+        return Ok(false);
+    }
+    let mut command = std::process::Command::new(binary);
+    command
+        .arg("--headless")
+        .arg("--path")
+        .arg(dir)
+        .arg("--import");
+    crate::proc_guard::run_with_timeout(&mut command, std::time::Duration::from_secs(120))
+        .map_err(|err| format!("cannot launch {binary}: {err}"))?;
+    if godot_needs_import(dir) {
+        return Err("Godot did not import the game's textures".to_string());
+    }
+    Ok(true)
+}
+
 /// Boot a Godot project headless and look for a win marker.
 ///
 /// Launches the `GAMECRAFT_GODOT` binary (default `godot`); the engine is killed
@@ -463,6 +551,7 @@ pub fn godot_verify(
 ) -> Result<Value, String> {
     let timeout_s = timeout_s.unwrap_or((frames / 60) * 2 + 60);
     let binary = std::env::var("GAMECRAFT_GODOT").unwrap_or_else(|_| "godot".to_string());
+    godot_prepare(binary.as_str(), game_path)?;
     let mut command = std::process::Command::new(binary.as_str());
     command
         .arg("--headless")
@@ -523,16 +612,13 @@ pub fn godot_frames(dir: &Path) -> u64 {
         .unwrap_or(3600)
 }
 
-/// Record a headless Godot run as `verify.json` for a hand-built project (one with a `level.json`).
-/// Forge projects keep their Rust trace replay (`trace.json`) and are left alone; returns whether it wrote.
+/// Record a headless Godot run as `verify.json`, the verdict the catalog shows. A forge
+/// project keeps its Rust trace replay (`trace.json`) beside it.
 ///
 /// # Errors
 ///
 /// Returns a reason when the record cannot be written.
-pub fn record_godot_verify(dir: &Path, run: &Value) -> Result<bool, String> {
-    if !dir.join("level.json").is_file() {
-        return Ok(false);
-    }
+pub fn record_godot_verify(dir: &Path, run: &Value) -> Result<(), String> {
     let won = run.get("won").and_then(Value::as_bool).unwrap_or(false);
     let timed_out = run
         .get("timed_out")
@@ -558,11 +644,11 @@ pub fn record_godot_verify(dir: &Path, run: &Value) -> Result<bool, String> {
         "progress": format!("headless Godot autoplay, {frames} frame budget"),
         "date": iso_date(now),
         "self_test": null,
+        "source": godot_source_hash(dir),
     });
     let text = serde_json::to_string_pretty(&record).map_err(|err| err.to_string())?;
-    std::fs::write(dir.join("verify.json"), text)
-        .map_err(|err| format!("cannot write verify.json: {err}"))?;
-    Ok(true)
+    std::fs::write(dir.join("verify.json"), text + "\n")
+        .map_err(|err| format!("cannot write verify.json: {err}"))
 }
 
 /// Run the web gate for one game (`node scripts/verify.ts <slug>` in `web/`) and
@@ -970,6 +1056,7 @@ mod tests {
             r#"{"title":"Kintsugi","category":"Calm puzzles","experiment":"Mend bowls."}"#
         )
         .is_ok());
+        assert!(std::fs::write(w.join("index.html"), "<html></html>").is_ok());
         assert!(std::fs::write(w.join("verify.json"), r#"{"pass":true,"date":"2026-11-01","checkpoints":[{},{}],"self_test":{"pass":true,"summary":"ok"}}"#).is_ok());
         let games = discover(root.as_path());
         assert_eq!(games.len(), 2);
@@ -980,12 +1067,57 @@ mod tests {
                 .as_ref()
                 .is_some_and(|v| v.pass && v.progress == "2 checkpoints")));
         let m = find(&games, "maze", Some(GameKind::Godot));
-        assert!(
-            m.is_some_and(|m| m.group == "Puzzles" && m.verify.as_ref().is_some_and(|v| v.pass))
-        );
+        assert!(m.is_some_and(|m| m.group == "Puzzles"));
+        assert!(find(&games, "godot/maze", None).is_some());
+        assert!(find(&games, "web/maze", None).is_none());
+        assert!(find(&games, "nonsense/maze", None).is_none());
         assert_eq!(games.iter().filter(|g| matches(g, "calm")).count(), 1);
         assert_eq!(suggest(&games, "kints"), vec!["kintsugi".to_string()]);
         assert!(find_root(Some(root.to_string_lossy().as_ref())).is_some());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_godot_game_passes_only_on_an_engine_run_of_this_source() {
+        let root = temp_root("engine");
+        let g = root.join("depot").join("games").join("maze");
+        assert!(std::fs::create_dir_all(g.join("scripts")).is_ok());
+        assert!(std::fs::write(g.join("main.tscn"), "[gd_scene]\n").is_ok());
+        assert!(std::fs::write(g.join("trace.json"), r#"{"win":true,"frames":9}"#).is_ok());
+        let verdict = || godot_verify_summary(g.as_path());
+        let why = || verdict().and_then(|v| v.failed).unwrap_or_default();
+        // a winning Rust replay is not a pass
+        assert!(verdict().is_some_and(|v| !v.pass));
+        assert!(why().contains("simulation only"));
+        // the engine lost
+        let lost = json!({"won": false, "frames_budget": 60});
+        assert!(record_godot_verify(g.as_path(), &lost).is_ok());
+        assert!(why().contains("no win marker"));
+        // the engine won
+        let won = json!({"won": true, "frames_budget": 60});
+        assert!(record_godot_verify(g.as_path(), &won).is_ok());
+        assert!(verdict().is_some_and(|v| v.pass));
+        // line endings do not expire the pass, a changed script does
+        assert!(std::fs::write(g.join("main.tscn"), "[gd_scene]\r\n").is_ok());
+        assert!(verdict().is_some_and(|v| v.pass));
+        assert!(std::fs::write(g.join("scripts").join("a.gd"), "extends Node").is_ok());
+        assert!(why().contains("changed since"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn an_unimported_texture_is_noticed() {
+        let root = temp_root("import");
+        let tex = root.join("textures");
+        let cache = root.join(".godot").join("imported");
+        assert!(std::fs::create_dir_all(&tex).is_ok() && std::fs::create_dir_all(&cache).is_ok());
+        assert!(std::fs::write(root.join("main.tscn"), "path=\"res://textures/a.png\"").is_ok());
+        assert!(std::fs::write(tex.join("a.png"), "png").is_ok());
+        assert!(godot_needs_import(root.as_path()));
+        assert!(std::fs::write(tex.join("a.png.import"), "x").is_ok());
+        assert!(godot_needs_import(root.as_path()), "settings but no cache");
+        assert!(std::fs::write(cache.join("a.png-1234.ctex"), "x").is_ok());
+        assert!(!godot_needs_import(root.as_path()));
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -995,7 +1127,8 @@ mod tests {
         let w = root.join("web").join("games").join("bare");
         assert!(std::fs::create_dir_all(&w).is_ok());
         assert!(std::fs::write(w.join("game.json"), "{}").is_ok());
-        let games = discover(root.as_path());
+        assert!(discover(root.as_path()).is_empty(), "no page, no game");
+        let games = discover_all(root.as_path());
         assert!(games.first().is_some_and(|g| g.verify.is_none()
             && g.title == "bare"
             && g.group == "More three.js"));

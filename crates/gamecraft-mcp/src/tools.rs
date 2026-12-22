@@ -378,7 +378,7 @@ pub fn tool_game_stop(args: &Value) -> ToolOutcome {
 /// `game_doctor`: report-only health check of the catalog and the tools.
 pub fn tool_game_doctor(args: &Value) -> ToolOutcome {
     let root = repo_root(args)?;
-    let games = catalog::discover(root.as_path());
+    let games = catalog::discover_all(root.as_path());
     let findings = guide::doctor(root.as_path(), &games);
     let (fail_n, warn_n, plan_n) = guide::doctor_counts(&findings);
     let summary = format!(

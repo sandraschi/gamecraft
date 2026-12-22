@@ -532,7 +532,7 @@ fn cmd_stop(slug: Option<&str>, server: bool) {
 /// doctor: report only; `--strict` turns failures and warnings into exit code 1.
 fn cmd_doctor(strict: bool, json: bool) {
     let root = root_or_exit();
-    let games = catalog::discover(root.as_path());
+    let games = catalog::discover_all(root.as_path());
     let findings = gamecraft_mcp::guide::doctor(root.as_path(), &games);
     let (fail, warn, plan) = gamecraft_mcp::guide::doctor_counts(&findings);
     if json {
@@ -920,8 +920,9 @@ fn cmd_verify(slug: &str, timeout: u64, json: bool) {
         GameKind::Godot => {
             let frames = catalog::godot_frames(game.dir.as_path());
             let timeout = timeout.max((frames / 60) * 2 + 60);
-            catalog::godot_verify(game.dir.as_path(), frames, true, Some(timeout))
-                .and_then(|run| catalog::record_godot_verify(game.dir.as_path(), &run).map(|_| run))
+            catalog::godot_verify(game.dir.as_path(), frames, true, Some(timeout)).and_then(|run| {
+                catalog::record_godot_verify(game.dir.as_path(), &run).map(|()| run)
+            })
         }
         GameKind::Bevy => catalog::bevy_verify(root.as_path(), game.slug.as_str(), timeout),
         GameKind::Pixel => catalog::pixel_verify(root.as_path(), game.slug.as_str(), timeout),
@@ -1147,7 +1148,7 @@ fn gate_new_side(out: &Path, summary: &str) {
     let frames = catalog::godot_frames(dir.as_path());
     let timeout = (frames / 60) * 2 + 60;
     let run = catalog::godot_verify(dir.as_path(), frames, true, Some(timeout))
-        .and_then(|run| catalog::record_godot_verify(dir.as_path(), &run).map(|_| run));
+        .and_then(|run| catalog::record_godot_verify(dir.as_path(), &run).map(|()| run));
     match run {
         Ok(run) => {
             if run.get("won").and_then(serde_json::Value::as_bool) == Some(true) {

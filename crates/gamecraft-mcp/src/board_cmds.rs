@@ -155,6 +155,7 @@ mod tests {
         let bento = dir.join("web").join("games").join("bento");
         let _ = std::fs::create_dir_all(&bento);
         let _ = std::fs::write(bento.join("game.json"), "{\"title\": \"Bento\"}");
+        let _ = std::fs::write(bento.join("index.html"), "<html></html>");
         let _ = std::fs::write(
             bento.join("verify.json"),
             "{\"pass\": false, \"failed\": \"stuck\"}",

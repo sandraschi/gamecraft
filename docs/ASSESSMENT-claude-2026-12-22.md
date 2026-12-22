@@ -91,6 +91,8 @@ Pilot: Uhrwerk floor 1 in the local Overte sandbox.
 
 ## 6. Proposed order
 
+Points 1 and 2 were done the same day; see the changelog.
+
 1. Honest status: add the barn `.import`, read the engine result in the catalog, accept `godot/maze`, drop
    `detective-case` from the list until it exists.
 2. Sound for the four silent Bevy games and the jump-and-runs.

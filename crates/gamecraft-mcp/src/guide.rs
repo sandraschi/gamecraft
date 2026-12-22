@@ -411,7 +411,7 @@ mod tests {
     fn describe_takes_goal_and_controls_from_the_sheet() {
         let root = temp_root("describe");
         fixture(root.as_path());
-        let games = catalog::discover(root.as_path());
+        let games = catalog::discover_all(root.as_path());
         let tiles = catalog::find(&games, "tiles", None);
         let text = tiles.map_or_default(describe_text);
         assert!(text.contains("Goal: Order the tiles"), "{text}");
@@ -427,7 +427,7 @@ mod tests {
     fn help_knows_topics_games_and_close_misses() {
         let root = temp_root("help");
         fixture(root.as_path());
-        let games = catalog::discover(root.as_path());
+        let games = catalog::discover_all(root.as_path());
         assert!(help_text(&games, None).is_ok_and(|t| t.contains("gamecraft-cli doctor")));
         assert!(help_text(&games, Some("games"))
             .is_ok_and(|t| t.contains("tiles") && t.contains("Slide tiles")));
@@ -444,7 +444,7 @@ mod tests {
     fn doctor_separates_broken_from_planned() {
         let root = temp_root("doctor");
         fixture(root.as_path());
-        let games = catalog::discover(root.as_path());
+        let games = catalog::discover_all(root.as_path());
         let found = doctor(root.as_path(), &games);
         let has =
             |slug: &str, level: &str| found.iter().any(|f| f.slug == slug && f.level == level);

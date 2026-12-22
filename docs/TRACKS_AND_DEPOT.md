@@ -63,8 +63,12 @@ Booting is not winning. `just verify-depot` replays each game in Godot and requi
 the win line its runtime prints (`goal reached`, `puzzle solved`, `door opened, win`,
 or `all hostiles down`).
 
-11 of 15 win today: driving, flight, night-forest, platformer, runner,
-snowy-mountain-pass, maze, pong, sokoban, chessboard-move, talk-inventory.
+The catalog shows this engine run and nothing else: `gamecraft-cli verify godot/<slug>` writes
+`verify.json`, with a fingerprint of the scene and scripts, so the pass expires when they change.
+A game with only a Rust replay (`trace.json`) shows as "simulation only", not as a pass.
+
+16 of 20 win (2026-12-22): driving, flight, night-forest, platformer, runner,
+snowy-mountain-pass, maze, pong, sokoban, chessboard-move and the six 2D jump-and-runs.
 
 The four that do not are unproven, not broken - all boot with zero errors:
 
