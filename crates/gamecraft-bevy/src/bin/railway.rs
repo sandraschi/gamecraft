@@ -3,6 +3,7 @@
 //! ```text
 //! cargo run --profile play -p gamecraft-bevy --features render --bin gamecraft-bevy-railway
 //!     --gate          run the whole day headless first; print the verdict, exit 1 on failure
+//!     --exit-on-win   with --gate: stop after the verdict, open no window
 //!     --tour DIR      scripted camera tour: save PNGs into DIR, then close
 //!     --speed N       start N times faster than real time (default 1)
 //! ```
@@ -111,6 +112,9 @@ fn main() {
                 println!("{LOSS_MARKER} ({why})");
                 std::process::exit(1);
             }
+        }
+        if args.iter().any(|a| a == "--exit-on-win") {
+            return;
         }
     }
     let speed = arg_value(&args, "--speed")
