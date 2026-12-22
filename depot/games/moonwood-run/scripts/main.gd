@@ -9,6 +9,7 @@ extends Node2D
 
 const Gen := preload("res://scripts/gen.gd")
 const PlayerScript := preload("res://scripts/player.gd")
+const Sfx := preload("res://scripts/sfx.gd")
 const T := 70.0
 
 const THEMES := {
@@ -23,6 +24,7 @@ var cfg := {}
 var theme := {}
 var gen
 var player: CharacterBody2D
+var sfx: Sfx
 var camera: Camera2D
 var tex_cache := {}
 var coins := 0
@@ -87,6 +89,12 @@ func _ready() -> void:
 		_piece(p)
 	_player()
 	_hud()
+	sfx = Sfx.new()
+	add_child(sfx)
+	if not Sfx.silent():
+		sfx.start(str(cfg.get("theme", "grass")), int(cfg.get("seed", 1)))
+		player.jumped.connect(sfx.play.bind("jump"))
+		player.hurt_taken.connect(sfx.play.bind("hurt"))
 	if theme.get("night", false):
 		var cm := CanvasModulate.new()
 		cm.color = Color(0.62, 0.64, 0.9)
@@ -111,10 +119,12 @@ func _bind_inputs() -> void:
 	var keys := {
 		"move_left": [KEY_LEFT, KEY_A], "move_right": [KEY_RIGHT, KEY_D],
 		"jump": [KEY_SPACE, KEY_UP, KEY_W], "pause": [KEY_ESCAPE, KEY_P], "quit": [KEY_Q],
+		"mute": [KEY_M],
 	}
 	var pads := {
 		"move_left": [JOY_BUTTON_DPAD_LEFT], "move_right": [JOY_BUTTON_DPAD_RIGHT],
 		"jump": [JOY_BUTTON_A, JOY_BUTTON_B], "pause": [JOY_BUTTON_START], "quit": [JOY_BUTTON_BACK],
+		"mute": [],
 	}
 	for action in keys:
 		if not InputMap.has_action(action):
@@ -419,11 +429,13 @@ func _coin(b: Node, s: Sprite2D) -> void:
 		return
 	s.visible = false
 	coins += 1
+	sfx.play("coin")
 
 func _spring(b: Node, s: Sprite2D) -> void:
 	if not _is_player(b):
 		return
 	player.spring()
+	sfx.play("spring")
 	s.texture = tex("springboardDown")
 	get_tree().create_timer(0.3).timeout.connect(func(): s.texture = tex("springboardUp"))
 
@@ -441,6 +453,7 @@ func _bump(b: Node, s: Sprite2D, a: Area2D) -> void:
 	s.texture = tex("boxCoinAlt_disabled")
 	coins += 2
 	coins_total += 2
+	sfx.play("box")
 
 func _touch_enemy(b: Node, e: Dictionary) -> void:
 	if not _is_player(b) or not e["alive"]:
@@ -449,6 +462,7 @@ func _touch_enemy(b: Node, e: Dictionary) -> void:
 	if player.velocity.y > 60.0 and player.global_position.y < a.global_position.y + 4.0 and e["kind"] != "fish":
 		e["alive"] = false
 		stomps += 1
+		sfx.play("stomp")
 		player.bounce()
 		(e["sprite"] as AnimatedSprite2D).stop()
 		(e["sprite"] as AnimatedSprite2D).modulate = Color(1, 1, 1, 0.5)
@@ -468,12 +482,14 @@ func _checkpoint(b: Node, s: Sprite2D, p: Dictionary) -> void:
 	checkpoint_x = int(p["x"])
 	respawn_at = Vector2(float(p["x"]) * T + T * 0.5, -float(p["y"]) * T - 2)
 	s.texture = tex("flagGreenHanging")
+	sfx.play("flag")
 	act = mini(act + 1, gen.acts.size() - 1)
 	_card("Act %d of %d" % [act + 1, gen.acts.size()], 1.6)
 
 func _check_hearts() -> void:
 	if player.hearts <= 0:
 		deaths += 1
+		sfx.play("lose")
 		_card("Out of hearts\nBack to the last flag", 1.6)
 		_respawn()
 
@@ -481,6 +497,7 @@ func _fell() -> void:
 	if autoplay:
 		print("GameCraft: fell at column %d (x %.0f)" % [int(player.global_position.x / T), player.global_position.x])
 	player.hearts -= 1
+	sfx.play("lose")
 	if player.hearts <= 0:
 		deaths += 1
 		_card("Out of hearts\nBack to the last flag", 1.6)
@@ -499,6 +516,7 @@ func _finish(b: Node) -> void:
 		return
 	won = true
 	player.frozen = true
+	sfx.finish()
 	var msg := "GameCraft: goal reached, %s in %.0f s, coins %d of %d, %d stomps, %d falls back to a flag" % [str(cfg.get("title", "run")), elapsed, coins, coins_total, stomps, deaths]
 	print(msg)
 	_card("Level complete!\nCoins %d of %d   Time %d s" % [coins, coins_total, int(elapsed)], 99.0)
@@ -735,7 +753,7 @@ func _hud() -> void:
 	bar.size = Vector2(0, 10)
 	layer.add_child(bar)
 	var help := Label.new()
-	help.text = "Arrows / A D / stick: run    Space / W / A button: jump (hold for higher)    Esc / Start: pause" if not autoplay else "Autoplay"
+	help.text = "Arrows / A D / stick: run    Space / W / A button: jump (hold for higher)    Esc / Start: pause    M: sound" if not autoplay else "Autoplay"
 	help.add_theme_font_size_override("font_size", 18)
 	help.add_theme_color_override("font_color", Color.WHITE)
 	help.add_theme_color_override("font_outline_color", Color.BLACK)

@@ -20,6 +20,7 @@
 use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use gamecraft_bevy::audio::{self, RailwayAudioPlugin};
 use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::railway::{
     prove_a_day, Clockwork, RailWorld, RailwayLogicPlugin, LOSS_MARKER, TPS, WIN_MARKER,
@@ -150,6 +151,9 @@ fn main() {
             held_secs: 0.0,
         })
         .add_systems(Update, tour);
+    }
+    if !audio::muted(&args) {
+        app.add_plugins(RailwayAudioPlugin);
     }
     app.run();
 }

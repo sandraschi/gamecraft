@@ -14,6 +14,10 @@ slimes, snails and flies; checkpoints between acts. `scripts/player.gd` has coyo
 and variable jump height; `scripts/main.gd` builds the scene, parallax backdrop, HUD, pause and the
 autoplay bot the gate uses. Keyboard, mouse-free, and any joypad (stick or d-pad, A jumps, Start pauses).
 
+Sound: `scripts/sfx.gd` computes every effect and a tune (from the theme and seed) when the level starts, about
+half a second of work; there are no audio files. M switches it off and on; headless runs and `GAMECRAFT_MUTE=1`
+are silent.
+
 Debug: `GAMECRAFT_AUTOPLAY=1` runs the bot; `GAMECRAFT_SHOT=<png>` with `GAMECRAFT_SHOT_AT=<seconds>` saves a
 frame and quits; `GAMECRAFT_DUMP` and `GAMECRAFT_TRACE` (`"lo,hi"` columns) print the layout or a bot trace.
 

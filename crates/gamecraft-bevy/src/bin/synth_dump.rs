@@ -24,16 +24,17 @@ struct Effect {
     samples: Vec<f32>,
 }
 
+#[allow(clippy::too_many_lines)] // a table, one entry per sound
 fn effects() -> Vec<Effect> {
     vec![
         Effect {
             name: "ambient",
-            purpose: "Murmuration bed, loops: low wind and wing rustle under two soft pad tones (110 and 165 Hz)",
+            purpose: "Murmuration bed and Kodama autumn bed, loops: low wind and wing rustle under two soft pad tones (110 and 165 Hz)",
             samples: synth::ambient(),
         },
         Effect {
             name: "screech",
-            purpose: "Murmuration: a hawk takes a starling; a sweep falling from about 3.4 kHz to 2.2 kHz with a flutter",
+            purpose: "Murmuration and Kodama: a hawk takes a bird; a sweep falling from about 3.4 kHz to 2.2 kHz with a flutter",
             samples: synth::screech(),
         },
         Effect {
@@ -43,12 +44,12 @@ fn effects() -> Vec<Effect> {
         },
         Effect {
             name: "win_chime",
-            purpose: "Both games: win; four rising notes C5 E5 G5 C6 with a soft octave overtone",
+            purpose: "All games but the toy railway: win; four rising notes C5 E5 G5 C6 with a soft octave overtone",
             samples: synth::win_chime(),
         },
         Effect {
             name: "loss_tone",
-            purpose: "Murmuration: loss; a low falling tone (196 to 147 Hz)",
+            purpose: "Murmuration, Kodama and Nachtzug: loss; a low falling tone (196 to 147 Hz)",
             samples: synth::loss_tone(),
         },
         Effect {
@@ -60,6 +61,76 @@ fn effects() -> Vec<Effect> {
             name: "bump",
             purpose: "Maze: a wall; 110 ms low thump",
             samples: synth::bump(),
+        },
+        Effect {
+            name: "tick",
+            purpose: "Uhrwerk: the tower clock, even ticks; a dry wooden click",
+            samples: synth::tick(true),
+        },
+        Effect {
+            name: "tock",
+            purpose: "Uhrwerk: the tower clock, odd ticks; the same click, lower",
+            samples: synth::tick(false),
+        },
+        Effect {
+            name: "clutch",
+            purpose: "Uhrwerk: a clutch lever; an iron clunk and a short ring",
+            samples: synth::clutch(),
+        },
+        Effect {
+            name: "unwind",
+            purpose: "Uhrwerk: the clock unwinds a tick; a ratchet running down",
+            samples: synth::unwind(),
+        },
+        Effect {
+            name: "tower_bell",
+            purpose: "Uhrwerk: a floor is done; a church bell in A with its minor third",
+            samples: synth::tower_bell(),
+        },
+        Effect {
+            name: "bowl",
+            purpose: "Kodama: a shrine wakes; a singing bowl with a slow beat",
+            samples: synth::bowl(),
+        },
+        Effect {
+            name: "pluck",
+            purpose: "Kodama: a charm set down or taken back; one plucked string",
+            samples: synth::pluck(),
+        },
+        Effect {
+            name: "whistle",
+            purpose: "Nachtzug and the toy railway: a train leaves; a breathy two-tone whistle",
+            samples: synth::whistle(),
+        },
+        Effect {
+            name: "gong",
+            purpose: "Nachtzug and the toy railway: a train arrives; two falling notes",
+            samples: synth::gong(),
+        },
+        Effect {
+            name: "clack",
+            purpose: "Nachtzug: a passing loop laid or lifted; two iron knocks",
+            samples: synth::clack(),
+        },
+        Effect {
+            name: "stream",
+            purpose: "Kodama spring bed, loops: a small river with bubbles",
+            samples: synth::stream(),
+        },
+        Effect {
+            name: "crickets",
+            purpose: "Kodama summer bed and Nachtzug bed, loops: two crickets over still air",
+            samples: synth::crickets(),
+        },
+        Effect {
+            name: "blizzard",
+            purpose: "Kodama winter bed, loops: wind that swells and whines",
+            samples: synth::blizzard(),
+        },
+        Effect {
+            name: "rolling",
+            purpose: "Toy railway bed, loops: soft wheel beats over a low rumble",
+            samples: synth::rolling(),
         },
     ]
 }

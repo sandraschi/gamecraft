@@ -14,5 +14,6 @@
 | Snow | Sections run at half speed |
 | Lake ferry | Bregenz - Romanshorn, one train at a time, 40 minutes |
 | Par | The fewest loops that win, found by the solver; shown in the title bar |
+| Sound | F2 switches it off and on; start with --mute for silence |
 | Demo | --autoplay builds the solver's loops; --pace S, --night N |
 | Win line | GameCraft: nachtzug, every train ran on time |

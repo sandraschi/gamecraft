@@ -20,6 +20,7 @@
 use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use gamecraft_bevy::audio::{self, UhrwerkAudioPlugin};
 use gamecraft_bevy::hud::HudPlugin;
 use gamecraft_bevy::map::MapPlugin;
 use gamecraft_bevy::pad::{PadMap, PadPlugin};
@@ -92,6 +93,9 @@ fn main() {
             taken: Vec::new(),
         })
         .add_systems(Update, tour);
+    }
+    if !audio::muted(&args) {
+        app.add_plugins(UhrwerkAudioPlugin);
     }
     if exit_on_win {
         app.add_systems(Update, after_win);

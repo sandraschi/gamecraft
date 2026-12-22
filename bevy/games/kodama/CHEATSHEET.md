@@ -15,5 +15,6 @@
 | Autumn, starlings | Hawks hunt the flock; an oni mask keeps them off |
 | Winter, cranes | They count only in pairs; the blizzard pushes the valley one way |
 | Lost attempt | Night falls after 150 s; the valley begins again |
+| Sound | F2 switches it off and on; start with --mute for silence |
 | Demo | --autoplay; --speed N runs the sim faster, --valley N starts later |
 | Win line | GameCraft: kodama, the forest is awake |

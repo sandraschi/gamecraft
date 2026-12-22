@@ -9,6 +9,7 @@
 | Speed | + and - (1x to 64x), Space pauses |
 | Day and night | N shifts the light by half a toy day (a toy day is 12 minutes) |
 | Back | Home returns to the whole table |
+| Sound | F2 switches it off and on; start with --mute for silence |
 | Trains | Sparky (steam tank, 14 m/s, stops in the passing loops), Bullet (40 m/s, overtakes in the stations) |
 | Boards | Track number, then minutes:seconds to the next scheduled arrival |
 | Gate | Launch with --gate: a whole railway day runs headless first |

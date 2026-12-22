@@ -87,7 +87,7 @@ The tour prints its frame rate; 60 fps (the vsync cap) with everything on, 2026-
   another free one.
 - Collision checking is per block; two trains on the two legs of a split right at the points are
   not checked for fouling.
-- No crowd simulation (people are static), no sound yet, no gradient effect on speed (grades
+- No crowd simulation (people are static), no gradient effect on speed (grades
   are only validated).
 - Scenery is low-poly by design: no tunnels yet, houses have no chimneys or balconies, cows
   stand still, the water has no waves or reflections of the scene (only of the sky).

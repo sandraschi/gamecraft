@@ -97,7 +97,7 @@ pub struct Climb {
 }
 
 impl Climb {
-    fn new(tower: &Tower, floor: usize) -> Self {
+    pub(crate) fn new(tower: &Tower, floor: usize) -> Self {
         let state = tower
             .floors
             .get(floor)

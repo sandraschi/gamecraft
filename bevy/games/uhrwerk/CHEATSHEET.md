@@ -12,5 +12,6 @@
 | Goal | Reach the gold spiral stair on each floor; twenty floors in five wings |
 | Rule | A step that would leave the apprentice over the shaft is never taken: the clock stops and unwinds |
 | Par | Every floor's fewest-tick answer, found by the solver, is shown in the title bar |
+| Sound | F2 switches it off and on; start with --mute for silence |
 | Demo | Launch with --autoplay; --pace S sets seconds per tick, --floor N starts higher |
 | Win line | GameCraft: uhrwerk, the tower is wound |

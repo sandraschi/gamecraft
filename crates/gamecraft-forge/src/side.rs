@@ -232,7 +232,7 @@ pub fn create(spec: &GameSpec, root: &Path) -> Result<String, String> {
         "A/D, arrows, d-pad or left stick run; Space, W, Up or pad A jumps (hold for higher)."
     };
     let sheet = format!(
-        "# {title}: cheat sheet\n\n| What | Value |\n|---|---|\n| Controls | {controls} Esc/P/Start pauses, Q/Back quits while paused. |\n| Goal | Reach the exit door at the end of the last act. Three hearts; checkpoints restore you. |\n| Enemies | Stomp slimes, snails and flies from above; fish leap from the water, spikes always hurt. |\n| Furniture | Hills to walk over, springs to high ledges, moving platforms over wide pits, coin boxes. |\n| Level | Theme {theme}, seed {seed}, difficulty {diff}{auto} |\n| Gate | Headless Godot autoplay to `goal reached` within {frames} frames |\n",
+        "# {title}: cheat sheet\n\n| What | Value |\n|---|---|\n| Controls | {controls} Esc/P/Start pauses, Q/Back quits while paused. M switches the sound off and on. |\n| Goal | Reach the exit door at the end of the last act. Three hearts; checkpoints restore you. |\n| Enemies | Stomp slimes, snails and flies from above; fish leap from the water, spikes always hurt. |\n| Furniture | Hills to walk over, springs to high ledges, moving platforms over wide pits, coin boxes. |\n| Level | Theme {theme}, seed {seed}, difficulty {diff}{auto} |\n| Gate | Headless Godot autoplay to `goal reached` within {frames} frames |\n",
         title = spec.title,
         diff = side.difficulty,
         auto = if side.autorun { ", autorun" } else { "" },

@@ -8,23 +8,37 @@ Spectrogram key: time runs left to right, 0 Hz is the bottom edge and 11025 Hz t
 
 | Effect | Length | Peak | RMS | Centroid | Use |
 |---|---|---|---|---|---|
-| [ambient](ambient.wav) | 8.00 s | -6.9 dBFS | -22.9 dBFS | 130 Hz | Murmuration bed, loops: low wind and wing rustle under two soft pad tones (110 and 165 Hz) |
-| [screech](screech.wav) | 0.50 s | -3.1 dBFS | -14.5 dBFS | 4434 Hz | Murmuration: a hawk takes a starling; a sweep falling from about 3.4 kHz to 2.2 kHz with a flutter |
+| [ambient](ambient.wav) | 8.00 s | -6.9 dBFS | -22.9 dBFS | 130 Hz | Murmuration bed and Kodama autumn bed, loops: low wind and wing rustle under two soft pad tones (110 and 165 Hz) |
+| [screech](screech.wav) | 0.50 s | -3.1 dBFS | -14.5 dBFS | 4434 Hz | Murmuration and Kodama: a hawk takes a bird; a sweep falling from about 3.4 kHz to 2.2 kHz with a flutter |
 | [flare](flare.wav) | 0.90 s | -3.1 dBFS | -17.0 dBFS | 3667 Hz | Murmuration: the flare; a noise whoosh that brightens, over a falling sparkle |
-| [win_chime](win_chime.wav) | 2.20 s | -2.5 dBFS | -16.5 dBFS | 934 Hz | Both games: win; four rising notes C5 E5 G5 C6 with a soft octave overtone |
-| [loss_tone](loss_tone.wav) | 1.40 s | -3.1 dBFS | -14.4 dBFS | 159 Hz | Murmuration: loss; a low falling tone (196 to 147 Hz) |
+| [win_chime](win_chime.wav) | 2.20 s | -2.5 dBFS | -16.5 dBFS | 934 Hz | All games but the toy railway: win; four rising notes C5 E5 G5 C6 with a soft octave overtone |
+| [loss_tone](loss_tone.wav) | 1.40 s | -3.1 dBFS | -14.4 dBFS | 159 Hz | Murmuration, Kodama and Nachtzug: loss; a low falling tone (196 to 147 Hz) |
 | [blip](blip.wav) | 0.07 s | -6.0 dBFS | -15.9 dBFS | 641 Hz | Maze: one step; 70 ms rising blip |
 | [bump](bump.wav) | 0.11 s | -4.4 dBFS | -14.1 dBFS | 100 Hz | Maze: a wall; 110 ms low thump |
+| [tick](tick.wav) | 0.06 s | -6.0 dBFS | -19.8 dBFS | 2256 Hz | Uhrwerk: the tower clock, even ticks; a dry wooden click |
+| [tock](tock.wav) | 0.06 s | -6.0 dBFS | -20.4 dBFS | 1761 Hz | Uhrwerk: the tower clock, odd ticks; the same click, lower |
+| [clutch](clutch.wav) | 0.32 s | -3.1 dBFS | -17.6 dBFS | 980 Hz | Uhrwerk: a clutch lever; an iron clunk and a short ring |
+| [unwind](unwind.wav) | 0.75 s | -4.4 dBFS | -18.8 dBFS | 1111 Hz | Uhrwerk: the clock unwinds a tick; a ratchet running down |
+| [tower_bell](tower_bell.wav) | 3.20 s | -2.5 dBFS | -20.9 dBFS | 509 Hz | Uhrwerk: a floor is done; a church bell in A with its minor third |
+| [bowl](bowl.wav) | 3.00 s | -3.7 dBFS | -19.2 dBFS | 545 Hz | Kodama: a shrine wakes; a singing bowl with a slow beat |
+| [pluck](pluck.wav) | 0.90 s | -4.4 dBFS | -21.7 dBFS | 852 Hz | Kodama: a charm set down or taken back; one plucked string |
+| [whistle](whistle.wav) | 0.90 s | -5.2 dBFS | -12.9 dBFS | 1839 Hz | Nachtzug and the toy railway: a train leaves; a breathy two-tone whistle |
+| [gong](gong.wav) | 1.80 s | -4.4 dBFS | -17.6 dBFS | 715 Hz | Nachtzug and the toy railway: a train arrives; two falling notes |
+| [clack](clack.wav) | 0.22 s | -4.4 dBFS | -18.8 dBFS | 371 Hz | Nachtzug: a passing loop laid or lifted; two iron knocks |
+| [stream](stream.wav) | 8.00 s | -6.9 dBFS | -20.1 dBFS | 2774 Hz | Kodama spring bed, loops: a small river with bubbles |
+| [crickets](crickets.wav) | 8.00 s | -6.9 dBFS | -22.9 dBFS | 2654 Hz | Kodama summer bed and Nachtzug bed, loops: two crickets over still air |
+| [blizzard](blizzard.wav) | 8.00 s | -6.9 dBFS | -21.3 dBFS | 2262 Hz | Kodama winter bed, loops: wind that swells and whines |
+| [rolling](rolling.wav) | 4.00 s | -6.9 dBFS | -23.6 dBFS | 447 Hz | Toy railway bed, loops: soft wheel beats over a low rumble |
 
 ## ambient
 
-Murmuration bed, loops: low wind and wing rustle under two soft pad tones (110 and 165 Hz)
+Murmuration bed and Kodama autumn bed, loops: low wind and wing rustle under two soft pad tones (110 and 165 Hz)
 
 ![ambient spectrogram](ambient.png)
 
 ## screech
 
-Murmuration: a hawk takes a starling; a sweep falling from about 3.4 kHz to 2.2 kHz with a flutter
+Murmuration and Kodama: a hawk takes a bird; a sweep falling from about 3.4 kHz to 2.2 kHz with a flutter
 
 ![screech spectrogram](screech.png)
 
@@ -36,13 +50,13 @@ Murmuration: the flare; a noise whoosh that brightens, over a falling sparkle
 
 ## win_chime
 
-Both games: win; four rising notes C5 E5 G5 C6 with a soft octave overtone
+All games but the toy railway: win; four rising notes C5 E5 G5 C6 with a soft octave overtone
 
 ![win_chime spectrogram](win_chime.png)
 
 ## loss_tone
 
-Murmuration: loss; a low falling tone (196 to 147 Hz)
+Murmuration, Kodama and Nachtzug: loss; a low falling tone (196 to 147 Hz)
 
 ![loss_tone spectrogram](loss_tone.png)
 
@@ -57,4 +71,88 @@ Maze: one step; 70 ms rising blip
 Maze: a wall; 110 ms low thump
 
 ![bump spectrogram](bump.png)
+
+## tick
+
+Uhrwerk: the tower clock, even ticks; a dry wooden click
+
+![tick spectrogram](tick.png)
+
+## tock
+
+Uhrwerk: the tower clock, odd ticks; the same click, lower
+
+![tock spectrogram](tock.png)
+
+## clutch
+
+Uhrwerk: a clutch lever; an iron clunk and a short ring
+
+![clutch spectrogram](clutch.png)
+
+## unwind
+
+Uhrwerk: the clock unwinds a tick; a ratchet running down
+
+![unwind spectrogram](unwind.png)
+
+## tower_bell
+
+Uhrwerk: a floor is done; a church bell in A with its minor third
+
+![tower_bell spectrogram](tower_bell.png)
+
+## bowl
+
+Kodama: a shrine wakes; a singing bowl with a slow beat
+
+![bowl spectrogram](bowl.png)
+
+## pluck
+
+Kodama: a charm set down or taken back; one plucked string
+
+![pluck spectrogram](pluck.png)
+
+## whistle
+
+Nachtzug and the toy railway: a train leaves; a breathy two-tone whistle
+
+![whistle spectrogram](whistle.png)
+
+## gong
+
+Nachtzug and the toy railway: a train arrives; two falling notes
+
+![gong spectrogram](gong.png)
+
+## clack
+
+Nachtzug: a passing loop laid or lifted; two iron knocks
+
+![clack spectrogram](clack.png)
+
+## stream
+
+Kodama spring bed, loops: a small river with bubbles
+
+![stream spectrogram](stream.png)
+
+## crickets
+
+Kodama summer bed and Nachtzug bed, loops: two crickets over still air
+
+![crickets spectrogram](crickets.png)
+
+## blizzard
+
+Kodama winter bed, loops: wind that swells and whines
+
+![blizzard spectrogram](blizzard.png)
+
+## rolling
+
+Toy railway bed, loops: soft wheel beats over a low rumble
+
+![rolling spectrogram](rolling.png)
 

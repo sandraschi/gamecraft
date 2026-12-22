@@ -6,6 +6,7 @@ extends CharacterBody2D
 
 signal hurt_taken
 signal fell
+signal jumped
 
 const RUN := 380.0
 const ACCEL := 2600.0
@@ -94,6 +95,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = -JUMP
 		buffer = 0.0
 		coyote = 0.0
+		jumped.emit()
 	if velocity.y < 0.0 and not jump_held():
 		velocity.y += GRAVITY * 1.6 * delta
 	velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)

@@ -20,6 +20,7 @@
 use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use gamecraft_bevy::audio::{self, KodamaAudioPlugin};
 use gamecraft_bevy::hud::HudPlugin;
 use gamecraft_bevy::kodama::{KodamaLogicPlugin, Valley};
 use gamecraft_bevy::map::MapPlugin;
@@ -92,6 +93,9 @@ fn main() {
             taken: Vec::new(),
         })
         .add_systems(Update, tour);
+    }
+    if !audio::muted(&args) {
+        app.add_plugins(KodamaAudioPlugin);
     }
     if exit_on_win {
         app.add_systems(Update, finish);
