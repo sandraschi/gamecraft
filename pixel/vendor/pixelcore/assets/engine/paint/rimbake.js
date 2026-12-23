@@ -1,7 +1,7 @@
 // @ts-check
-// paint/rimbake — THE KEY'S EDGE, BAKED INTO A PLANE. Behind the play plane nothing may be lit per frame from the
-// screen (the background is rigid), so env.rim never reaches a background layer. What a far mass shows of a low sun —
-// a bright line on the silhouette that faces it and a lit flank behind that line — is therefore written ONCE, at bake
+// paint/rimbake - THE KEY'S EDGE, BAKED INTO A PLANE. Behind the play plane nothing may be lit per frame from the
+// screen (the background is rigid), so env.rim never reaches a background layer. What a far mass shows of a low sun -
+// a bright line on the silhouette that faces it and a lit flank behind that line - is therefore written ONCE, at bake
 // time, into the layer's own px: a constant of the layer, so it scrolls with it and never re-forms.
 //
 //   import { bakeRim, edgeTowardLight, bakeLightStats } from './engine/paint/rimbake.js';
@@ -18,7 +18,7 @@
 //   width ≤ d < width + flank     the lit flank       `steps` bands, `flankAmount` on the first, falling to none
 // Everything is a function of the layer's own px. Nothing here is theme: colours and sizes are yours.
 //
-// A LIT PLANE, NOT AN OUTLINE (plane: true — the mode to ask for on built masses). The walk above follows the light's
+// A LIT PLANE, NOT AN OUTLINE (plane: true - the mode to ask for on built masses). The walk above follows the light's
 // direction, so it strokes every silhouette that faces it at all: a lattice, a pole, a hanging line, a thin stack
 // all get the same bright line as the mass they stand on, and the plane reads as outlined. With `plane` the two px
 // axes are tested apart, as env.rim.plane does on the play plane (gfx/shaders/composite.glsl.js):
@@ -271,7 +271,7 @@ export function bakeLightStats(pb, o = {}) {
 //   crevice   a px with nearer px on two or more of its four sides within `reach` (the inside of an opening, a joint,
 //             the corner where two forms meet)
 //   from      another buffer (a nearer plane) whose silhouette shades this one: a px within `reach` of where that
-//             buffer holds something (its px at x + ox, y + oy), in this buffer's own px — plane A shades plane B
+//             buffer holds something (its px at x + ox, y + oy), in this buffer's own px - plane A shades plane B
 //   thin      LINE DETAIL IS NOT OCCLUSION. A recess no wider than `thin` px (3: no 4 × 4 square of it holds the px),
 //             walled only by px no more than `relief` depth bytes nearer (12: twice what a pattern may move a px,
 //             form-surface.js RELIEF_BYTES), is a joint, a groove, a seam or a chamfer of the material, however such
@@ -377,7 +377,7 @@ export function bakeOcclusion(pb, o = {}) {
 //                   `sweep: false` throws the silhouette as a PROJECTION instead (only the px `length` away along the
 //                   key count): the shadow of a plane that stands well in front, displaced whole.
 //                   LIGHT THROUGH AN OPENING is the same call: where the nearer plane has a gap (a doorway, a window,
-//                   the space between two masses) the receiver stays unshaded — with sweep false a lit patch of the
+//                   the space between two masses) the receiver stays unshaded - with sweep false a lit patch of the
 //                   opening's own size, displaced along the key.
 //                   The beam in the air above it is env.shafts; the darks it leaves survive a haze with fog.keepShade
 //                   when written `to: 'shade'`

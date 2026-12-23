@@ -1,8 +1,8 @@
 // @ts-check
-// paint/noise — texture FIELDS for bake painters: big shapes first, detail only where a slow gate allows it.
+// paint/noise - texture FIELDS for bake painters: big shapes first, detail only where a slow gate allows it.
 //
 // The style's surfaces are ~70 % calm (one tone over tens of px) and ~30 % detail, and the detail comes in CLUMPS
-// (stones, clods, leaves: 2–9 px forms with a lit side and a dark side) — never per-pixel noise written straight to
+// (stones, clods, leaves: 2–9 px forms with a lit side and a dark side) - never per-pixel noise written straight to
 // colour (that is speckle; the palette snap and the light make it worse). Everything here is a pure function of world
 // coordinates + seed, so a texture continues across tiles, layers bake byte-identically, and nothing allocates per call.
 //
@@ -47,7 +47,7 @@ export function noiseGrid(w, h, step, fx, fy, seed) {
 /**
  * Where detail may appear: a slow, anisotropic field in 0..1 thresholded softly. Below `quiet` → 0 (a calm stretch of
  * one tone); above → rising to 1. Default ≈ 30 % of a surface allows detail.
- * Solves: "evenly busy" procedural texture — the eye needs rests.
+ * Solves: "evenly busy" procedural texture - the eye needs rests.
  * @param {number} x @param {number} y @param {number} seed
  * @param {{ fx?: number, fy?: number, quiet?: number, unit?: any }} [o] fx/fy = frequency per px (default 0.028 / 0.045
  *   at 640 × 360, scaled: patches ~35 × 22 px there); quiet = share of the field that stays calm (default 0.62)
@@ -58,14 +58,14 @@ export function clusterGate(x, y, seed, o = {}) {
   return n <= q ? 0 : Math.min(1, (n - q) / Math.max(0.05, (1 - q) * 0.5));
 }
 
-/** Result slot of clump() / clumpTone(): the last cell sample (f1, f2, id, dx, dy — see core/rng worleyInto). */
+/** Result slot of clump() / clumpTone(): the last cell sample (f1, f2, id, dx, dy - see core/rng worleyInto). */
 export const CLUMP = createCellSample();
 
 /**
  * Clumps shaded as FORMS: cellular noise whose offset to the feature point says where in the clump a px is. Returns
  * +1 on the lit crown (upper side, toward `lightY` = −1), −1 on the belly and in the gaps between clumps, 0 on the
  * body. One clump in `paleShare` is a lighter one, one in `darkShare` a darker one (tone variety by CLUMP, not by px).
- * Solves: stones, clods, leaf clusters, cobbles, bubbles — detail that reads as small objects lit from above.
+ * Solves: stones, clods, leaf clusters, cobbles, bubbles - detail that reads as small objects lit from above.
  * @param {number} x @param {number} y @param {number} seed
  * @param {{ cell?: number, aspect?: number, gap?: number, paleShare?: number, darkShare?: number, lightY?: number, unit?: any }} [o]
  *   cell = clump size in px (default 8 at 640 × 360, scaled, never under 3), aspect = width / height (default 1.4),
@@ -88,7 +88,7 @@ export function clumpTone(x, y, seed, o = {}) {
  * Distance class of a px inside a mass, with the class borders WARPED by noise so tone bands never run parallel to the
  * outline (parallel bands read as "pillow shading"). Returns the index of the first bound the warped distance is under
  * (bounds.length when deeper).
- * Solves: edge band / body / deep interior zoning of terrain, trunks, walls — from a distance field (surface.dist).
+ * Solves: edge band / body / deep interior zoning of terrain, trunks, walls - from a distance field (surface.dist).
  * @param {number} dist px to the nearest air @param {number} x @param {number} y @param {number} seed
  * @param {ArrayLike<number>} [bounds] default [4, 10, 19] @param {number} [warp] ± px of warp (default 3)
  */
@@ -118,7 +118,7 @@ export function strata(x, y, seed, o = {}) {
 export const tailLen = (h, min, max, power = 2) => min + ((Math.pow(h, power) * (max - min + 1)) | 0);
 
 /**
- * Hash in [0, 1) of an integer cell and a salt — a convenience over hash2 for per-item choices in painters.
+ * Hash in [0, 1) of an integer cell and a salt - a convenience over hash2 for per-item choices in painters.
  * @param {number} i @param {number} salt @param {number} seed
  */
 export const pick01 = (i, salt, seed) => hash2(i | 0, salt | 0, seed);
@@ -127,7 +127,7 @@ export const pick01 = (i, salt, seed) => hash2(i | 0, salt | 0, seed);
 const TS_NONE = Object.freeze({}), TS_GATE = { quiet: 0.62, unit: 1 }, TS_CLUMP = { cell: 7, aspect: 1.4, gap: 0.08 };
 
 /**
- * MATERIAL TEXTURE AT THREE SCALES as one whole-step offset for a px — the texture every big surface needs:
+ * MATERIAL TEXTURE AT THREE SCALES as one whole-step offset for a px - the texture every big surface needs:
  *   big    tone PATCHES of 40–100 px, ±`big` steps (stains, weathering, sun-bleach, damp): the mass is not one tone;
  *   mid    CLUMPS of `cell` px shaded as small forms (clumpTone), only inside clusterGate's busy zones (~30 %);
  *   small  sparse 2 px MARKS (pits, flecks, grain), −1 step, gathered in their own drifting clusters.
@@ -136,10 +136,10 @@ const TS_NONE = Object.freeze({}), TS_GATE = { quiet: 0.62, unit: 1 }, TS_CLUMP 
  * with it, so the falloff breaks on the material instead of forming circles (light.md §13).
  *
  * The big patches FOLLOW STRUCTURE (default `align: 'rows'`): the surface is cut into courses `course` px tall, each
- * course into runs of `run` px (staggered per course), and one patch value is read per run — so a patch edge steps
+ * course into runs of `run` px (staggered per course), and one patch value is read per run - so a patch edge steps
  * along course lines and run ends (strata, courses, plaster coming away by blocks), never a round blob. 'cols' does
  * the same with vertical runs (boards, bark, rain-washed streaks); 'facets' reads one value per CUT FACET (cliff.js
- * facetCell: angular cells with slanted borders — cut rock, ice, crystal; `facet` = its { size, shear }); 'none' gives
+ * facetCell: angular cells with slanted borders - cut rock, ice, crystal; `facet` = its { size, shear }); 'none' gives
  * the free round patches (soft organic matter only). The defaults are long low strata (courses of 10 px in runs of
  * 38) with lumps twice as long as tall: on ROCK give `align: 'facets'` (or paint it with cliffFace), on masonry your
  * pattern's `block`; short runs of a few px on a 6 px course read as square mottle. With `block` (the PatternCell of createMasonry / createPlanks / createPanels at this px) the patches

@@ -1,5 +1,5 @@
 // @ts-check
-// paint/scatter — PLACEMENT: where small things go (stones, tufts, lamps, windows, debris, stars, props).
+// paint/scatter - PLACEMENT: where small things go (stones, tufts, lamps, windows, debris, stars, props).
 // Deterministic dart-throwing on a grid with a minimum spacing, weighted by a density mask, plus clustering so things
 // come in groups with empty stretches between (an even sprinkle reads as procedural). Allocates its result arrays
 // once per call (bake / scene-build time, not per frame).

@@ -1,12 +1,12 @@
 // @ts-check
-// paint/prop — PROPS DRAWN FROM PRIMITIVES: author into a small scratch sprite at play-plane depth, finish it (outline,
-// rim, weathering), then STAMP it into any layer — on a parallax layer it is moved to layer px, made non-occluding,
+// paint/prop - PROPS DRAWN FROM PRIMITIVES: author into a small scratch sprite at play-plane depth, finish it (outline,
+// rim, weathering), then STAMP it into any layer - on a parallax layer it is moved to layer px, made non-occluding,
 // its normals flattened and its values compressed toward that plane's haze (atmosphere), so the same prop works near
 // and far. The prop's colours are always YOURS (ramps); the kit only moves them by whole steps.
 //
 // How a good prop is built (the style's lessons): large flat facets in MID-TONES (the engine's light does the value
-// work — no painted sun on every box); a face that looks up at most 1–2 steps over its body; a darker outline only
-// where it separates the prop from what is behind (selective, on the shadow side) — never a black ring around
+// work - no painted sun on every box); a face that looks up at most 1–2 steps over its body; a darker outline only
+// where it separates the prop from what is behind (selective, on the shadow side) - never a black ring around
 // everything; weathering that runs DOWN surfaces, gathered in a few clusters with clean rests; marks ≥ 2 px.
 //
 //   const s = createSprite(24, 30, { z: Z.PROP });
@@ -77,7 +77,7 @@ export function stampSprite(ctx, spr, o) {
 
 /**
  * Outline: a 1 px line of `color` in the EMPTY px around the sprite's shape (outer), or on its own edge px (inner).
- * sides 'all' | 'shadow' (only the sides facing away from the light: selective outline — the lit side stays open
+ * sides 'all' | 'shadow' (only the sides facing away from the light: selective outline - the lit side stays open
  * and reads as rim) | 'bottom'. corners: include diagonal neighbours (false = rounder). Uses the brush depth of the
  * neighbouring shape px (+1 farther so it never covers the prop).
  * @param {PixelBuf} pb @param {number} color
@@ -137,7 +137,7 @@ export function propRim(pb, step, o = {}) {
  * Weathering STAINS that hang from the top of whatever is in the rect: a field stretched along y (streaks), gathered
  * by a slow mask along x into a few clusters (most of the surface stays clean), thinning toward the bottom. Recolours
  * existing, non-emissive px with ramp[lo] (stain edge) / ramp[hi] (core).
- * Solves: rust, grime, water marks, soot, algae runs, bleach — on walls, hulls, machines.
+ * Solves: rust, grime, water marks, soot, algae runs, bleach - on walls, hulls, machines.
  * The rect recolours EVERYTHING non-emissive in it with this ramp: limit it to one material with `z` (only px whose
  * depth lies in [z0, z1]) and / or `only(color, x, y)` (e.g. ramp.includes(color)), or a stain crosses onto whatever
  * else stands in the rect in the wrong colours.
@@ -202,7 +202,7 @@ export function slab(pb, x0, y0, x1, y1, th, color) {
 
 /**
  * Cylinder / pipe / post / barrel seen side-on: whole-step bands across the minor axis (lit band ~25 % across toward
- * the light, darkest at the far edge) — a MATERIAL read of roundness that the engine's light then refines.
+ * the light, darkest at the far edge) - a MATERIAL read of roundness that the engine's light then refines.
  * @param {PixelBuf} pb @param {number} x @param {number} y @param {number} w @param {number} h @param {number[]} ramp
  * @param {{ vertical?: boolean, body?: number, lightX?: number }} [o] body = ramp step of the mid tone (middle step)
  */

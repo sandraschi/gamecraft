@@ -1,13 +1,13 @@
 // @ts-check
-// paint/surface — EDGE TREATMENTS read from the baker's surface fields (ctx.surface: per px solid material, dist to
+// paint/surface - EDGE TREATMENTS read from the baker's surface fields (ctx.surface: per px solid material, dist to
 // air, runs up/dn/lf/rt to air, sky exposure, corners). Every function is a pure function of the fields + world px +
 // seed, so it is deterministic, continues across tiles and stays rigid.
 //
 // The style's rule for terrain: SILHOUETTE FIRST (subtract from the collision mask within a tolerance: ragged
-// undersides, wobbling walls, chipped corners — walkable tops stay within 2 px of the collision line), THEN the
+// undersides, wobbling walls, chipped corners - walkable tops stay within 2 px of the collision line), THEN the
 // interior by warped distance classes, THEN edge reads by whole ramp steps. Edge reads are MATERIAL, not light: a
 // worn/lighter top ≤ 2 steps over its body, a damp/dirty underside 1 step under, a darker seam where a wall meets a
-// floor. The engine's sun, cast shadows and bevel normals do the light — never paint a sun-lit top and a black belly.
+// floor. The engine's sun, cast shadows and bevel normals do the light - never paint a sun-lit top and a black belly.
 // Relief is better made with DEPTH BYTES (caps/lips nearer: zb − 4…6, mortar/recesses farther: zb + 1…6): the light
 // reads depth steps as form.
 //
@@ -60,7 +60,7 @@ export function erodeEdge(S, i, x, y, seed, o = {}) {
 }
 
 /**
- * Whole-step edge read for a solid px: +`topSteps` on the first `topRows` rows under air (a worn, lighter walk line —
+ * Whole-step edge read for a solid px: +`topSteps` on the first `topRows` rows under air (a worn, lighter walk line -
  * the row count wobbles by 1 px so it is not a ruled line), −`underSteps` on the `underRows` rows above air, −1 where the
  * wall runs into a floor below it within `seamRows` (readability seam), 0 elsewhere. Walls get `wallSteps` on the
  * `wallCols` px facing air. Steps are relative to whatever body step you paint.
@@ -81,7 +81,7 @@ export function edgeStep(S, i, x, y, seed, o = {}) {
 
 /**
  * Wall/body falloff by distance to air as a step offset: 0 within `near` px of air, −1 to `mid`, −2 deeper (by default),
- * with warped borders. A material that darkens toward its core (damp earth, deep rock, dense foliage) — NOT a shadow.
+ * with warped borders. A material that darkens toward its core (damp earth, deep rock, dense foliage) - NOT a shadow.
  * Keep it ≤ 2 steps. @param {Surface} S @param {number} i @param {number} x @param {number} y @param {number} seed
  * @param {{ near?: number, mid?: number, steps?: number, warp?: number }} [o]
  */
@@ -141,7 +141,7 @@ const cT = new Float32Array(CS * LN), cI = new Float32Array(CS * LN), cR = new F
 export const CAP = { t: 0, ry: 0, id: 0, tmax: 0, crown: 0 };
 
 /**
- * GROWTH CAP: a ROW OF OVERLAPPING LUMPS hanging from a top line — fat mounds, thin stretches and BALD GAPS — instead of
+ * GROWTH CAP: a ROW OF OVERLAPPING LUMPS hanging from a top line - fat mounds, thin stretches and BALD GAPS - instead of
  * an even band. One lump per ~11 px of top, width and depth from a slow "swell" stretched hard; each lump has its own
  * profile (pointed … boxy) and a nibbled 2 px edge; a small lump in front of a big one keeps its outline.
  * capColumn(x, key, seed, o) → the cap depth (px) of column x; then capOwner(x, ue) says which lump owns the px `ue`
@@ -245,11 +245,11 @@ export function backEdge(S, x, y, r) {
 
 let RH = new Float32Array(0), RH2 = new Float32Array(0), RID = new Int16Array(0), RID2 = new Int16Array(0);
 
-/** Default relief bumps: [frequency per px, height px] — broad swells, then mid knobs. */
+/** Default relief bumps: [frequency per px, height px] - broad swells, then mid knobs. */
 const RELIEF_BUMPS = Object.freeze([[0.02, 3.5], [0.065, 1.2]]);
 
 /**
- * RELIEF NORMALS: give a big mass a faceted 2D normal field so the ENGINE's light models it — the key light (sun, and
+ * RELIEF NORMALS: give a big mass a faceted 2D normal field so the ENGINE's light models it - the key light (sun, and
  * behind the play plane `sun.wrap` × N·L) and point lights (`lights.normal`) turn one albedo into lit faces, shaded
  * flanks and a rounded rim. Light is still computed, never painted: change `sun.dir` and the form re-lights.
  *
@@ -280,7 +280,7 @@ const RELIEF_BUMPS = Object.freeze([[0.02, 3.5], [0.065, 1.2]]);
  *   · strength scales every level (1) · smooth 3×3 blur passes of the height (1: a ragged outline does not stripe its
  *   rim; 0 = off) · mat only px of this material id · zMin / zMax only px in this z range ·
  *   x0..y1 box in S px (inclusive) · ox / oy offset of S inside pb (pb px = S px + offset) ·
- *   ledges { every, lip, shade, gaps, wobble, phase } — horizontal LEDGES across the face (terraces, courses, strata
+ *   ledges { every, lip, shade, gaps, wobble, phase } - horizontal LEDGES across the face (terraces, courses, strata
  *   steps): every `every` px (14) a `lip` px row facing UP (1: a high sun lights it) over `shade` px facing DOWN (2: the
  *   step's own shadow on the face below), broken into stretches (`gaps` 0..1 share missing, 0.35), the line wandering
  *   ± `wobble` px (2), shifted down by `phase` px (0); both take the strongest tilt level. Under a high sun this is what gives a face its value
@@ -414,8 +414,8 @@ export function reliefNormals(pb, S, o = {}) {
 // ---- shade normals: the key's own shadow inside a mass ----------------------------------------------------------
 
 /**
- * SHADE NORMALS: px of a mass that the key cannot reach — a ray toward the light leaves the mass, crosses air and hits
- * the mass again within `reach` px (under an arch, below a cap or an overhang, inside a recess) — get a normal that
+ * SHADE NORMALS: px of a mass that the key cannot reach - a ray toward the light leaves the mass, crosses air and hits
+ * the mass again within `reach` px (under an arch, below a cap or an overhang, inside a recess) - get a normal that
  * faces AWAY from the light. The engine's key then leaves them in shade (fill, bounce and fog still light them).
  * Behind the play plane the engine casts no shadows at all, so this is how a far mass gets the shadow under its
  * overhangs. It bakes the sun's direction: a scene whose key turns a lot (a day cycle) re-bakes or skips it.
@@ -464,7 +464,7 @@ export function shadeNormals(pb, S, o = {}) {
  * full key, 1 = full shade) into its occ byte. The engine reads it when `env.sun.farShadow` is set: the key there is
  * × mix(1, farShadow, shade); the normals, the fill (with `ambient.form`), the fog and its `fog.form` are untouched, so a
  * shaded part keeps its relief instead of turning one flat value (what normals hand-set away from the light do). Baked
- * into the layer: rigid. Values are resolved to `levels` flat steps (2: 0 / ½ / 1 — a half-tone band at the edge).
+ * into the layer: rigid. Values are resolved to `levels` flat steps (2: 0 / ½ / 1 - a half-tone band at the edge).
  * Combines with earlier calls by max.
  *
  *   // the valley floor is still in the shade of a ridge: everything under a wavy line
@@ -498,8 +498,8 @@ export function paintKeyShade(pb, fn, o = {}) {
 /**
  * KEY SHADE, cast: px of a mass on a BACKGROUND layer that the key cannot reach get key shade (paintKeyShade explains
  * the byte and env.sun.farShadow). A px is in shade when a ray toward the light leaves the mass, crosses air and meets
- * the mass again within `reach` px (an overhang, an arch, the next ridge or peak between it and a low sun), or — with
- * `body` — when more than `body` px of its own mass stand between it and the light (the deep part of a mass seen in
+ * the mass again within `reach` px (an overhang, an arch, the next ridge or peak between it and a low sun), or - with
+ * `body` - when more than `body` px of its own mass stand between it and the light (the deep part of a mass seen in
  * cut-away, lit only near its top). Three rays fanned ± `spread`, averaged over a small box (`soft`), give flat shade
  * with a half-tone band at its edge that widens with the distance to the caster. Unlike shadeNormals it leaves the normals alone: the shaded part keeps its form.
  *
@@ -569,7 +569,7 @@ const SN_TILT = Object.freeze([0.4, 0.75]), SN_ROUND = Object.freeze([0.35, 0.75
 
 /**
  * Snap a normal to `facets` directions × the `tilt` levels (flat under half the first), like reliefNormals: every
- * facet takes ONE flat tone from the light — planes, never the smooth gradient that the palette snap turns into rings.
+ * facet takes ONE flat tone from the light - planes, never the smooth gradient that the palette snap turns into rings.
  * For CUT forms (rock, boxes, cones) and small round ones. On a round form over ~40 px these ring × sector cells show
  * as a facet mosaic: use bandNormal() there (bands that follow the form).
  * Writes SHAPE_N. @param {number} nx @param {number} ny @param {number} facets @param {ReadonlyArray<number>} tilt
@@ -603,7 +603,7 @@ export const BAND = { level: 0, s: 0 };
 /**
  * The BAND of a round form that a normal falls in, for a notional light: bands are the lines of equal light on a
  * ball (a cap round its most lit point, then crescents round that cap, then a shade crescent on the far edge), so
- * they FOLLOW THE FORM — never the ring × sector cells of quantNormal, which the palette snap turns into a facet
+ * they FOLLOW THE FORM - never the ring × sector cells of quantNormal, which the palette snap turns into a facet
  * mosaic on anything over ~40 px. `s` is the light of the notional key on the normal, as a share 0 (the most lit
  * point) … 1 (the far edge); `add` shifts it (a wobble, a crease, a mass-wide term) before it is cut into bands.
  * @param {number} nx @param {number} ny the form's own normal (−1..1, y down; a ball: its unit-disc coordinates)
@@ -641,7 +641,7 @@ export const bandTilt = (/** @type {number} */ steps) => BAND_TILT[(steps < 3 ? 
 const BN_LIGHT = Object.freeze([-0.5, -1]);
 /**
  * BANDED normal of a round form (SHAPE_N): the band of bandIndex() and ONE normal for the whole band, along the
- * light's own axis — toward it on the crown, turned away in the shade band — so each band takes one flat tone from
+ * light's own axis - toward it on the crown, turned away in the shade band - so each band takes one flat tone from
  * the key and the bands step down the form in `steps` values (4–5 reads as a hand-shaded ball; a lit crown, a body,
  * a shade crescent). Use it for every round form over ~40 px: domes, balls, tanks' ends, cloud lobes, boulders.
  * `light` is the direction TOWARD the scene's key in the picture (up-left: [-0.5, -1]); the bands keep their order
@@ -665,7 +665,7 @@ const SN_BAND = { light: /** @type {ArrayLike<number>} */ (BN_LIGHT), depth: 0.5
 
 /**
  * The normal of a BUILT FORM at a point of its box, quantised (SHAPE_N). u, v = −1..1 across the box (v down).
- * Kinds — the axis is vertical unless the name ends in X:
+ * Kinds - the axis is vertical unless the name ends in X:
  *   'sphere'     ball / bubble / round fruit / lamp globe (ellipse in the box)
  *   'dome'       the upper half of a sphere standing on the box's bottom edge (roofs, caps, mounds, helmets)
  *   'cylinder'   column, trunk, tank, tower, bottle: vertical bands (flat centre, two tilt levels each side)

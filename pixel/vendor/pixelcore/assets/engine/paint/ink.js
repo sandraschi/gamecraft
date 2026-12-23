@@ -1,5 +1,5 @@
 // @ts-check
-// paint/ink — FRAMING INK IN TWO OR THREE TONES: the near silhouettes at the edge of a picture (a post with rope
+// paint/ink - FRAMING INK IN TWO OR THREE TONES: the near silhouettes at the edge of a picture (a post with rope
 // round it, a coil, a chain and hook, a spray of leaves) drawn in the darkest ink plus one or two inks a step up, so
 // the frame has turns, caps and links INSIDE its silhouette and needs no outline to read.
 //
@@ -13,7 +13,7 @@
 //   inkLeaves(pb, o)                        a mass of pointed leaves: most in the darkest ink, the ones that face
 //                                           the light in the next, gaps between them (the scene shows through)
 //   inkForm(pb, x, y, w, h, o)              tone INSIDE a silhouette that is already painted: an inner band a few px
-//                                           in from the edge that faces the light, broken into dashes — a turned
+//                                           in from the edge that faces the light, broken into dashes - a turned
 //                                           edge, never an outline (the outermost px stay the darkest ink)
 //
 // THE TONES ARE UNLIT: every px is written with a flat normal and `inks` = [darkest, +1, +2] are final picture tones,
@@ -263,7 +263,7 @@ export function inkLeaves(pb, o) {
 /**
  * TONE INSIDE A SILHOUETTE that is already painted: in the rect, every painted px whose depth lies in zMin..zMax and
  * that sits `inset` … `inset + width` px in from the edge that faces `light` becomes inks[1] (a share `glint` of the
- * runs inks[2]), in dashes `dash` px long with gaps — the turned edge of a beam, a rock, a hull. The outermost `inset`
+ * runs inks[2]), in dashes `dash` px long with gaps - the turned edge of a beam, a rock, a hull. The outermost `inset`
  * px stay as they were, so the silhouette keeps its darkest ink against the scene: an inner form line, NOT an outline.
  * Px that are not one of the inks' darkest tone (already detailed) are left alone unless `any`.
  * @param {PixelBuf} pb @param {number} x @param {number} y @param {number} w @param {number} h

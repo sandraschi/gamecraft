@@ -1,6 +1,6 @@
 // @ts-check
-// paint/pattern — parametric CONSTRUCTION patterns in world px: masonry, planks/boards, panels/plates, tiles. Each
-// factory returns a sampler `at(x, y)` that fills its own result slot (`.cell`) and returns it — no allocation per px,
+// paint/pattern - parametric CONSTRUCTION patterns in world px: masonry, planks/boards, panels/plates, tiles. Each
+// factory returns a sampler `at(x, y)` that fills its own result slot (`.cell`) and returns it - no allocation per px,
 // a memo of the last block makes neighbouring px cheap. The pattern only says WHERE things are (joint? which block?
 // where inside it?); you choose tones from your ramps, so the same pattern makes brick, stone, ice, hull plates,
 // floorboards, bathroom tiles, circuit boards…
@@ -205,10 +205,10 @@ export function blockCrack(c, amount) {
 }
 
 /**
- * Tone drift by PATCHES: a whole-step offset for a block from a slow field read at its centre — about `up` of the
+ * Tone drift by PATCHES: a whole-step offset for a block from a slow field read at its centre - about `up` of the
  * blocks one step lighter and `down` one step darker, in clusters, not per block (per-block tone reads as a
  * checkerboard). The field is stretched along the courses (`aspect` 2.5): a patch is a run of blocks along a course,
- * one or two courses tall — weathering that follows the structure, not a round blob of blocks.
+ * one or two courses tall - weathering that follows the structure, not a round blob of blocks.
  * @param {number} cx @param {number} cy block centre @param {number} seed
  * @param {{ up?: number, down?: number, freq?: number, aspect?: number }} [o] defaults 0.3 / 0.1 / 0.022 / 2.5
  *   (aspect 1 = round clusters; < 1 = columns, for vertical boards). freq is per px: the default is 0.022 at
@@ -231,8 +231,8 @@ export const BLOCK_N = { nx: 0, ny: 0 };
  * picked by its hash) plus `bevel` px on its edges facing out. Brush it on the block's px (pb.brush({ nx, ny })).
  * Why: a lamp's falloff is smooth and the palette snap cuts it into contour arcs that run straight across a wall of
  * same-tone boards (rings, or camouflage blotches once wobbled). With each board tilted its own way the light's value
- * jumps at every seam (lights.normal × tilt: ±15 % at tilt 0.5, normal 0.3), so the bands step board by board —
- * the way a painter ends each band at a different height on each board — and the bevels catch the light on every
+ * jumps at every seam (lights.normal × tilt: ±15 % at tilt 0.5, normal 0.3), so the bands step board by board -
+ * the way a painter ends each band at a different height on each board - and the bevels catch the light on every
  * joint. Use with lights.normal 0.4–0.6 (light.md §13). Writes BLOCK_N; allocation-free.
  *
  *   const c = planks.at(y, x);                                   // vertical boards: swap the axes

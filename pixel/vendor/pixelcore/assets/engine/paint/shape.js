@@ -1,5 +1,5 @@
 // @ts-check
-// paint/shape — generic SHAPE techniques the other kit modules do not cover: tapered-blade fans, scalloped silhouette
+// paint/shape - generic SHAPE techniques the other kit modules do not cover: tapered-blade fans, scalloped silhouette
 // edges, masses of small marks, coatings that break away block by block, and text stamped into a baked layer.
 // Content-free: every brush takes your colours / tone indices and a seed.
 //
@@ -29,7 +29,7 @@ import { scatter } from './scatter.js';
  * A fan of tapered BLADES from one root (x, y): outer blades first so inner ones overlap them, each a curved taper
  * ending in a 2 px tip; the half of each blade toward the light one ramp step up, an optional midline one step up.
  * Solves: strap-leaf plants, grass tufts, palm / fern crowns (n large, spread wide), feathers, flames, splashes, crests,
- * spikes, sun rays as solid shapes — any radiating group of pointed parts.
+ * spikes, sun rays as solid shapes - any radiating group of pointed parts.
  * @param {PixelBuf} pb
  * @param {number} x @param {number} y root (the blades start here)
  * @param {{ n?: number, len?: number | [number, number], width?: number, spread?: number, dir?: number, droop?: number,
@@ -71,7 +71,7 @@ export function bladeFan(pb, x, y, o) {
 /**
  * SCALLOPED silhouette: overlapping discs along x whose tops form the edge, filled down to the bottom of the plate;
  * optional lit cap on the upper arc toward the light. Reads as a tree line, hedge, cloud top, crowd, rubble crest,
- * foam — anything whose edge is made of many round parts (a ridgeline at those frequencies gives a sawtooth instead).
+ * foam - anything whose edge is made of many round parts (a ridgeline at those frequencies gives a sawtooth instead).
  * @param {Plate} P
  * @param {{ base: number, tone: number, seed: number, amp?: number, rMin?: number, rMax?: number, gap?: number,
  *           lit?: number, litW?: number, lightX?: number, x0?: number, x1?: number }} o

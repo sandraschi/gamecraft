@@ -1,5 +1,5 @@
 // @ts-check
-// paint/room — a ONE-POINT PERSPECTIVE stage for the side-view engine: a room (or a street, a corridor, a hall, a
+// paint/room - a ONE-POINT PERSPECTIVE stage for the side-view engine: a room (or a street, a corridor, a hall, a
 // tunnel) seen from its open end, the way a photo of it looks. The back wall is a rectangle; the floor, the ceiling
 // and the two side walls are the trapezoids between it and the frame, all receding to one vanishing point. Every px
 // gets the depth z, the normal and the surface coordinates of the plane it lies on, so the engine's light models the
@@ -28,7 +28,7 @@ export const SURF = Object.freeze({ NONE: 0, BACK: 1, FLOOR: 2, CEIL: 3, LEFT: 4
  *   surf: SURF id · s: 1 at the back wall … smaller toward the viewer · b: px in front of the back wall · X, Y: the
  *   point in back-wall px (floor / ceiling: X across, Y fixed; side walls: X fixed, Y up/down) · z: depth 0..1 ·
  *   nx, ny: the plane's normal (the light models it) · px: one screen px measured in X / Y units (= s) · pb: one
- *   screen px measured in b units (along the depth) — a 1 px seam every L units: frac(X / L) · L < px (across) or
+ *   screen px measured in b units (along the depth) - a 1 px seam every L units: frac(X / L) · L < px (across) or
  *   frac(b / L) · L < pb (along the depth)
  */
 
@@ -161,7 +161,7 @@ export function paintRoom(pb, room, fn, o = {}) {
  * parallel stripes). Each beam leaves the opening at one of n evenly spaced points (between the glazing bars) along
  * the direction from a virtual source behind the opening through that point (the sun is far, but the opening is
  * near and wide: a source a few hundred px away gives the fan a photo shows). Writes n records of 6 numbers into out:
- * x0, y0 (on the opening), x1, y1 (len px further), r0, r1 (half widths, r1 = r0 · spread) — feed them to fx.plume
+ * x0, y0 (on the opening), x1, y1 (len px further), r0, r1 (half widths, r1 = r0 · spread) - feed them to fx.plume
  * (scenes.md §8.27). Pure: no allocation.
  * @param {Float32Array | number[]} out ≥ 6·n
  * @param {{ x: number, y: number, w: number, h: number }} win the opening (screen px)

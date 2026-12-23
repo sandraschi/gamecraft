@@ -1,5 +1,5 @@
 // @ts-check
-// paint/plate — a TONE-INDEX canvas for building silhouettes and backdrop planes before anything reaches a PixelBuf.
+// paint/plate - a TONE-INDEX canvas for building silhouettes and backdrop planes before anything reaches a PixelBuf.
 //
 // Paint indices (0 = empty, k = the k-th tone of a list you give at flush time), then CARVE openings, HANG beards from
 // undersides, SHADE forms by their distance to the edge, DESPECKLE, and only then FLUSH to a layer with its brush.
@@ -162,7 +162,7 @@ export class Plate {
       }
     }
   }
-  /** pointed spike hanging from (x, y) — the stalactite / icicle / beard unit; curve = px of sideways lean at the tip */
+  /** pointed spike hanging from (x, y) - the stalactite / icicle / beard unit; curve = px of sideways lean at the tip */
   spike(x, y, len, baseW, v, curve = 0) {
     for (let j = 0; j < len; j++) {
       const u = j / len, hw = (baseW / 2) * Math.pow(1 - u, 0.85), cx = x + curve * u * u;
@@ -197,9 +197,9 @@ export class Plate {
   }
   /**
    * Copy to a PixelBuf with its current brush: tone k → tones[k − 1] (index 0 = empty, so tones[0] is the colour of
-   * TONE 1 — never put a placeholder for "empty" at tones[0]). Despeckles first (despeckle = false to skip).
+   * TONE 1 - never put a placeholder for "empty" at tones[0]). Despeckles first (despeckle = false to skip).
    * Warns when the plate uses a tone the list does not have (those px would paint black), or when tone 1 would paint a
-   * black / empty tones[0] while the list is longer than the tones used — a list written as if tone k read tones[k].
+   * black / empty tones[0] while the list is longer than the tones used - a list written as if tone k read tones[k].
    * @param {import('../gfx/pixelbuf.js').PixelBuf} pb @param {ArrayLike<number>} tones
    * @param {{ x?: number, y?: number, despeckle?: boolean }} [o] offset of the plate in the buffer
    */
@@ -231,7 +231,7 @@ export function softCap(a, slope) {
 
 /**
  * NEGATIVE-SPACE painting: carve an arched, scallop-edged opening out of a filled plate. What stays between two
- * openings is a pillar / trunk / rock wall that flares at its crown and root — far more natural than drawing the pillar.
+ * openings is a pillar / trunk / rock wall that flares at its crown and root - far more natural than drawing the pillar.
  * @param {Plate} P
  * @param {{ x: number, w: number, top: number, bottom?: number, lean?: number, flare?: number, lobes?: number, seed: number, v?: number }} h
  *   x centre, w width, top < 0 = open to the top edge, bottom beyond the plate = open column, lean px over the height,
@@ -283,8 +283,8 @@ export function beards(P, v, seed, o = {}) {
 }
 
 /**
- * TONE PLATES inside a silhouette: recolour px of tone `from` to tone `to` in broad, clustered patches — streaks along a
- * direction (cliff faces, bark, rain-washed walls: fx ≪ fy), or blotches (fx ≈ fy) — gated by a slow field so there
+ * TONE PLATES inside a silhouette: recolour px of tone `from` to tone `to` in broad, clustered patches - streaks along a
+ * direction (cliff faces, bark, rain-washed walls: fx ≪ fy), or blotches (fx ≈ fy) - gated by a slow field so there
  * are quiet stretches. Patches have no outline and never come as lone px (despeckle at flush).
  * Solves: far / mid planes that read as flat cut-outs (the style measures ≤ ~22 % flat area; a plane needs 2–3 tones
  * in large plates, not one tone and not noise).
@@ -314,7 +314,7 @@ let FORM_A = new Uint16Array(0), FORM_B = new Uint16Array(0), FORM_L = new Int32
  * march toward the light (a) and away from it (b), u = a / (a + b + 1). u≈0 → 1 px RIM (in runs, not everywhere),
  * u < litAt → LIT band, u > shAt → SHADOW flank, very thick members get a DEEP core; band borders wobble slowly and
  * "strands" (a noise fast across the member, slow along it) break the bands into streaks. A function of plate px only.
- * Solves: trunks, columns, limbs, rocks, hulls — one tone family gives a lit-from-one-side volume without painting a
+ * Solves: trunks, columns, limbs, rocks, hulls - one tone family gives a lit-from-one-side volume without painting a
  * gradient. The light DIRECTION here is a material decision (where the worn / sun-bleached side is); keep it consistent
  * with the scene's key light. dir: +1 light from the upper LEFT (marches up-left), −1 from the upper RIGHT.
  * @param {Plate} P
