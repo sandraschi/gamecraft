@@ -1,9 +1,9 @@
 // @ts-check
-// paint/emissive — EMISSIVE ACCENTS baked into layers: windows, signs / strips, embers / sparks / glints.
+// paint/emissive - EMISSIVE ACCENTS baked into layers: windows, signs / strips, embers / sparks / glints.
 //
 // Conventions (how the renderer reads a baked px):
 //   * aux emissive byte (pb.brush({ emis })) 0..255 = the px's own glow: drawn as albedo × emis × 4 × env.emissiveGain,
-//     seen by the bloom, and — by default — it also feeds the 2D light (GI) as a light source.
+//     seen by the bloom, and - by default - it also feeds the 2D light (GI) as a light source.
 //   * a CONSTANT light level for the GI that differs from the glow (flickering / breathing emitters must not make the
 //     scene's light boil): occluder byte = emisGIOcc(level) with emis > 0 (the same bytes Batch styles use for emisGI).
 //     emisGIOcc(0) = glows but casts no light.
@@ -28,7 +28,7 @@ export const emisGIOcc = (level) => 1 + Math.round((level < 0 ? 0 : level > 255 
 
 /**
  * WINDOWS on a facade rect: a grid of `pw`×`ph` px panes (default 2×3) with `gx`/`gy` spacing and a margin; each pane lit
- * with probability `lit` — lit panes cluster by FLOOR and by a slow field (whole floors on, others off: reads as life,
+ * with probability `lit` - lit panes cluster by FLOOR and by a slow field (whole floors on, others off: reads as life,
  * not noise); lit panes take colors[0] (or colors[1] for a dimmer share `dim`) with emissive `emis`, unlit ones `dark`
  * (non-emissive; omit to leave them unpainted). A lit pane may get a 1 px sill/frame split (`mullion`).
  * Uses pb's current depth; writes emis per pane and restores the brush.
@@ -67,7 +67,7 @@ export function windowGrid(pb, x, y, w, h, o) {
 
 /**
  * A glowing SIGN / STRIP / SCREEN: a frame of `frame` colour (non-emissive, 1 px) around an emissive face; the face
- * carries `marks` — short horizontal strokes 1–3 px long on rows `pitch` apart in `ink` (a readable texture of "text"
+ * carries `marks` - short horizontal strokes 1–3 px long on rows `pitch` apart in `ink` (a readable texture of "text"
  * or "data" without real letters; use the font module for real words). `dead` 0..1: the chance of a dead run, a 2–4 px
  * stripe of the face left dark (a broken tube) chosen by seed.
  * @param {import('../gfx/pixelbuf.js').PixelBuf} pb @param {number} x @param {number} y @param {number} w @param {number} h

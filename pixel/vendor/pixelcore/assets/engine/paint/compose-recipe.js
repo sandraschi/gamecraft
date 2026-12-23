@@ -1,5 +1,5 @@
 // @ts-check
-// paint/compose-recipe — A THING IS A RECIPE OF PARTS. A recipe is a function that, for one instance, returns a list
+// paint/compose-recipe - A THING IS A RECIPE OF PARTS. A recipe is a function that, for one instance, returns a list
 // of parts { shape, form, material } (form-shape.js, form-frame.js, form-material.js); the kit gives it an INSTANCE
 // FRAME to compose in, so the same recipe is drawn at any place, size, plane and level of detail, and no two
 // instances of a row come out alike.

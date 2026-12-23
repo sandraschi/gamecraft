@@ -1,5 +1,5 @@
 // @ts-check
-// paint/build — BUILT STRUCTURES AS LIT FORMS: walls, roofs, decks, trusses, hulls and canvas painted into a PixelBuf
+// paint/build - BUILT STRUCTURES AS LIT FORMS: walls, roofs, decks, trusses, hulls and canvas painted into a PixelBuf
 // with a PLANE NORMAL on every px, so the engine's key light models them (a roof slope brighter than the wall under
 // it, the side of a box darker than its front, a hull's belly turning into shade) instead of one flat value per
 // building. The albedo stays MATERIAL: one body tone per part, moved by whole ramp steps for seams (−1), worn edges
@@ -147,12 +147,12 @@ export function wallOpenings(w, h, o = {}) {
  * wallOpenings(w, h, …) lays out a seeded set of them. The DARKS a far building needs (it is the darkest, most
  * detailed thing of a far band, and a lit box without them reads as a pale card):
  *   shadow     px of shade beside every board seam ('board': the px before the seam, the lee side of each plank;
- *              'plank': the row over each lap line) a step darker — the vertical plank shadow
+ *              'plank': the row over each lap line) a step darker - the vertical plank shadow
  *   eave       rows under the top edge in the roof's shade: a step darker (two with `deep`), facing down, ragged by
  *              a row from board to board
  *   deep       true: voids, seams and the eave band use the DARKEST steps of the ramp (step 0 for voids) instead
  *              of body − 2, so they survive a day haze on a far plane; `keyShade` 0..1 also writes that key shade
- *              (paintKeyShade's byte) into them, for a layer BEHIND the play plane under env.sun.farShadow — the key
+ *              (paintKeyShade's byte) into them, for a layer BEHIND the play plane under env.sun.farShadow - the key
  *              then never lifts them. Leave keyShade 0 on the play plane (that byte is the occluder there).
  * Solves: far buildings that take one light value; sheds, towers, warehouses, cabins, piers of stacked blocks.
  * @param {PixelBuf} pb @param {number} x @param {number} y front face left / top px @param {number} w @param {number} h front size px
@@ -168,7 +168,7 @@ export function wallOpenings(w, h, o = {}) {
  *   kind ('void') · step = ramp step of the opening (body − 2; `deep`: 0) · emis 0..255 · sill (true; a door: false) ·
  *   recess depth bytes (2) · ramp / color of the pane · leaf 0..1 ('door')
  *
- * `surface: true` — THE SAME WALL AS A PRESET OVER THE SURFACE PRIMITIVES (form-*.js): the front is a rect less its
+ * `surface: true` - THE SAME WALL AS A PRESET OVER THE SURFACE PRIMITIVES (form-*.js): the front is a rect less its
  * openings on a face-on form (or a plane with the normal `face`), the side a plane yawed `turn`° (62) whose courses
  * foreshorten, each opening a sunk surface (a groove bevel: lit sill, shaded head) in its own tone, a lit one
  * emitting. The courses are a pattern in the wall's own px ('plank' / 'board' = boards along / down it, 'block' =
@@ -289,7 +289,7 @@ export function buildWall(pb, x, y, w, h, o) {
  *   'slope' plane instead of straight up · side px of a hip end at the eave (45 % of the inset) · eave rows (1) ·
  *   cap rows (1; 0 = none) · lift depth bytes (3)
  *
- * `surface: true` — THE SAME ROOF AS A PRESET OVER THE SURFACE PRIMITIVES (form-*.js), and the worked example of a
+ * `surface: true` - THE SAME ROOF AS A PRESET OVER THE SURFACE PRIMITIVES (form-*.js), and the worked example of a
  * pitched thing: each plane is a shapePoly, a formPlane pitched `angle`° (the side planes yawed `turn`°) with saw
  * ridges along its courses, and a material whose 'tiles' (rows 'shingle') or 'boards' (rows 'plank') pattern is laid
  * in the PLANE's own px, so the courses foreshorten with the pitch, lean on the side planes and take different light

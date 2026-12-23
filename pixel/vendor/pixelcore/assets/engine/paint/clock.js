@@ -1,5 +1,5 @@
 // @ts-check
-// paint/clock — a BAKED layer whose colours change over time: dusk falling over a painted sky, a far plane cooling
+// paint/clock - a BAKED layer whose colours change over time: dusk falling over a painted sky, a far plane cooling
 // into night, a storm darkening the air, a room's daylight fading. The layer is painted as TONE INDICES on Plates
 // (skyGradient, softField, cloudField, ridgeline… all paint into a Plate), one Plate + one colour list per KEY; the
 // clock recolours the layer's px in place between keys and tells you which rows changed, so you re-upload only them
@@ -135,7 +135,7 @@ export function flickerIn(age, dur = 0.3, seed = 0, o = {}) {
 
 /**
  * ROLLING RELIGHT for instance i of n: each is dark for `dark` s starting at start + i · T / n (+ a jitter), then
- * stutters back on (flickerIn) — at most ⌈dark · n / T⌉ are dark at once, so the total stays nearly constant and
+ * stutters back on (flickerIn) - at most ⌈dark · n / T⌉ are dark at once, so the total stays nearly constant and
  * the seam has nothing to reset. Returns 0 (dark) … 1 (lit).
  * @param {number} i @param {number} n @param {number} t @param {number} T
  * @param {{ dark?: number, start?: number, jitter?: number, flick?: number, seed?: number }} [o]

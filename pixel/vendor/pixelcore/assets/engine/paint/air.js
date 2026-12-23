@@ -1,10 +1,10 @@
 // @ts-check
-// paint/air — SKY and AIR building blocks baked into a layer (usually the sky layer at z 1.0: unlit, unfogged, exact
+// paint/air - SKY and AIR building blocks baked into a layer (usually the sky layer at z 1.0: unlit, unfogged, exact
 // colours), plus the palette helper every translucent volume needs. Everything is a function of the layer px and a
 // seed; nothing holds a colour.
 //
 //   skyGradient(pb, x, y, w, h, tones, o)   banded sky: undulating band edges, narrow dithered seams, an optional glow
-//                                           round the sun / moon that lifts the bands near it — never a flat field
+//                                           round the sun / moon that lifts the bands near it - never a flat field
 //   cloudField(P, o)                        cloud masses as TONE INDICES on a Plate: noise density stretched along x,
 //                                           flat-ish bellies, the edge facing the light lit, the far side and belly in
 //                                           shade, a 1–2 px rim tone on the lit edge
@@ -74,7 +74,7 @@ function glowDir(tones, toward = 'bright') {
  *           kind?: 'bayer4'|'bayer8'|'ign' }} [o]
  *   seam px (5) · warp px of band undulation (6) · warpFreq features per px (0.006) · curve > 1 packs the bands toward the
  *   bottom (1) · glow: centre (layer px), radius px, ry (= r), steps (2), toward ('bright': the end of `tones` with the
- *   higher lightness; 'dark' the other one — a storm core, a shadow; 'end' / 'start' by position)
+ *   higher lightness; 'dark' the other one - a storm core, a shadow; 'end' / 'start' by position)
  */
 export function skyGradient(pb, x, y, w, h, tones, o = {}) {
   const n = tones.length;
@@ -296,7 +296,7 @@ export function discCover(disc, front, cx, cy, r, ramp) {
 }
 
 /**
- * HUE-SAFE AIR MIX of a veil colour over what it covers, amount a (0..1) — the colour fx blend 'mix' draws. In Oklab:
+ * HUE-SAFE AIR MIX of a veil colour over what it covers, amount a (0..1) - the colour fx blend 'mix' draws. In Oklab:
  * lightness mixes linearly; when the two hues are close (within ~60°) or either is near grey, a, b mix linearly too
  * (pale mist over a blue wall stays bluish); when they are far apart (rust-red smoke over a blue sky, a cyan beam over
  * violet) the result takes the VEIL's hue at (0.35 + 0.65·a) of its chroma, so no grey-violet or other third hue
@@ -322,7 +322,7 @@ export function mixAir(behind, color, a) {
  * snap sends a thin volume over a saturated colour to an unrelated hue. With lit: true pass `color` as it looks
  * under the light where the volume shows most (colour × that light), or one set per light.
  * Which mode: a veil whose colour is far in hue from what it covers (orange smoke over blue-green water, a cyan beam over deep
- * violet) mixes to a grey-violet midway in linear rgb — draw it with `fx.style({ blend: 'mix' })` and give the
+ * violet) mixes to a grey-violet midway in linear rgb - draw it with `fx.style({ blend: 'mix' })` and give the
  * palette 'mix' tones. Same-family veils (pale mist over a blue-grey wall) are fine as 'alpha'. The ENGINE's air
  * (env shafts, depth fog) over a painted sky or water has its own helper: airRamps (gfx/palette.js).
  * @param {ArrayLike<number>} behind colours as they appear in the frame (sky px are exact; lit planes ≈ albedo × light)

@@ -1,10 +1,10 @@
 // @ts-check
-// paint/dither — TRANSITIONS between two ramp steps at bake time: ordered (Bayer) or blue-noise-like thresholds,
+// paint/dither - TRANSITIONS between two ramp steps at bake time: ordered (Bayer) or blue-noise-like thresholds,
 // anchored to the px's own position (layer px), so a transition never crawls.
 //
 // When to dither (measured on the style): only in BANDS ≤ ~6 px wide where two steps meet along a gradient (sky glow,
 // a haze edge, a lit-to-shade border on a large flat face). A dither field covering half a surface reads as a checker
-// / stipple at 1× — add a colour step instead. Don't dither what the light will move over: the renderer's palette snap
+// / stipple at 1× - add a colour step instead. Don't dither what the light will move over: the renderer's palette snap
 // has its own (layer-anchored) dither for lit values (env.grade.dither, keep it 0–0.06).
 //
 //   // t = 0..1 position across a gradient: step a below the band, b above, a dithered seam `width` wide in between
@@ -49,7 +49,7 @@ export function ditherPick(x, y, t, a, b, o = {}) {
 
 /**
  * Step index for a continuous value v measured in ramp steps (e.g. 2.4 = between step 2 and 3): the integer part, plus
- * one where the fractional part beats the dither threshold — but only within `width` of the midpoint between two
+ * one where the fractional part beats the dither threshold - but only within `width` of the midpoint between two
  * steps (outside it, plain rounding: flat areas stay flat, only the seams dither).
  * @param {number} x @param {number} y @param {number} v @param {{ width?: number, kind?: 'bayer4' | 'bayer8' | 'ign' }} [o]
  */
@@ -65,7 +65,7 @@ export function ditherStep(x, y, v, o = {}) {
 /**
  * Fill a rect with a vertical (or horizontal) gradient over a list of colours (dark → light or any order), each
  * neighbour pair joined by a dithered seam of `seam` px; flat bands between. Writes with pb's brush.
- * Solves: skies, glow columns, water depth, fades on signs — banded the pixel-art way, no smooth blend.
+ * Solves: skies, glow columns, water depth, fades on signs - banded the pixel-art way, no smooth blend.
  * @param {import('../gfx/pixelbuf.js').PixelBuf} pb @param {number} x @param {number} y @param {number} w @param {number} h
  * @param {ArrayLike<number>} colors first at the top (or left) @param {{ seam?: number, horizontal?: boolean, kind?: 'bayer4' | 'bayer8' | 'ign' }} [o]
  */

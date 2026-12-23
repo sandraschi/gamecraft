@@ -1,5 +1,5 @@
 // @ts-check
-// paint/compose-field — A RECEDING FIELD OF FORMS: any recipe (compose-recipe.js) repeated over a surface that runs
+// paint/compose-field - A RECEDING FIELD OF FORMS: any recipe (compose-recipe.js) repeated over a surface that runs
 // into the depth, so that it reads as a field of that thing and not as rows of stamps.
 //
 //   const ground = formPlane({ origin: [S.fx(0.5), S.h], horizon: S.fy(0.4), pitch: 60 });
@@ -191,7 +191,7 @@ const SOFT_TILT = Object.freeze([0.6, -0.3]);
  * second step, then fieldOn of massRecipe over it, every default theirs. By ramp and `edge` it is any such floor.
  * The result also carries what a row-driven kit reads (one entry per size band, far → near): `lineY` the row the
  * band's masses stand on, `crestY` the row of their crests, `v` 0 (horizon) … 1 (base), `lit` / `body` their lit and
- * body colours — so marks, drifts and warps can ride the bands (fxkit/plane.js createPerspPlane, live/painted.js
+ * body colours - so marks, drifts and warps can ride the bands (fxkit/plane.js createPerspPlane, live/painted.js
  * createWarp over a band's rows).
  * @param {import('../gfx/pixelbuf.js').PixelBuf} pb @param {number} x @param {number} y @param {number} w @param {number} h
  * @param {{ ramp: ArrayLike<number>, edge?: 'soft' | 'hard', ground?: number | false, body?: number, shade?: number, lit?: number,

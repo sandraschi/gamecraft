@@ -1,17 +1,17 @@
 // @ts-check
-// paint/calm — keeping BIG CALM AREAS alive (open water, a big sky, a plain far plane, a wall lost in haze) without
+// paint/calm - keeping BIG CALM AREAS alive (open water, a big sky, a plain far plane, a wall lost in haze) without
 // busy noise. A calm area reads rich when it has a few LARGE soft shapes in 2–3 close values with clean seams, a few
 // lines that follow the surface (rows of streaks), and light that moves over it (caustics, shimmer: fx, per frame).
 // It reads dead as one flat colour, and noisy as speckle. Everything is a function of the layer px and a seed.
 //
 //   softField(pb, x, y, w, h, tones, o)    large soft structure: a slow gradient (`from` → `to` in tone steps) plus big
 //                                          low-frequency shapes (`cell` px, `amp` steps), resolved to whole steps with
-//                                          narrow dithered seams — 2–3 values across the area, never speckle
+//                                          narrow dithered seams - 2–3 values across the area, never speckle
 //   streakField(pb, x, y, w, h, colors, o) horizontal dashes in rows: swell lines and glitter on water, wind streaks,
 //                                          thin cloud wisps. Rows pack toward a horizon (`gap` far → near), dashes grow
 //                                          longer toward the viewer, cluster in runs, and crowd into a lit path (`focus`)
 //
-// Both take a PixelBuf (colours) or a Plate (tone indices; flush later) — they only call put().
+// Both take a PixelBuf (colours) or a Plate (tone indices; flush later) - they only call put().
 // SIZES: the px defaults (shape cells, the warp, row gaps, dash lengths) are written as at 640 × 360 and scale with the
 // frame the buffer is baked for (core/scale.js; `unit` pins it). A seam, a dash's height and the closest rows stay
 // whole px. A size you pass is px of your own buffer.

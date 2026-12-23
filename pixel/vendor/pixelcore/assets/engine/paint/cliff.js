@@ -1,9 +1,9 @@
 // @ts-check
-// paint/cliff — ROCK AS CUT FACETS: a cliff, a peak, the flank of an outcrop or a quarry wall recut into flat
+// paint/cliff - ROCK AS CUT FACETS: a cliff, a peak, the flank of an outcrop or a quarry wall recut into flat
 // angular planes with cracks, ledges and ONE CONTINUOUS LIT FLANK on the side that faces the key.
 //
 //   facetCell(x, y, seed, o)            the cut facet a px lies in (FACET: id, edge, its centre): angular cells with
-//                                       straight slanted borders, taller than wide — never round blobs, never squares
+//                                       straight slanted borders, taller than wide - never round blobs, never squares
 //   cliffFace(pb, x, y, w, h, o)        recut the rock ALREADY PAINTED in a rect (or paint it through `mask`): one
 //                                       normal and one material step per facet, cracks on a share of the facet
 //                                       borders and as long runs down the face, broken ledges (a lit top row over an
@@ -99,7 +99,7 @@ const FACE = Object.freeze([-0.55, -0.6, 0, -0.8, 0.55, -0.6, -0.8, -0.15, 0.8, 
  *   look up · vary 0.25 · crack 0.4 · crackStep −2 · runs long cracks per 100 px of width (1.2; 0 = none) · ledge px
  *   between ledges (26; 0 = none) · ledgeRun 28 px · ledgeShare 0.45 · flank px (8; 0 = none) · flankStep 1 · flankRamp:
  *   the flank in another ramp (its `body` step: the lit rock's own hue) · lightX −1 | 1 (−1) · cap rows (2) · deep 0
- * `surface: true` — THE SAME FACE AS A PRESET OVER THE SURFACE PRIMITIVES (form-*.js): the px (painted, or the
+ * `surface: true` - THE SAME FACE AS A PRESET OVER THE SURFACE PRIMITIVES (form-*.js): the px (painted, or the
  * mask's) are one shape; its form is the relief of that outline cut into facets (formFacet over formRelief: a lit
  * side, a shade side, planes); its material a 'cells' pattern whose borders crack by `crack`. `detail` 0..1 is the
  * plane's level of detail (far: a few value planes, no cracks), `wear` and `props` as on any surface. The count comes

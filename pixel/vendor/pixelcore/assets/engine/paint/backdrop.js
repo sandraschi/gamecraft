@@ -1,5 +1,5 @@
 // @ts-check
-// paint/backdrop — SILHOUETTE generators for the planes behind the play plane: ridgelines, skylines, crown bands, fog banks,
+// paint/backdrop - SILHOUETTE generators for the planes behind the play plane: ridgelines, skylines, crown bands, fog banks,
 // columns / ruins, cloud banks, organic puff masses. They write TONE INDICES into a Plate (paint/plate.js), so a plane
 // stays at the 2–4 tones that survive fog + palette snap, and you can carve / hang / shade before flushing.
 //
@@ -8,7 +8,7 @@
 // adds its layer-anchored term on top. Rules measured on the style:
 //   * per-plane tones ≥ ~0.15 albedo L apart, or fog + palette merge them;
 //   * no stretch wider than ~180 px of a mid plane left empty; one set piece per screen and plane, no kind twice in a
-//     row — a repeated silhouette is spotted at once (template correlation ≥ 0.8 reads as copy-paste);
+//     row - a repeated silhouette is spotted at once (template correlation ≥ 0.8 reads as copy-paste);
 //   * compose the masses WITH the light openings (carveOpening): far plane inside the opening, mid on its rim;
 //   * everything is painted in LAYER px (ctx.toLayer for world anchors): rigid background, never screen-derived.
 //
@@ -67,7 +67,7 @@ export function ridgeline(P, o) {
     const r = 1 - Math.abs(valueNoise(x * f * 1.4, 3.5, seed + 3) * 2 - 1);
     return H * (o.base - o.amp * (s * (1 - rg) + r * r * rg - 0.35) * 1.6);
   };
-  // period: the profile repeats every `per` px — the last B px of each period blend into the start of the next
+  // period: the profile repeats every `per` px - the last B px of each period blend into the start of the next
   const B = per > 0 ? Math.max(1, Math.min(per / 3, 0.6 / f)) : 0;
   const prof = (/** @type {number} */ x) => {
     if (!(per > 0)) return raw(x);
@@ -148,7 +148,7 @@ export function skyline(P, o) {
 /**
  * PUFF MASS: an organic mass of overlapping round tufts (foliage, cloud, smoke, hedge, bush, snow heap): each tuft gets
  * a CAP (a smaller disc pushed toward the light) and an UNDER crescent; tufts are painted bottom → top so an upper
- * tuft's dark underside lies over the cap of the one below — a lobed outline with dark pockets, never a flat blob.
+ * tuft's dark underside lies over the cap of the one below - a lobed outline with dark pockets, never a flat blob.
  * @param {Plate} P @param {number} cx @param {number} cy @param {number} rx @param {number} ry
  * @param {{ under: number, body: number, cap: number }} t tone indices @param {number} seed
  * @param {{ puff?: number, shade?: number, lightX?: number }} [o] puff = mean tuft radius (from the size, 3–5.5) ·
