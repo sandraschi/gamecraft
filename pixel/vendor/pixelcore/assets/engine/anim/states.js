@@ -549,7 +549,7 @@ export function createHero(o) {
       states.update(dt, a);
       if (plan) plan.apply(R, states, a);
       const x = a.x, y = a.y + states.dy;
-      // a jump, a fall, a ladder: the feet are off the ground — but not in the crouch drawn on the launch floor
+      // a jump, a fall, a ladder: the feet are off the ground - but not in the crouch drawn on the launch floor
       // (dy > 0 there; while dy eases out over the rise the drawn feet are already in the air)
       const inAir = !a.grounded && (states.state !== 'anticipate' || states.dy === 0);
       let air = 0;

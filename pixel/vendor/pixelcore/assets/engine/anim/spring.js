@@ -183,7 +183,7 @@ export function springBankStep(bank, targets, f, z, dt) {
  * ratio (typed arrays indexed like the bank). The closed form is written out inside the loop so no
  * float crosses a function call: this allocates nothing even when the JIT does not inline, which
  * is what a rig with 30–40 pose parameters needs every tick.
- * `dt` may be left out: the step is then read from bank.dt (set the field first) — the form for hot paths.
+ * `dt` may be left out: the step is then read from bank.dt (set the field first) - the form for hot paths.
  * @param {{ n: number, x: Float32Array | Float64Array, v: Float32Array | Float64Array, dt?: number }} bank
  * @param {ArrayLike<number>} targets @param {ArrayLike<number>} fs Hz @param {ArrayLike<number>} zs damping ratios
  * @param {number} [dt] @param {number} [from] @param {number} [to]

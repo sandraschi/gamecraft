@@ -47,7 +47,7 @@ export const FIGURE_MIN_H = Object.freeze({ hero: 24, actor: 14, subject: 40, cr
  * THE height, in drawn px, from which a face is asked for. A face that reads is an eye with skin round it in a head
  * at least 7 px across, and a head is about 0.3 of a small figure: 24 px. ONE number: figureCheck (head size, head
  * share, skin px), figureCheckLit (the face test of a hero) and createBiped's face marks all use it. Under it a
- * figure is read by its silhouette, its values and its parts, and nothing here asks it for a face — so a hero that a
+ * figure is read by its silhouette, its values and its parts, and nothing here asks it for a face - so a hero that a
  * small frame scales to 20 … 23 px passes or fails on what it can show. Want a face at a small frame: draw the
  * figure 24 px tall there (its height is yours to give; nothing floors it for you).
  */
@@ -387,7 +387,7 @@ const quant = (a, q) => { if (!a.length) return NaN; const b = a.slice().sort((x
  * Read a figure on the LIT frame. img: the final frame at 1× (view px, top row first); box: where the actor is in
  * those px ({ x, y, w, h }, e.g. a box from __px.boxes() at vx, vy). o.mask: figureMask(fig), aligned with the box
  * (without it, pixels unlike every colour of the ring round the box count as figure); o.face: the face's skin as a
- * mask aligned with the box (faceMask(fig): the inside of the 'head' and 'face' parts, outline excluded — NOT
+ * mask aligned with the box (faceMask(fig): the inside of the 'head' and 'face' parts, outline excluded - NOT
  * figureMask(fig, ['head']) alone: with `face: true` the skin is the 'face' part). The skin's value (faceLuma, and
  * with it faceSep) is read on its bits 1 only: the cells faceMask marks 2 are the kit's dark line where a cap, a
  * fringe or a brow lies on the head, and a strip of face under a low cap is half such line; o.over: what lies over
@@ -824,7 +824,7 @@ export function faceMask(fig, parts = FACE_PARTS) {
  * four names gives four rows, each with its own view's silhouette.
  * VIEWS. Every row also carries the view rules of figureViews for that box: a broken one is a problem line that
  * starts with the look rule's id ('view-drawn: …', 'limb-split: …', 'whole-px: …') and fails the row; `notes` is advice.
- * o.roles: { name: role } — role 'hero' adds the face test of figureCheckLit for that actor. A box whose figure is
+ * o.roles: { name: role } - role 'hero' adds the face test of figureCheckLit for that actor. A box whose figure is
  * seen from behind (fig.front at or under BEHIND_FRONT) takes no face test of either kind: a back view shows no face.
  * PARTS. Every row also carries `parts`: the figure's parts in groups (partGroups: head / body / legs by default;
  * o.parts = your own { group: [part names] }, false = none), each with its px, its colour distance from what is

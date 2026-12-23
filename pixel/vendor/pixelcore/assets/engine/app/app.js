@@ -1,7 +1,7 @@
 // @ts-check
 // Thin app framework: one fixed 1/60 s loop, a scene stack, input sampled FIRST every tick, fades /
 // transitions that wait for the renderer, URL parameters, and the page contract (window.__px, debug.js).
-// It is optional — everything below uses only public engine APIs — but it is what the starter and the
+// It is optional - everything below uses only public engine APIs - but it is what the starter and the
 // scripts (shot / record / rigid / harness) expect.
 //
 //   const app = await createApp({
@@ -20,7 +20,7 @@
 //   frozenUpdate(dt, app)                   during hitstop instead of update (particles, shake, HUD)
 //   render(r, alpha, app)                   world drawing into r.batch / r.fx / r.addLight (bottom → top)
 //   drawUi(ui, app)                         screen-space UI (skipped with ?nohud=1 / __px.set({ hud: false }))
-//   camera                                  { x, y, shakeX?, shakeY?, interp?(alpha, out) } — the topmost opaque
+//   camera                                  { x, y, shakeX?, shakeY?, interp?(alpha, out) } - the topmost opaque
 //                                           scene's camera is handed to r.begin()
 //   cameras                                 { name: { x, y } | [x, y] | { cx, cy } | (app) => … }: NAMED views of the
 //                                           scene. ?cam=<name> / __px.set({ cam: 'name' }) / app.setCam('name') shows
@@ -135,7 +135,7 @@ export { createNullRenderer };
 /**
  * Parse the URL parameters the starter honours: seed, paused=1, t=<sec>, cam=x,y | cam=<name>, view=<debug view>, nohud=1,
  * q=high|med|low|auto, nopasses=a,b, nofx=1, noair=1, baketime=1, mute=1, scale=n, env=<json LightEnv patch> (URL-encoded JSON, deep-merged
- * into every renderer.setEnvironment: try light settings without editing code — shot.mjs --vary sweeps them).
+ * into every renderer.setEnvironment: try light settings without editing code - shot.mjs --vary sweeps them).
  * Every parameter, known or not, is also in `raw` as a string (read your own with readParam / app.param).
  * @param {string} [search]
  * @returns {AppParams}

@@ -33,18 +33,18 @@
 //   synth.js (a procedural recipe chosen by the id's name), so calling code never branches and is never silent.
 // - LIMITS on one-shots (a crowd asking for one step sound 9 times a second floods the mix). Per id: `max`
 //   voices at once (default 3, the oldest is faded), `cooldown` seconds between two starts (default 0.02) and a RATE
-//   limit — a token bucket of `burst` starts refilled at `rate` per second (default 12 / 3). When the bucket is
+//   limit - a token bucket of `burst` starts refilled at `rate` per second (default 12 / 3). When the bucket is
 //   nearly empty a quiet (far) request yields to the loud one it would mask. VOICE BUDGETS (opts.voiceBudgets,
 //   e.g. { crowd: 14 }) cap how many of the 24 voices a manifest `category` may hold; budgeted categories are the
 //   first stolen when the pool is full, so a swarm never cuts the main actor's sounds. `stats().limited` and
 //   `idStats(id)` count what was asked for and what started (count starts, not play() calls).
 // - ON-DEMAND SETS. Every key of `sets` other than `core` / `common` names a set that is NOT decoded with a scene
-//   (a rare encounter, an unlockable): the first request for one of its members — play, loop or
-//   `preload(['set:<name>'])` — decodes all of it, so it costs its megabytes only while it is used.
+//   (a rare encounter, an unlockable): the first request for one of its members - play, loop or
+//   `preload(['set:<name>'])` - decodes all of it, so it costs its megabytes only while it is used.
 // - `stream: true` on an sfx id plays it through a media element instead of a decoded buffer: for the few one-shots
 //   that are long and rare. They cost no PCM memory, keep gain, pan and pitch, take one voice of their own
 //   (a second start restarts it), and may begin a few tens of ms late.
-// - `hz` on an sfx id decodes it at that sample rate (22050: half the memory) — only for sounds with nothing above
+// - `hz` on an sfx id decodes it at that sample rate (22050: half the memory) - only for sounds with nothing above
 //   5.5 kHz to lose. `aliases` maps other names for a sound to its id.
 // - A music track with `duckAmbience` (a gain, 0..1) dips the ambience bed while it is the wanted track.
 // - No Web Audio (Node, old browser), `?mute=1` or opts.muted → the same API as silent no-ops (`enabled: false`).

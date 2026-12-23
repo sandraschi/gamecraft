@@ -1,5 +1,5 @@
 // @ts-check
-// anim/motion — FROM OBSERVATION TO AN OPERATOR. Motion studied in a reference, a clip or a sentence becomes a small
+// anim/motion - FROM OBSERVATION TO AN OPERATOR. Motion studied in a reference, a clip or a sentence becomes a small
 // object that answers "where is each part at time t", which any mover then follows.
 //
 // Three ways in, one way out (a Motion: at(t, out) writes one value per channel; value(t, i) reads one):

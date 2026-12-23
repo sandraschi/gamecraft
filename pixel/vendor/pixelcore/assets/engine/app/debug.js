@@ -1,7 +1,7 @@
 // @ts-check
 // The page contract: `window.__px`, the handle every script (shot, record, rigid, harness, round) drives.
 // createApp() installs it; call installPageContract(app) yourself if you build your own loop around the engine
-// (any object with the same fields works — see the App typedef in app.js).
+// (any object with the same fields works - see the App typedef in app.js).
 //
 //   __px.ready            true once the first settled frame is shown (scene entered, layers baked, light frozen)
 //   __px.stats()          renderer.stats + { frame, tick, sceneTick, scene, fps, paused, enterMs, bake }

@@ -14,7 +14,7 @@
 //          scale, rotation, lean shear and a signed turn width; affineInverse() for rest-space toning.
 //   TURN   turnFacing(state, want): a facing turn that narrows the figure through a front view over a few
 //          ticks instead of a one-tick mirror flip (no edge or eye moves > 4 px per tick).
-//   LIGHT  createLightFollower(): a carried light that is NOT its sprite — rate-limited strength, eased position,
+//   LIGHT  createLightFollower(): a carried light that is NOT its sprite - rate-limited strength, eased position,
 //          ignores blinks / squints (a blinking eye must not strobe the room).
 //   FLICKER createFlicker(seed) + flickerAt(): 64 hashed steps read with interpolation (flicker the SHAPE,
 //          keep the cast light steady).
@@ -170,7 +170,7 @@ export function affineInverse(M, Mi) {
 export const createTurn = (facing = 1) => ({ faceS: facing < 0 ? -1 : 1, f: facing < 0 ? -1 : 1, ticks: 0 });
 
 /**
- * One tick of a facing turn: the width closes by `rate` per tick down to `min`, flips, and reopens — about
+ * One tick of a facing turn: the width closes by `rate` per tick down to `min`, flips, and reopens - about
  * 7 ticks for rate 0.22 / min 0.34. Urgent actions (strike, dash, hurt) pass snap = true. Different parts
  * may read different amounts of the turn (body to 72 %, head to 80 %: let the eye SLIDE across the head
  * rather than scaling the whole figure into a 3 px pillar).
@@ -209,7 +209,7 @@ export function turnFacing(st, want, rate = 0.22, min = 0.34, snap = false) {
 
 /**
  * The light of an accent is not its sprite: strength is rate-limited (rise / fall per tick), position eased.
- * Feed it the OPEN accent's position and the intended strength (dimmed on hurt, 0 when dead) — never the
+ * Feed it the OPEN accent's position and the intended strength (dimmed on hurt, 0 when dead) - never the
  * blink state. Measured without it: −13 % room luminance per blink, −33 % on a hit.
  * @param {{ rise?: number, fall?: number, ease?: number }} [o]  defaults 0.03 / 0.02 per tick, ease 0.3
  * @returns {LightFollower}
@@ -265,7 +265,7 @@ export function flickerAt(table, t, hz = 9, lo = 0.88, hi = 1, swell = 0, swellH
  * @property {Int16Array} rx @property {Int16Array} ry @property {Int16Array} rw @property {Int16Array} rh
  * @property {Uint8Array} key   colour key per rect (index into your palette array)
  * @property {number} n         rect count
- * @property {number} nSil      rects of the silhouette layer (the first ones) — afterimages copy these
+ * @property {number} nSil      rects of the silhouette layer (the first ones) - afterimages copy these
  * @property {number} dropped   rects that did not fit the capacity in the last emit (> 0: raise maxRects)
  */
 

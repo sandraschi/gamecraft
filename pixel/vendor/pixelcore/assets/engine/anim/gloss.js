@@ -15,7 +15,7 @@
 //
 // A glint is a Blinn-Phong highlight per point: the normal is turned with the figure (its turn and rotation), the
 // half vector between the direction to the light and the view (0, 0, 1) decides how much it shines, and only the
-// points above `thr` are drawn — 1 px, or a 3 px cross for the strongest when `cross` is on. Glints are UNLIT additive
+// points above `thr` are drawn - 1 px, or a 3 px cross for the strongest when `cross` is on. Glints are UNLIT additive
 // fx, so they stay near white where the lit albedo is capped by litClamp: that small hot pixel against darker bands is
 // what reads as metal.
 //

@@ -1,6 +1,6 @@
 // @ts-check
 // A tiny step sequencer for music loops without files. It is driven by the SIMULATION clock, so it is deterministic,
-// seeks with the scene, and everything it plays goes through audio.note() — which the audio trace records, so
+// seeks with the scene, and everything it plays goes through audio.note() - which the audio trace records, so
 // record.mjs --audio puts the music in the video.
 //
 //   const seq = createSequencer({ bpm: 112, stepsPerBeat: 4, tracks: [
