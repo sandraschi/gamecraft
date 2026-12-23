@@ -1,5 +1,5 @@
 // @ts-check
-// live/foliage — things that grow or hang and give way to wind and to whoever walks through them (LiveKits, see
+// live/foliage - things that grow or hang and give way to wind and to whoever walks through them (LiveKits, see
 // live/core.js). All three are play-plane dressing drawn through the Batch every frame; none of it is a light.
 //
 //   createBlades(o)    a patch of up to 48 blades on a ground line: 3-point blades, one spring each, two z passes

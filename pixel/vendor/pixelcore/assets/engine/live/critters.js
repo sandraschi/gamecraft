@@ -1,5 +1,5 @@
 // @ts-check
-// live/critters — small animals that give a place away as lived in: they sit (or mill about), flee when a body or
+// live/critters - small animals that give a place away as lived in: they sit (or mill about), flee when a body or
 // an impact comes within `scare` px, stay away until the coast is clear (beyond `scare * back`), then come home.
 //
 //   const birds = life.add(createCritters({ spots: [[500, 212], [512, 212]], preset: 'birds', colors: INK }));
@@ -192,7 +192,7 @@ export function createCritters(o) {
             const a = t * S[q + W1] + S[q + PH], e = S[q + EASE] * P.roam;
             S[q + X] = hx + Math.sin(a) * e; S[q + Y] = hy + Math.sin(t * S[q + W2] + S[q + PH] * 1.7) * e * 0.5;
             S[q + FACE] = Math.cos(a) >= 0 ? 1 : -1; S[q + FLAP] = t * idle + S[q + PH];
-          } else if (!(T > 0)) {                             // sit: look round, hop, peck — a twitch every 2..6 s
+          } else if (!(T > 0)) {                             // sit: look round, hop, peck - a twitch every 2..6 s
             S[q + X] = hx; S[q + Y] = hy;
             if (S[q + HOP] > 0) S[q + HOP] = Math.max(0, S[q + HOP] - dt * 5);
             if (S[q + ALT] > 0) S[q + ALT] = Math.max(0, S[q + ALT] - dt * 3.5);

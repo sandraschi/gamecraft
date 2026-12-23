@@ -1,5 +1,5 @@
 // @ts-check
-// live/hang — things that hang between or below fixed points and swing (LiveKits, see live/core.js).
+// live/hang - things that hang between or below fixed points and swing (LiveKits, see live/core.js).
 //
 //   createSpan(o)     a line between two points: closed-form sag + sway + heave, or a verlet rope (`sim: true`);
 //                     extra strands, dangling threads, frayed ends and riders (bulbs, flags, beads, drops)

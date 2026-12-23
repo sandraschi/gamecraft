@@ -1,5 +1,5 @@
 // @ts-check
-// live/core — the contract and the shared maths of the living-scene kits (live/*, fxkit/*).
+// live/core - the contract and the shared maths of the living-scene kits (live/*, fxkit/*).
 //
 //   swing(t, w, ph, T?)        idle sway -1..1: 0.8 sin(t w + ph) + 0.2 sin(0.41 t w + 2.3 ph); T > 0 = seamless over T
 //   periodOf(len, seed)        sway period in s for a thing `len` px long: 2.2 (<= 16 px) .. 4.3 (>= 40 px), +-20 % by seed
@@ -76,7 +76,7 @@ import { makeStyle, LINE_STRIDE } from '../gfx/batch.js';
  *   layer?: any, px?: number, py?: number, ox?: number, oy?: number }} PlaneOpts
  *   Optional hooks the manager calls: attach(ctx) when the kit is added (subscribe to ctx.events there, not in the
  *   first update); sleep(ctx) when it leaves the update range, is removed or reset (switch emitters off; update
- *   wakes them); `always` (and any kit with `areas`): its state step still runs when culled — tick(dt, ctx) if it
+ *   wakes them); `always` (and any kit with `areas`): its state step still runs when culled - tick(dt, ctx) if it
  *   has one, else update; sync(r, ctx) every frame from life.lights(), in or out of range (baked emitter switches).
  * @typedef {{ kits: number, active: number, reactive: number, lights: number, particles: number, moved: number,
  *   reacted: number }} LifeStats */

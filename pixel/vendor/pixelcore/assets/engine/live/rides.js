@@ -1,5 +1,5 @@
 // @ts-check
-// live/rides — bodies that are WALKED ON while they move: a moored hull that bobs, a lift on a path, a boat on the
+// live/rides - bodies that are WALKED ON while they move: a moored hull that bobs, a lift on a path, a boat on the
 // water. The art (batch rows, or painted art: live/painted.js), the collision and everything attached move as one.
 //
 //   createDeck(world, o)     the collision of a ride: a solid of phys/mover.js that a mover CARRIES. Whoever stands on
@@ -56,7 +56,7 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
  * -1 .. 1 (0 = the middle, 256 = the +x end) and their mean speed along it in px/s: a bobber dips, a floater sinks,
  * heels and recoils. The same numbers as floats: `deck.load` = [riders, place -1 .. 1, speed px/s]. `tilt` (px, default 3):
  * the most a rider is drawn off the deck line at its ends when the carrier rocks (`lift(x)`; the same whole-px shear
- * as createPainted's `tilt` — give both the same number). The solid itself stays level. The defaults of `h` (4), `lip`
+ * as createPainted's `tilt` - give both the same number). The solid itself stays level. The defaults of `h` (4), `lip`
  * (2) and `tilt` (3) are for a 640 x 360 frame and follow the frame (core/scale.js; `unit` overrides).
  * @param {import('../phys/mover.js').MoverWorld} world
  * @param {{ w: number, h?: number, x?: number, y?: number, oneWay?: boolean, material?: number, lip?: number, tilt?: number }} o
@@ -169,8 +169,8 @@ const FX = 0, FY = 1, FVX = 2, FVY = 3, FSL = 4, FSV = 5, FSINK = 6, FDRV = 7, F
  * - every rider sinks it `sink` px (1.5) and, standing off the middle, heels it `heel` px of y per px of x (0.05 at
  *   the very end); walking along it pushes the hull the other way (`recoil`, share of the rider's speed: 0.25);
  * - `drive(dir)` (-1 .. 1, call it every tick it is driven) takes it along at up to `speed` px/s
- *   (`accel` px/s^2); `stroke` (s; 0 = a steady push) makes that thrust come in strokes — push for `1 - glide` of the
- *   period, glide for the rest — and `strokeAt` (0..1) is the phase for the poler's animation; the bow lifts with the
+ *   (`accel` px/s^2); `stroke` (s; 0 = a steady push) makes that thrust come in strokes - push for `1 - glide` of the
+ *   period, glide for the rest - and `strokeAt` (0..1) is the phase for the poler's animation; the bow lifts with the
  *   surge (`pitch`). Undriven it slows by `drag` (1/s). `range: [x0, x1]` are the stops of its centre (default: the
  *   water, less half the hull);
  * - what it does to the water: its heave relative to the surface presses the water under it (`water.press`: a rider
@@ -305,9 +305,9 @@ export function createFloater(o) {
 /**
  * Remembers where an actor last stood SAFELY, for the moment it falls out of the world. Call `note(actor)` every tick
  * after the actor moved (actor = a mover Actor: hero.body) and `restore(hero)` when it is lost (hero: anything with
- * place(x, y) top-left — a platformer, or the Actor itself; a platformer's speed is cleared by its own place()).
+ * place(x, y) top-left - a platformer, or the Actor itself; a platformer's speed is cleared by its own place()).
  * A spot is taken only while the actor stands on something, and never at a lip: it is moved in until `margin` px
- * (default 24) of ground lie beyond BOTH sides of the body — on a ledge narrower than that, to its middle — so an
+ * (default 24) of ground lie beyond BOTH sides of the body - on a ledge narrower than that, to its middle - so an
  * actor put back there cannot walk straight off the edge it fell from by holding the same key for a tick or two.
  * On a moving deck (a createDeck / createRide solid) the spot is the deck: `decks: 'ride'` (default) puts the actor
  * back on the middle of that deck where it is NOW; `decks: 'shore'` keeps the last spot on still ground instead (a

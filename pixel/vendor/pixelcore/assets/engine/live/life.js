@@ -1,5 +1,5 @@
 // @ts-check
-// live/life — the manager of a scene's living kits (live/*, fxkit/*): one wind, one table of disturbers, one clock.
+// live/life - the manager of a scene's living kits (live/*, fxkit/*): one wind, one table of disturbers, one clock.
 //
 //   const life = createLife({ wind, particles: ps, events: app.events, collider, view: [640, 360], seed: 7 });
 //   const grass = life.add(createBlades({ ... }));          // add(kit) returns the kit
@@ -256,7 +256,7 @@ export function createLife(o = {}) {
     },
 
     /**
-     * Make `child` ride `parent` (both are added if they are not): any kit on any kit that has a place — a part's
+     * Make `child` ride `parent` (both are added if they are not): any kit on any kit that has a place - a part's
      * tip(), a mover's or a painted body's `pos`, anything with x and y, else the middle of its bounds. A child with
      * moveTo() is put at the parent's place + (dx, dy) every tick (and turned with its face); any other child keeps
      * the coordinates it was built with and is drawn, culled and bumped moved by the parent's travel since this call,

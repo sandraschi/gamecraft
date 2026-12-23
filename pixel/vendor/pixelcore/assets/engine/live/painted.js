@@ -1,5 +1,5 @@
 // @ts-check
-// live/painted — painted art that MOVES: a hull, an envelope, a lift cage, a row of cloud billows painted once with
+// live/painted - painted art that MOVES: a hull, an envelope, a lift cage, a row of cloud billows painted once with
 // the paint kits (buildHull, buildCanvas, heapMass ... into a sprite, or lifted out of the baked layer itself) and
 // then moved in whole px inside the baked layer it belongs to. The batch draws primitives only; a painted body has
 // normals, depth, occluder and emissive bytes per pixel, so it lives where those live: in the layer's own buffer.
@@ -226,7 +226,7 @@ function put(/** @type {Uint8Array} */ A, /** @type {Uint8Array} */ U, /** @type
  * buffer it lives in (bakeScene().buffers[name], or a BakedLayer) and `name` that layer's name in r.setLayers. The
  * art's `anchor` px (default its centre, floored) sits at (x, y). It moves by `moveTo(x, y)`, by `follow` (anything
  * with `pos`, a [x, y] array or { x, y }, read every tick, + `dx`, `dy`), or carried: `drifter.carry(painted, dx, dy)`,
- * `bobber.carry(...)`, `hanger`, a floater — every carrier moves a kit that has moveTo, hands it its plane and its
+ * `bobber.carry(...)`, `hanger`, a floater - every carrier moves a kit that has moveTo, hands it its plane and its
  * facing (`flip: false` keeps the art's face). `mode`: 'z' (default: nearer or equal depth wins, as PixelBuf paints),
  * 'over' (the art replaces what is there), 'under' (only where the layer is empty: an envelope behind its rigging).
  * `z`: draw every art px at this depth instead of its own. `tiltTo(slope)` rocks it by shearing columns in whole px
@@ -322,7 +322,7 @@ export function createPainted(o) {
 
 /**
  * Rows of a baked layer that slide: each row { y, h, speed } is lifted out of the layer (px in its `z` band, or all
- * of the band x .. x + w) and written back shifted by round(speed * t) px, wrapping — a floor of heaps whose billow rows
+ * of the band x .. x + w) and written back shifted by round(speed * t) px, wrapping - a floor of heaps whose billow rows
  * creep past each other, far water whose bands drift, so a large painted mass is never dead. Speeds are px/s in the
  * layer's own px (- = toward -x; default 1, 1.75, 2.5 ... down the list at 640 x 360, following the frame); rows that differ by 1..3 px/s read as one mass in slow relative motion. `tile`:
  * 'mirror' (default) lays the row down as strip + its mirror image, seamless for any painting whose light is the

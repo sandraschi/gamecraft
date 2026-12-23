@@ -1,5 +1,5 @@
 // @ts-check
-// live/movers — the large, slow movers of a scene (LiveKits, see live/core.js): what turns, what travels, what rides
+// live/movers - the large, slow movers of a scene (LiveKits, see live/core.js): what turns, what travels, what rides
 // at a mooring, and the clouds. They are what keeps the part of a frame above and behind the play band alive.
 //
 //   createRotor(o)        blades round a hub: cloth sails on spars, a propeller, a wheel; speed fixed, or led by the wind
@@ -325,7 +325,7 @@ export function bodyOf(p) {
         const k = kids[i];
         if (k.reset) k.reset(); if (k.setFace) k.setFace(1); if (k.tiltQ) k.tiltQ(0);
         // back ON the body (the owner sets `at` before it calls this): a kit's own reset puts it where it was BUILT,
-        // which for a carried kit is often 0, 0 — a deck's solid, a painted hull or a lamp would sit there until the next step
+        // which for a carried kit is often 0, 0 - a deck's solid, a painted hull or a lamp would sit there until the next step
         if (k.moveTo) k.moveTo(B.at[0] + kd[i * 2], B.at[1] + kd[i * 2 + 1]);
       }
     },
@@ -559,7 +559,7 @@ const CROWS = 8, CF = 5;   // rows per cloud (a puff uses 4, a wisp 3 … 8); fi
  * and a wide mass of cloud is never dead: at speed 3 the top row does 2.25 px/s and the bottom 3.75. For rows of
  * PAINTED cloud or water use createRowDrift (live/painted.js). A cloud leaves past one end of the band and comes in at
  * the other, so make the band wider than what its plane ever shows (the layer's own width) or let the ends lie
- * behind something. `colors`: [shade, body, light] — on a plane, that plane's sky tones (two close values read as
+ * behind something. `colors`: [shade, body, light] - on a plane, that plane's sky tones (two close values read as
  * cloud; a strong contrast reads as an object). Closed-form in scene time; in a loop every cloud does a whole
  * number of laps, or shuttles when it is too slow for one.
  * @param {MoverCommon & { x?: number, y?: number, w?: number, h?: number, count?: number, density?: number,

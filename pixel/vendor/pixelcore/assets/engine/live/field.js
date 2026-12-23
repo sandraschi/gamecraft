@@ -1,5 +1,5 @@
 // @ts-check
-// live/field — ONE displacement field that many things read, so a scene moves as one body of air or liquid.
+// live/field - ONE displacement field that many things read, so a scene moves as one body of air or liquid.
 //
 // A Field answers "how far is a point pushed, now": px of dx, dy at any (x, y). It is not a thing; it is what things
 // read. A sign, a drape, a row of stalks, a reflection and a swarm that read the SAME field lean together, and a

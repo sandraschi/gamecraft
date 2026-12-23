@@ -1,5 +1,5 @@
 // @ts-check
-// live/lamps — a lamp with a life: it is lit by someone coming near, by an event, by a fuse that travels, it burns
+// live/lamps - a lamp with a life: it is lit by someone coming near, by an event, by a fuse that travels, it burns
 // for a while, gutters and goes out; its light comes up over 12 ticks and its spill on the layers behind follows.
 //
 //   const lamp = life.add(createLamp({ x: 420, y: 96, color: 0xffc890, radius: 90, preset: 'wall', lit: false,
@@ -18,7 +18,7 @@
 // - no glow disc in the air: the bloom comes from emissive pixels (the optional flame below, the caller's bob, or
 //   baked emitter rects switched through `switch`).
 // - the spill on the layers behind (`areas`, a SpillArea read by life.areas(env)) is anchored at the lamp's own
-//   x, y — never at the swinging bob it may `follow` — and only its level changes, in eighths. Rigid.
+//   x, y - never at the swinging bob it may `follow` - and only its level changes, in eighths. Rigid.
 // - a lamp's state is a function of scene time and events, never of the camera: it sets `always` (the manager steps
 //   it when it is culled too), subscribes to igniteOn / douseOn in attach(ctx) (life.add calls it; without a
 //   manager pass `events`), and steps its baked emitter rects in sync(r) (life.lights calls it for every lamp).
