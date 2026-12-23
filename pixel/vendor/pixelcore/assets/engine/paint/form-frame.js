@@ -1,5 +1,5 @@
 // @ts-check
-// paint/form-frame — FORM: which way each px of a shape faces and where it sits ON the surface. A form answers, per
+// paint/form-frame - FORM: which way each px of a shape faces and where it sits ON the surface. A form answers, per
 // px, one record (the shared slot FRAME):
 //
 //   u, v      the px's place in the surface's OWN coordinates (un-foreshortened px): patterns are laid in these

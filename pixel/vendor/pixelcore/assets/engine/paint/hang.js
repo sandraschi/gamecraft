@@ -1,7 +1,7 @@
 // @ts-check
-// paint/hang — things that HANG: strands, drips/beards, slack cables and loops, roots that branch downward, and
+// paint/hang - things that HANG: strands, drips/beards, slack cables and loops, roots that branch downward, and
 // clusters of them under every underside of a buffer. Baked (static) on the layers; the sway helpers at the bottom
-// move the same shapes per frame (draw those with the Batch in front of / on the play plane — nothing behind the play
+// move the same shapes per frame (draw those with the Batch in front of / on the play plane - nothing behind the play
 // plane may move with time: the background must stay rigid).
 //
 // Rules from the style's measurements:

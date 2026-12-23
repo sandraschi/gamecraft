@@ -1,5 +1,5 @@
 // @ts-check
-// paint/heap — IRREGULAR HEAPS: a soft mass built of overlapping lobes of clearly unequal size, shaded in BANDS THAT
+// paint/heap - IRREGULAR HEAPS: a soft mass built of overlapping lobes of clearly unequal size, shaded in BANDS THAT
 // FOLLOW THE FORM. The generator behind heapMass and heapFloor({ form: 'heap' }) (paint/heapfloor.js), and a tool of
 // its own for anything heaped: cloud, steam, smoke, snow drifts, foam, wool, foliage crowns, piles of sacks.
 //
@@ -55,7 +55,7 @@ function push(/** @type {number[]} */ out, /** @type {number} */ cx, /** @type {
  *   big     a few lobes of clearly unequal size under an arch (taller in the middle, leaned by `lean`): the mass
  *   base    a row along the base, in front, that overlaps from end to end (one piece however the others fall)
  * Every lobe gets an AXIS (where its crown sits and what its bands face): the painter's light, turned `spread` of the
- * way toward the lobe's own side of the mass when asked (0: one light for all — the mass-wide term of paintHeap gives
+ * way toward the lobe's own side of the mass when asked (0: one light for all - the mass-wide term of paintHeap gives
  * the mass its light side; > 0 lights the outer lobes a little from their own side, a softer, rounder mass).
  * @param {{ x: number, y: number, w: number, h: number, lobes?: number, lean?: number, crest?: number, spread?: number,
  *   light?: ArrayLike<number>, unequal?: number, seed?: number }} o

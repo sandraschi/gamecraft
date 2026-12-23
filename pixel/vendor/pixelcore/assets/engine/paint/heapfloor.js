@@ -1,13 +1,13 @@
 // @ts-check
-// paint/heapfloor — SOFT HEAPS AS LIT FORMS, two painters for a PixelBuf:
+// paint/heapfloor - SOFT HEAPS AS LIT FORMS, two painters for a PixelBuf:
 //
 //   heapFloor(pb, x, y, w, h, tones, o)   a floor of heaps SEEN FROM ABOVE, in bands from the horizon to the viewer.
 //                                        form 'heap' (the default): overlapping bands of IRREGULAR HEAPS (lobes of
 //                                        clearly unequal size, broken crests, small far away and big up close, no
-//                                        straight seam, shade only in the valleys) — the one for a floor that fills a
+//                                        straight seam, shade only in the valleys) - the one for a floor that fills a
 //                                        third of the picture. form 'scallop' (only when asked for by name):
 //                                        many thin rows of overlapping scallops with a lit rim, a flat body and a
-//                                        dithered foot — only for a far, calm sea of mist seen at a very glancing
+//                                        dithered foot - only for a far, calm sea of mist seen at a very glancing
 //                                        angle: over a large area its equal rows read as a mechanical pattern
 //   heapMass(pb, o)                   ONE heaped soft mass on a level base: lobes of unequal size, a broken
 //                                        crest, shaded in bands that follow the form (a lit crown, 4–5 steps, shade
@@ -62,12 +62,12 @@ const TILT = Object.freeze([0.4, 0.75]), ROUND = Object.freeze([0.35, 0.75]);
  * `far` = tones for the bands nearest the horizon (the first `farShare` of v), already pulled toward the haze.
  * Solves: any floor of soft masses seen from above: a fog-filled valley from a ridge, a sea of mist, snow fields, dunes.
  *
- * FORM 'heap' (o.form): the floor as overlapping rows of IRREGULAR HEAPS instead of rows of scallops — what a
+ * FORM 'heap' (o.form): the floor as overlapping rows of IRREGULAR HEAPS instead of rows of scallops - what a
  * floor of heaps that fills the lower third of a picture needs. Each band is a row of lobes of clearly unequal size
  * (`lobe` = [far, near] MEAN width in px, each lobe 0.45–1.6 × that; small lobes in the cusps and on the shoulders:
  * a broken crest), standing on a line that wanders, rising over the row behind it (`rise` × the gap), so no seam is
  * a straight row and what shows of a lobe is its cap, wider than tall. Size and tone change toward the horizon lobe by lobe: `far` tones are taken by whole lobes, more of
- * them the nearer the horizon (round `farShare`), `alt` by a share of the lobes anywhere — never a strip boundary.
+ * them the nearer the horizon (round `farShare`), `alt` by a share of the lobes anywhere - never a strip boundary.
  * Every px carries a normal: bands that follow each lobe (a lit crown toward `light`, `steps` values, the shade band
  * only in the valleys where the next lobe or the next band stands in front; heap.js paintHeap). Albedo: the rim tone
  * on the crown band, the foot tone on the two valley bands, the body between; hard stepped borders, no dither, no single
@@ -234,7 +234,7 @@ function heapRows(pb, x, y, w, h, tones, o) {
 
 /**
  * The rows and colours that put moving marks ON THE CRESTS of a painted floor of heaps, tone on tone: spread the result
- * into createPerspPlane (fxkit/plane.js) — `rowY` = each band's crest row, `marks.rowColors` = that band's own rim
+ * into createPerspPlane (fxkit/plane.js) - `rowY` = each band's crest row, `marks.rowColors` = that band's own rim
  * tone (`tone: 'spark'` = its sparkle tone, ONE STEP LIGHTER than the rim: the marks then show on the lit crests too;
  * or `color` for all), kind 'crest'. Marks never sit in a colour the plate does not hold there. Bands thinner than
  * `minGap` px (the crowd at the horizon) are left out. The defaults are sized to be SEEN at 640 × 360: 12 marks a row,
@@ -259,15 +259,15 @@ export function crestRows(sea, o = {}) {
 
 /**
  * ONE HEAPED MASS standing on a level base; (x, y) = the middle of its base line, w its width, h its height.
- * FORM 'heap' (the default): an irregular heap (heap.js heapLobes) — a few big lobes of clearly unequal size under an
+ * FORM 'heap' (the default): an irregular heap (heap.js heapLobes) - a few big lobes of clearly unequal size under an
  * arch (taller in the middle, leaned by `lean`), small and middling bumps round the rim of each, behind it (a broken
  * outline, a calm inside), a row along the base that joins them. Each px belongs to the lobe that stands in front there and is shaded in BANDS THAT
  * FOLLOW THE FORM: a lit crown on the side toward `light`, `steps` values down each lobe, the shade band only in the
- * valleys where another lobe stands in front and under the base — one soft mass with a lit crown, lit from wherever
+ * valleys where another lobe stands in front and under the base - one soft mass with a lit crown, lit from wherever
  * the key is within a quarter turn of `light`. No ring × sector facets (form 'balls': every px
  * the ball normal of its lobe in `facets` × `tilt` cells, which reads as a heap of low-poly balls over ~40 px).
  * Albedo: `tones` = [belly, body, rim]; the body tone everywhere, the rim tone on the crown band (`rim` 0 = none), the
- * belly tone only with `belly` > 0 (the lowest share of the height, dithered seam: a denser, greyer base as MATERIAL —
+ * belly tone only with `belly` > 0 (the lowest share of the height, dithered seam: a denser, greyer base as MATERIAL -
  * leave it 0 where the engine's light reaches the layer, the normals already darken the underside) or with `shade`
  * > 0 (that many of the lowest BANDS in the belly tone: a darker tone in the valleys as material, for a layer the key
  * barely reaches).

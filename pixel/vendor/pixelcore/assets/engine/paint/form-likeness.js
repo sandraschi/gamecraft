@@ -1,5 +1,5 @@
 // @ts-check
-// paint/form-likeness — HOW ALIKE ARE TWO PAINTED THINGS, as whole things: their silhouettes and what is inside them.
+// paint/form-likeness - HOW ALIKE ARE TWO PAINTED THINGS, as whole things: their silhouettes and what is inside them.
 // A check that compares one-colour regions never sees that the same object was stamped six times; this one does.
 //
 //   const a = regionSign(layer, [x0, y0, w, h]);          // a signature: the thing normalised to a small grid

@@ -1,5 +1,5 @@
 // @ts-check
-// paint/form-material — MATERIAL: what a surface is made of, independent of its shape and of which way it faces.
+// paint/form-material - MATERIAL: what a surface is made of, independent of its shape and of which way it faces.
 //
 //   Material = { ramp, body, pattern, wear, vary, emis, occ, light, detail, seed }
 //     ramp      YOUR colours dark → light; body = the step the surface sits on (the middle of the ramp by default)
@@ -7,8 +7,8 @@
 //               reads u, v (and du, dv) and never the screen, the same pattern lies face-on, foreshortens on a tilted
 //               plane, converges to a horizon and wraps round a cylinder. LEVEL OF DETAIL PER AXIS: where its cells
 //               would be under 3 px on screen along ONE axis (cell / du or cell / dv) it drops the joints that cross
-//               that axis and keeps the lines that run along it — a coursed wall seen in depth keeps its courses, a
-//               boarded floor its board seams — and its tone drift runs along those lines in stretches that are still
+//               that axis and keeps the lines that run along it - a coursed wall seen in depth keeps its courses, a
+//               boarded floor its board seams - and its tone drift runs along those lines in stretches that are still
 //               a few px long; under 3 px both ways, or where the plane's `detail` is low, it keeps only the drift,
 //               so far surfaces go calm instead of turning to noise
 //     wear      0..1 (or { amount, step, run, cluster }): small ragged marks in whole px, gathered in patches

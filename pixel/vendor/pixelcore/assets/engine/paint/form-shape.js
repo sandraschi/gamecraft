@@ -1,5 +1,5 @@
 // @ts-check
-// paint/form-shape — SHAPE: which px belong to a surface. One type for every source of a silhouette, so every painter
+// paint/form-shape - SHAPE: which px belong to a surface. One type for every source of a silhouette, so every painter
 // and every plane takes the same thing:
 //
 //   Shape = { x, y, w, h, m }      a box in the buffer's own px and a mask m[w · h]: 0 = out, 1..255 = in (a part id)

@@ -1,5 +1,5 @@
 // @ts-check
-// paint/ — the PAINT KIT: content-free painting techniques for baked layers (PixelBuf + the baker's surface fields).
+// paint/ - the PAINT KIT: content-free painting techniques for baked layers (PixelBuf + the baker's surface fields).
 // Brushes take YOUR colours (ramps) and seeds; nothing here holds a palette, a material, a prop or a theme.
 //
 // THE SURFACE PRIMITIVES (compose any subject from these; the painters below are techniques, presets and examples):
@@ -42,7 +42,7 @@
 //   room       one-point perspective stage: a room / street / hall from a photo as receding planes with depth and
 //              normals per px; a fan of beams from a near opening
 //   build      built structures as lit forms: walls (front + side planes, door voids, windows, shutters, lit panes,
-//              plank and eave shade), roofs (slope / pitched / hip, shingle or plank rows), plank decks, lattice trusses, hulls with strakes, sewn canvas (envelopes, sails, awnings) —
+//              plank and eave shade), roofs (slope / pitched / hip, shingle or plank rows), plank decks, lattice trusses, hulls with strakes, sewn canvas (envelopes, sails, awnings) -
 //              a plane normal on every px, material steps only, no painted shade
 //   heapfloor   a floor of heaps seen from above (heapFloor: irregular heaps with shade in the valleys, or form 'scallop' =
 //              rows of scallops; crestRows for moving marks on the crests); one heaped mass on a level base (heapMass)

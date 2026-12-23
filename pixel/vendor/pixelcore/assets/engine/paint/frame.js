@@ -1,5 +1,5 @@
 // @ts-check
-// paint/frame — FRAMING MASSES: the near silhouettes at the edges of a picture (rock, built members, railings,
+// paint/frame - FRAMING MASSES: the near silhouettes at the edges of a picture (rock, built members, railings,
 // foliage), as SHAPED forms with facets / parts / gaps that the engine's light can model, never as round noise blobs
 // or a flat band of ink.
 //
@@ -251,7 +251,7 @@ export function frameRail(pb, o) {
  * A branch of POINTED-LEAF CLUSTERS reaching into the frame from an edge point (x, y) along `dir`: a stem that droops,
  * side twigs, and at each node a cluster of 5–9 leaves radiating from its centre with gaps between them. Each leaf's
  * normal faces out of its cluster, so every cluster reads as a lit form (its light side lit, its far side in shade)
- * and the mass shows the sky / scene through it — never a round blob.
+ * and the mass shows the sky / scene through it - never a round blob.
  * Solves: hanging foliage at the top corners, a bush or fronds rising from the bottom edge, vines, a branch across
  * the frame, sea-grass, feathers of a wing in silhouette.
  * @param {PixelBuf} pb

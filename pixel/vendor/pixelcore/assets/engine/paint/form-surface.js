@@ -1,5 +1,5 @@
 // @ts-check
-// paint/form-surface — paintSurface: SHAPE × FORM × MATERIAL → the bytes of a PixelBuf, on any plane.
+// paint/form-surface - paintSurface: SHAPE × FORM × MATERIAL → the bytes of a PixelBuf, on any plane.
 //
 //   const shape = shapeEdge(shapePoly([...]), { kind: 'chip', seed });                  // which px
 //   const form  = formRidged(formPlane({ origin, pitch: 40, roll: -18 }), { period });   // which way they face, their u, v
@@ -42,8 +42,8 @@ const BR = { mat: /** @type {any} */ (0), ao: 0 };
  *   z 0..1: the surface's base depth (default: the brush's) · clip: only px inside this shape too · part: only px of
  *   this part id of the shape · ztest: override the brush's · shade { light: direction toward the light [-0.5, -1],
  *   steps: band steps each way (1) }: only for an unlit material · origin [x, y] whole px: where the surface's INSIDE
- *   is counted from — the u, v of a free form (formFlat with no origin, formRelief, formBevel) and the px lattice of
- *   the wear marks — so the same thing painted at another place has the same pattern, facets and marks
+ *   is counted from - the u, v of a free form (formFlat with no origin, formRelief, formBevel) and the px lattice of
+ *   the wear marks - so the same thing painted at another place has the same pattern, facets and marks
  * @returns {number} px written
  */
 export function paintSurface(pb, shape, form, material, o = {}) {
