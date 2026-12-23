@@ -1,5 +1,5 @@
 // @ts-check
-// SHADE ON THE CPU — the composite's SURFACE terms for one baked buffer, in Node or the browser, for LOOKING at painted
+// SHADE ON THE CPU - the composite's SURFACE terms for one baked buffer, in Node or the browser, for LOOKING at painted
 // surfaces under light before a page is opened and for tests that check what a material does. It is the shader's own
 // arithmetic for the terms a px's bytes decide (gfx/shaders/composite.glsl.js; keep the two in step):
 //

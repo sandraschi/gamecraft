@@ -29,7 +29,7 @@
 //     included). 0 = far layers and haze resolve to flat tones with hard edges;
 //   * the framing band (z < Z_FRAME, with env.frame set) takes no bloom and no dither: it stays one flat tone
 //     (composite.glsl.js writes env.frame there).
-//   * surfaces lit by an analytic point light (hdr.a = 1, written by the composite) are not dithered — a lit surface
+//   * surfaces lit by an analytic point light (hdr.a = 1, written by the composite) are not dithered - a lit surface
 //     would stipple between two palette entries. Only when the renderer says hdr.a carries the flag (u_post.w; debug
 //     textures pass 0).
 //   * env.dof (u_grade[1]; off by default): depth of field on the PLAY BAND AND FOREGROUND only. Before the grade a px
@@ -137,13 +137,13 @@ export const DEBUG_VIEWS = Object.freeze({
   albedo: 1, depth: 2, normal: 3, emissive: 4, occluder: 5, scene: 6, sun: 7, gi: 8, shafts: 9,
   linear: 10,   // any linear RGB texture (fog / hdr / bloom)
   lightHatch: 11,   // the light view: light × gain, clipped at 1, and a hatch over the clipped px whose density is the stop
-  lightStops: 12,   // light in stops (log2), hue kept — never clips
+  lightStops: 12,   // light in stops (log2), hue kept - never clips
   shadow: 13,       // the sun pass's SHADOW TERM alone (its G channel: 1 = unshadowed), without the cloud cookie
   material: 14,     // gMat ids: 0 = dark grey, every other id its own flat hue (gfx/material.js)
   occlusion: 15,    // gMat ao: white = open, darker = deeper in baked contact / crevice occlusion
 });
 
-/** Light view: stops from black to white, and the light (log2) shown white — 9 stops, white at 8 (light 1 ≈ 0.67 grey). */
+/** Light view: stops from black to white, and the light (log2) shown white - 9 stops, white at 8 (light 1 ≈ 0.67 grey). */
 export const LIGHT_VIEW_STOPS = 9, LIGHT_VIEW_TOP = 3;
 
 /** Debug views of the pipeline's intermediate textures, written to `final` like the grade pass. */

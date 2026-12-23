@@ -6,7 +6,7 @@
 //         emit without absorbing, so a glowing sign on a background layer does not shadow the play
 //         plane behind it. An RGBA8 scene target clamps the -1 to 0.
 // batch.js `emisGI`: a pixel whose occluder byte is 1 … 15 is a glow that keeps its own light
-// level — it never occludes, and what it emits INTO THE LIGHT is albedo × (byte − 1) / 14 × 4 (0 = nothing),
+// level - it never occludes, and what it emits INTO THE LIGHT is albedo × (byte − 1) / 14 × 4 (0 = nothing),
 // whatever its emissive byte says (that one still drives the composite and the bloom). An emissive byte of 0
 // (an outline pixel, a glow switched off) emits nothing either way.
 

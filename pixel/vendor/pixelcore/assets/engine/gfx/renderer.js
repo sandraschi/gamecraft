@@ -1,5 +1,5 @@
 // @ts-check
-// Renderer — orchestrates the frame pipeline.
+// Renderer - orchestrates the frame pipeline.
 //
 //   const r = createRenderer(canvas, { width: 640, height: 360 });   // any internal resolution
 //   r.setEnvironment(env);  r.setLayers(layers);
@@ -23,7 +23,7 @@
 // opts.letterbox colour), DPR-aware drawing buffer (autoResize), fractional sharp-bilinear only when the canvas is
 // smaller than the view.
 //
-// LIGHT PASSES (plug-ins). Four slots — 'sun', 'gi', 'shafts', 'bloom' — each filled by a factory
+// LIGHT PASSES (plug-ins). Four slots - 'sun', 'gi', 'shafts', 'bloom' - each filled by a factory
 //   factory(gl, caps, size) → { render(ctx[, hdrTex]) → WebGLTexture, setQuality?(q), dispose?(), resetHistory?(), … }
 // size = { width, height } of the buffer, plus `depth` (the depth model), `viewWidth`, `viewHeight`, `pad`. Defaults
 // come from the registry (registerLightPass(slot, factory) replaces one for every renderer created afterwards);
@@ -34,7 +34,7 @@
 //
 // RIGID BACKGROUND. Behind the play plane every light / haze / sky / fog term is a function of the receiving pixel's
 // own layer position; nothing there is recomputed per frame from the screen, so it never re-forms when the camera
-// moves — and it still looks lit:
+// moves - and it still looks lit:
 //   * frozen light: the shafts pass (a screen-space effect) is run once per scene over the static scene at a row of
 //     cameras and accumulated per scroll layer in that layer's own pixels (freezeLight below; shafts.js FROZEN LIGHT);
 //   * the sky gradient / glow at the pixel's home view (common.glsl.js HOME_VIEW), the well anchored in far-layer px;
@@ -97,7 +97,7 @@ export const DEBUG_VIEW_NAMES = Object.freeze([
   'light',      // the light × 0.5 (light 2 = white); above 2 a diagonal hatch whose density is the stop (2–4, 4–8, 8+)
   'lightstops', // the light in stops: every doubling one equal step of grey, never clips (light 1 ≈ 67 %, 8 = white)
   'hdr', 'bloom',
-  'haze',   // the air light AS COMPOSITED (frozen shafts × depth weight + area glow); 'shafts' is the pass's texture —
+  'haze',   // the air light AS COMPOSITED (frozen shafts × depth weight + area glow); 'shafts' is the pass's texture -
             // in a scrolling scene the frozen atlas of per-layer bands, not a screen image
   'material',  // the material id of every px (gfx/material.js): 0 dark grey, every other id its own flat hue
   'occlusion', // the baked ao byte: white = open, darker = deeper in contact / crevice occlusion
@@ -181,7 +181,7 @@ export function createResolvedEnv() {
     time: f(1),
     // sky
     skyTop: f(3), skyBottom: f(3), skyGlowColor: f(3),
-    skyGlow: f(3),               // x, y, radius — fractions of the view (radius: of its height)
+    skyGlow: f(3),               // x, y, radius - fractions of the view (radius: of its height)
     // shading
     ambNear: f(3), ambFar: f(3), sunColor: f(3),
     sun: f(4),                   // toLight.x, toLight.y, wrap, face (sun.face: key share of a camera-facing px)
@@ -196,7 +196,7 @@ export function createResolvedEnv() {
     // grade
     grade: f(8),                 // exposure, contrast, saturation, dither · env.dof: focus z, range, strength (0 = off), 1 / range
     tint: f(3),
-    opts: f(4),                  // shoulder, palette mix, (snap mode — set by lut.js), bloom gain
+    opts: f(4),                  // shoulder, palette mix, (snap mode - set by lut.js), bloom gain
     /** @type {any} */ palette: null, /** @type {any} */ paletteB: null,
     // darkness
     dark: 0,                     // env.dark 0..1: darkness of the play plane and foreground (× the darkness map)
@@ -231,7 +231,7 @@ export function createResolvedEnv() {
     actor: f(4),                 // least light an actor-band pixel (HERO … ACTOR) receives (env.actorLight), a = on
     toe: f(4),                   // env.toe: the darkest a lit pixel gets (linear rgb), a = on
     area: f(4 * MAX_AREAS), areaCount: 0,   // env.areas[]: world x, y of the glow's base, half width, height (px; a pool:
-                                 // its centre, half width, half height) — up to MAX_AREAS (8)
+                                 // its centre, half width, half height) - up to MAX_AREAS (8)
     areaCol: f(4 * MAX_AREAS),   // per area: colour × gain × level (linear add at the core level), a = onMaterial share
     areaK: f(4 * MAX_AREAS),     // per area: shape (0 column, 1 pool), falloff per background band, pool edge wobble, 1 / wobble cell px (0 = 1 / 9)
     areaLv: f(3),                // env.areaGlow.levels: share of the three levels
@@ -272,7 +272,7 @@ const PT_T = [0.635, 0.32, 0.15], PT_V = [1.1, 0.42, 0.15];
 /** constant GI behind the play plane = gi.sky × GI_FAR (env.gi.far): about the mean GI such layers get at rest */
 const GI_FAR = 0.55;
 /** env.bloom.land / landGain defaults: the share of the glow that lands on a surface as light on its material, and the
- *  gain on its (linear) albedo — a mid-tone material (≈ 0.25 linear) takes about the plain add (lut.glsl.js) */
+ *  gain on its (linear) albedo - a mid-tone material (≈ 0.25 linear) takes about the plain add (lut.glsl.js) */
 export const BLOOM_LAND = 0.85, BLOOM_LAND_GAIN = 4;
 
 /**
@@ -361,11 +361,11 @@ export function resolveEnv(env, E, ctx, W, H) {
   }
   // DARKNESS. env.dark dims everything that is not an analytic light on the play plane and foreground (the lights
   // restore light locally). It may change with where an actor stands, so it may only touch the play plane and the
-  // foreground: everything behind the play plane dims by the scene's CONSTANT darkness instead — env.darkFar, eased
+  // foreground: everything behind the play plane dims by the scene's CONSTANT darkness instead - env.darkFar, eased
   // here at env.darkFarRate per second (3.5: a change lifts the whole scene over about a second). Without
   // env.darkFar the background follows env.dark.
   // With a darkness MAP set (renderer.setDarkMap) env.dark is what a map value of 255 stands for and the composite
-  // dims every play-plane pixel by env.dark × map(world position) — the darkness of the place. The colours below are
+  // dims every play-plane pixel by env.dark × map(world position) - the darkness of the place. The colours below are
   // then dimmed by the map's MEAN darkness only for what cannot read the map (the GI's skylight: ctx.skyScale; lit
   // particles: fx.js); the composite gets the un-dimmed ones (E.ambNear0 …) and E.darkU.
   // env.darkGain multiplies the play-plane darkness, env.darkFarGain the background's (tuning knobs).
@@ -386,7 +386,7 @@ export function resolveEnv(env, E, ctx, W, H) {
   }
   E.darkFar = darkFar;
   const litFar = 1 - darkFar;
-  // darkness keeps a FLOOR on the play plane — the fill dims by darkAmbient × dark (default 0.6) while key and
+  // darkness keeps a FLOOR on the play plane - the fill dims by darkAmbient × dark (default 0.6) while key and
   // skylight dim by all of it, so a dark scene is dark with form left in it, not murk
   const darkAmb = Math.min(1, Math.max(0, num(env.darkAmbient, 0.6)));
   const litAmb = 1 - darkAmb * dkMean;
@@ -735,8 +735,8 @@ export function createRenderer(canvas, opts = {}) {
     if (fresh === 0) return;
     console.warn(`[renderer] ${fresh} light(s) sit INSIDE a play-plane occluder: ${names.join(', ')}${fresh > names.length ? `, +${fresh - names.length} more` : ''}. ` +
       `Blocked in every direction, such a light shows a hard star-shaped core and leaves the wall round it dark. Back walls, ` +
-      `panels and fixtures behind the actors take occ 0 — brush({ z: Z.WALL, occ: 0 }) before painting them (a parallax-1 layer ` +
-      `starts at occ 255) — or move the light out of the solid (stats.lightsInSolid counts them).`);
+      `panels and fixtures behind the actors take occ 0 - brush({ z: Z.WALL, occ: 0 }) before painting them (a parallax-1 layer ` +
+      `starts at occ 255) - or move the light out of the solid (stats.lightsInSolid counts them).`);
   }
   // AMBIENT CEILING: a fill (env.ambient.near) above half the key (the sun + the strongest light of the frame) leaves
   // under one stop between lit and shaded: flat light. stats.ambientCeiling = fill / key while it holds (0 = fine) is
@@ -775,7 +775,7 @@ export function createRenderer(canvas, opts = {}) {
   }
   let layerEpoch = 1;                        // bumped by everything that changes a baked pixel
   let frzEpoch = 1;                          // bumped by a setLayers() with FRESH layers only: the frozen light of a scene
-                                             // survives tile edits (updateLayerRect, re-sent arrays) — a few 8 px tiles
+                                             // survives tile edits (updateLayerRect, re-sent arrays) - a few 8 px tiles
                                              // change it by under 0.3 %, a re-freeze costs up to ~96 renders
   // static-scene detection: hashes of what fed the light scene last frame (geometry / radiance)
   const sig64 = new Float64Array(4), sigU = new Uint32Array(sig64.buffer);
@@ -841,7 +841,7 @@ export function createRenderer(canvas, opts = {}) {
   /** @type {WebGLTexture} */ let hdrTex;
 
   /**
-   * PassContext — one object, mutated every frame; what a light pass's render(ctx) reads:
+   * PassContext - one object, mutated every frame; what a light pass's render(ctx) reads:
    *   gl caps width height (buffer) viewWidth viewHeight pad · gAlbedo gAux (G-buffer textures) · scene (light scene:
    *   rgb emission, a occluder) · env (the LightEnv as given) · time dt frame · camera {x,y} (integer world px of
    *   buffer px (1,1)) cameraF (float) · quality · lights (this frame's lights in BUFFER px: x y color intensity radius
@@ -940,7 +940,7 @@ export function createRenderer(canvas, opts = {}) {
       if (typeof p.pass.setQuality === 'function') p.pass.setQuality(quality);
     } catch (e) {
       p.pass = null; p.failed = true;
-      console.warn(`[renderer] ${p.name} pass could not be created — using a neutral texture.`, e);
+      console.warn(`[renderer] ${p.name} pass could not be created - using a neutral texture.`, e);
     }
     resetState();
   }
@@ -1024,7 +1024,7 @@ export function createRenderer(canvas, opts = {}) {
   // fields of plain objects every frame would be garbage), and the build is started on the first frame after the
   // scene's layers are complete (the frame an app draws under a transition).
   //   * freezeLight(maxCameras) may return true = "not finished": it is then called again on the following frames
-  //     (FRZ_SLICE cameras each) and r.lightPending stays true — an app that holds a transition while lightPending
+  //     (FRZ_SLICE cameras each) and r.lightPending stays true - an app that holds a transition while lightPending
   //     gets the freeze spread over hidden frames instead of one long one;
   //   * r.freezeQuality is the tier the march uses (the current one);
   //   * after a finished freeze the shafts pass is asked to drop its scratch: pass.freezeRelease() if it exists.
@@ -1089,7 +1089,7 @@ export function createRenderer(canvas, opts = {}) {
   /**
    * @param {boolean} all  finish whatever is due now (no slicing, no wait)
    * @param {boolean} [busy]  this frame already carries a slice of the light freeze (or the caster freeze): no view of
-   *   the bake is added to it — a view is a second G-buffer and a full sky trace, and on the first frame of a scene it
+   *   the bake is added to it - a view is a second G-buffer and a full sky trace, and on the first frame of a scene it
    *   would come on top of the layer upload, the freeze and the first full GI trace (the worst frame of a
    *   transition). An app that holds its transition on `r.lightPending || r.skyPending` gets the views on hidden frames.
    */
@@ -1108,7 +1108,7 @@ export function createRenderer(canvas, opts = {}) {
       return;
     }
     const smx = /** @type {NonNullable<typeof skyMap>} */ (sm);
-    // a scene without sky light (closed: env.gi.sky black or absent) needs no map — nothing is baked until the sky
+    // a scene without sky light (closed: env.gi.sky black or absent) needs no map - nothing is baked until the sky
     // has a colour (the scene stamp is left alone, so the bake starts then)
     const gs = (env.gi || EMPTY).sky;
     if (!smx.building && !(gs && (gs[0] > 0 || gs[1] > 0 || gs[2] > 0))) { ctx.skyMap = null; stats.skyMap.ready = false; return; }
@@ -1130,7 +1130,7 @@ export function createRenderer(canvas, opts = {}) {
       }
     } else if (skyDirty[4] && skyN > 0 && skyCur >= skyN && (all || stats.frame - skyDirtyFrame >= SKY_WAIT)) {
       // tile edits: the WHOLE map again (the old one stays in use meanwhile), so the map is always the one a fresh
-      // load of the scene in this state would build — a rebuilt rectangle would leave ~0.3 % of the picture depending
+      // load of the scene in this state would build - a rebuilt rectangle would leave ~0.3 % of the picture depending
       // on the order of the edits
       skyDirty[4] = 0;
       if (smx.begin(skyGeo[0], skyGeo[1], skyGeo[2], skyGeo[3], null, true)) { skyCur = 0; skyPart = false; skyTier = quality; stats.skyMap.partial++; }
@@ -1177,7 +1177,7 @@ export function createRenderer(canvas, opts = {}) {
         }
       } catch (e) {
         ok = false;
-        console.warn('[renderer] sky map bake failed — the GI pass traces the sky per frame.', e);
+        console.warn('[renderer] sky map bake failed - the GI pass traces the sky per frame.', e);
       }
       E.gain[0] = g0; E.gain[1] = g1;
       E.camF[0] = savX; E.camF[1] = savY; E.camI[0] = savIX; E.camI[1] = savIY;
@@ -1206,9 +1206,9 @@ export function createRenderer(canvas, opts = {}) {
     gbuffer = createGBufferPass(gl, caps, bufSize);
     extract = createExtractPass(gl, caps, bufSize);
     extractWide = null;                  // guard-band scene: created by the first frame that needs it
-    // the scene's sky map: its GPU objects went with a lost context — a new one, built again by skyStep()
+    // the scene's sky map: its GPU objects went with a lost context - a new one, built again by skyStep()
     skyMap = null;
-    try { skyMap = createSkyMap(gl, caps, bufSize, { pad: PAD }); } catch (e) { console.warn('[renderer] sky map unavailable — the GI pass traces the sky per frame.', e); }
+    try { skyMap = createSkyMap(gl, caps, bufSize, { pad: PAD }); } catch (e) { console.warn('[renderer] sky map unavailable - the GI pass traces the sky per frame.', e); }
     skyEpochSeen = -1; skyN = 0; skyCur = 0; skyFirst = false; skyPart = false; skyDirty[4] = 0; ctx.skyMap = null;
     composite = createCompositePass(gl, caps, bufSize);
     grade = createGradePass(gl, caps, bufSize);
@@ -1225,7 +1225,7 @@ export function createRenderer(canvas, opts = {}) {
     timer = opts.gpuTiming && caps.timerExt ? createGpuTimer(gl, caps) : null;
     stats.gpuMs = timer ? timer.results : null;
     // after a context restore the list still names layers whose arrays their owner released: they are skipped
-    // quietly here — r.onContextRestored re-bakes and sends the scene again
+    // quietly here - r.onContextRestored re-bakes and sends the scene again
     const quiet = typeof r.onContextRestored === 'function';
     gbuffer.setLayers(layerSrc, quiet ? { ...(layerOpts || EMPTY), restore: true } : layerOpts);
     E.cls = gbuffer.classes; frzSig = -1; frzEpoch++; E.frz[2] = 0; E.frzTex = null;
@@ -1378,7 +1378,7 @@ export function createRenderer(canvas, opts = {}) {
       }
     } catch (e) {
       ok = false;
-      console.warn('[renderer] light freeze failed — the shafts pass runs per frame.', e);
+      console.warn('[renderer] light freeze failed - the shafts pass runs per frame.', e);
     }
     E.camF[0] = savX; E.camF[1] = savY; E.camI[0] = savIX; E.camI[1] = savIY;
     ctx.quality = quality;
@@ -1396,12 +1396,12 @@ export function createRenderer(canvas, opts = {}) {
   // The play plane is one rigid layer, so what shades it is a property of the scene, not of the view: the sun pass
   // marches the scene's own casters in a world-space mask of the play layer (passes/sun.js setCasterMap). The mask is
   // (re)built here from the layer's CPU arrays whenever a baked pixel changed (new scene, an edited tile:
-  // layerEpoch) — one pass over the layer (≈ 1 ms for a 1920×360 layer), no camera loop, the frozen light is kept.
+  // layerEpoch) - one pass over the layer (≈ 1 ms for a 1920×360 layer), no camera loop, the frozen light is kept.
   //   * BY RECT. A tile edit that came through updateLayerRect() rewrites and re-uploads only that rectangle of the
   //     mask (castNote records it; sun.js updateCasterMap re-dilates under a scissor). The whole layer is walked again
   //     only for a new scene, a re-sent layer set or more than CAST_DIRTY_MAX rectangles between two frames.
-  //   * OBJECT SOLIDS. r.setCasterRects(rects, count) — static solids that objects own (a gate, a hatch, a breakable
-  //     wall) as x, y, w, h in world px — are stamped into the same mask, so they shade whether or not they are on
+  //   * OBJECT SOLIDS. r.setCasterRects(rects, count) - static solids that objects own (a gate, a hatch, a breakable
+  //     wall) as x, y, w, h in world px - are stamped into the same mask, so they shade whether or not they are on
   //     screen (a solid that scrolls out of view would otherwise stop shading).
   let castEpoch = -1;
   /** @type {Uint8Array|null} */ let castMask = null;
@@ -1489,7 +1489,7 @@ export function createRenderer(canvas, opts = {}) {
         if (objDirty) for (let k = 0; k < objN; k++) pass.updateCasterMap(m, w, objRects[k * 4], objRects[k * 4 + 1], objRects[k * 4 + 2], objRects[k * 4 + 3]);
       }
     } catch (e) {
-      console.warn('[renderer] world-space shadow mask failed — the sun pass marches the screen.', e);
+      console.warn('[renderer] world-space shadow mask failed - the sun pass marches the screen.', e);
       try { pass.setCasterMap(null); } catch { /* ignore */ }
       castRef = null;
     }
@@ -1505,7 +1505,7 @@ export function createRenderer(canvas, opts = {}) {
   const P_GBUFFER = 0, P_EXTRACT = 1, P_SUN = 2, P_GI = 3, P_SHAFTS = 4, P_COMPOSITE = 5, P_FX = 6, P_BLOOM = 7, P_LUT = 8, P_UI = 9, P_PRESENT = 10;
   const PT = new Float64Array(PASS.length);
   // The submit timings are SAMPLED: every `profEvery`-th frame (16). The 23 performance.now() results and 12 double
-  // stores of a profiled frame are about 2 KB of garbage — more than all the passes together make.
+  // stores of a profiled frame are about 2 KB of garbage - more than all the passes together make.
   let profNow = false, profEvery = 16;
   function passBegin(/** @type {number} */ i) {
     if (timer) timer.begin(PASS[i]);
@@ -1539,7 +1539,7 @@ export function createRenderer(canvas, opts = {}) {
     } catch (e) {
       p.failed = true;
       refreshPassesOff();
-      console.warn(`[renderer] ${p.name} pass failed — disabled, using a neutral texture.`, e);
+      console.warn(`[renderer] ${p.name} pass failed - disabled, using a neutral texture.`, e);
     }
     resetState();
     return out;
@@ -1621,7 +1621,7 @@ export function createRenderer(canvas, opts = {}) {
         return grade.renderDebug('linear', tex.gAlbedo, tex.gAux, t, cls, view === 'haze' ? 2 : 1, out);
       }
       default:
-        if (!warnedViews.has(view)) { warnedViews.add(view); console.warn(`[renderer] unknown debugView "${view}" — showing final`); }
+        if (!warnedViews.has(view)) { warnedViews.add(view); console.warn(`[renderer] unknown debugView "${view}" - showing final`); }
         return grade.render(hdrTex, bloomTex, tex.gAux, E, cls, true, out, tex.gAlbedo);
     }
   }
@@ -1708,7 +1708,7 @@ export function createRenderer(canvas, opts = {}) {
       }
       // the same pixel arrays again = the scene was edited in place (a tile erased): not a new scene.
       // What is remembered for that test must not keep a released layer alive: the albedo ARRAY only of a layer the
-      // caller wants kept (`keep`, default all), the layer OBJECT of every other one — its owner may drop the arrays
+      // caller wants kept (`keep`, default all), the layer OBJECT of every other one - its owner may drop the arrays
       // after the upload
       const keepNames = o && o.keep ? o.keep : null;
       let fresh = layerSrc.length !== layerRefs.length;
@@ -1732,7 +1732,7 @@ export function createRenderer(canvas, opts = {}) {
     /** layer chunks not on the GPU yet (uploads are synchronous: 0) */
     get layersPending() { return lost ? 0 : gbuffer.pending; },
     /** numbers of the last setLayers(): { layers, chunks, bytes (on the GPU), fullBytes (if nothing were
-     *  skipped), reused / created (textures), uploads, rectUploads } — passes/gbuffer.js */
+     *  skipped), reused / created (textures), uploads, rectUploads } - passes/gbuffer.js */
     get layerStats() { return gbuffer.stats; },
 
     /**
@@ -1772,7 +1772,7 @@ export function createRenderer(canvas, opts = {}) {
      * darkness, 255 = `env.dark` in full. The composite reads it bilinearly at each play-plane / foreground pixel's
      * WORLD position, so darkness stays with the place; the layers behind the play plane keep the constant
      * `env.darkFar`. The array is NOT copied: keep it, mutate it in place (easing; feather zone borders over 2–8
-     * tiles) and call this again — the texture is re-uploaded on the next frame. While no map is set the scalar
+     * tiles) and call this again - the texture is re-uploaded on the next frame. While no map is set the scalar
      * `env.dark` dims the whole play plane. The map belongs to its scene: replace it or call clearDarkMap() when the
      * scene changes.
      * @param {number} cols @param {number} rows @param {Uint8Array} data at least cols × rows bytes
@@ -1850,7 +1850,7 @@ export function createRenderer(canvas, opts = {}) {
     /**
      * Inject a light for this frame (world px; colour LINEAR rgb). Every light feeds the GI (a small HDR disc in the
      * light scene: fluence ≈ intensity at radius/9, a 1/d tail). `kind` adds an analytic surface term (composite):
-     *   'plain' (0, default)  GI only — and a pool of light on surfaces in a dark scene (env.lights.pool.k > 0)
+     *   'plain' (0, default)  GI only - and a pool of light on surfaces in a dark scene (env.lights.pool.k > 0)
      *   'point' (1)           stylised point light: falloff through env.lights.steps, occluded by play-plane solids,
      *                         arrives over env.lights.arrive ticks, feeds env.bloom.glow; keep ≤ ~8 pool-sized ones per view
      *   'spark' (2)           a small carried light (env.lights.spark): flat levels, weak on the HERO band (its carrier)
@@ -1938,7 +1938,7 @@ export function createRenderer(canvas, opts = {}) {
       // into a target that is `g` px larger on every side; the light scene is extracted from
       // that and its centre copied into the BUF-sized ctx.scene every other pass reads.
       const giOn = !!foreign.gi.pass && !foreign.gi.failed && !passOff.has('gi');
-      // (the pass says which tiers read the wide scene — 'high' only)
+      // (the pass says which tiers read the wide scene - 'high' only)
       const g = giOn && quality !== 'low' && (typeof foreign.gi.pass.wantsGuard !== 'function' || foreign.gi.pass.wantsGuard(quality)) ? guard : 0;
       let discs = 0;
       if (g > 0) {
@@ -1962,7 +1962,7 @@ export function createRenderer(canvas, opts = {}) {
       }
       passEnd(P_EXTRACT);
 
-      // What fed the light scene, folded into two hashes — geometry (camera, layer scroll, baked
+      // What fed the light scene, folded into two hashes - geometry (camera, layer scroll, baked
       // pixels, every Batch instance, light positions, gains) and radiance (light colours). The
       // GI pass keeps its distance field while the first repeats and, once the second repeats
       // too, converges and then returns its finished texture without any GPU work (pause, menus).
@@ -2007,7 +2007,7 @@ export function createRenderer(canvas, opts = {}) {
       // shafts: frozen per scene (freezeLight); the per-frame screen-space march only runs where nothing is frozen
       passBegin(P_SHAFTS);
       const frozenOn = E.frz[2] > 0.5 && !!E.frzTex && !passOff.has('shafts');
-      // in a scene that CAN be frozen (a far layer exists, float targets) the per-frame march is not a fallback — it
+      // in a scene that CAN be frozen (a far layer exists, float targets) the per-frame march is not a fallback - it
       // re-forms with the camera. Without a frozen texture such a scene gets no shaft light for that frame; only the
       // debug flag (opts.shaftMarch / r.shaftMarch) lets it run.
       const sPass = foreign.shafts.pass;
@@ -2035,7 +2035,7 @@ export function createRenderer(canvas, opts = {}) {
 
       // 6 bloom
       passBegin(P_BLOOM);
-      // ('low' keeps the bloom — it is the tier's only glow around emissive pixels and costs under 0.1 ms;
+      // ('low' keeps the bloom - it is the tier's only glow around emissive pixels and costs under 0.1 ms;
       //  `lowBloom = false` drops it for A/B)
       bloomTex = quality === 'low' && !lowBloom ? black : runForeign(foreign.bloom, hdrTex);
       passEnd(P_BLOOM);
@@ -2104,7 +2104,7 @@ export function createRenderer(canvas, opts = {}) {
      */
     captureDataURL(view, scale = 1) {
       // the path of every capture script: the picture must depend on the frame's content only, so the frame is
-      // rendered again until its light has converged — once per submitted frame, whatever number of views is
+      // rendered again until its light has converged - once per submitted frame, whatever number of views is
       // captured from it (r.captureSettle = false: raw frame).
       if (r.captureSettle && !settled && !lost && rendered && !gl.isContextLost()) r.settle();
       return captureToDataURL(r.capture(view), scale, cap2d || (cap2d = document.createElement('canvas')));
@@ -2118,7 +2118,7 @@ export function createRenderer(canvas, opts = {}) {
 
     /**
      * AUTO light quality: the renderer keeps choosing the tier from the sustained frame time of the displayed
-     * frames — rules in ./governor.js. The default tier is HIGH; AUTO is what an app's "auto quality" setting
+     * frames - rules in ./governor.js. The default tier is HIGH; AUTO is what an app's "auto quality" setting
      * should switch on.
      * @param {boolean | { floor?: 'low'|'med'|'high', ceil?: 'low'|'med'|'high', slowMs?: number,
      *                     windowFrames?: number, windowMs?: number, downWindows?: number, upAfterMs?: number }} o
@@ -2130,7 +2130,7 @@ export function createRenderer(canvas, opts = {}) {
       if (!o) { gov.set(false); return; }
       gov.set(o, performance.now());
       const i = TIER_ORDER.indexOf(quality);
-      // a CPU rasteriser (gl.js caps.software) is not measured: AUTO starts on its floor there — one frame of 'high'
+      // a CPU rasteriser (gl.js caps.software) is not measured: AUTO starts on its floor there - one frame of 'high'
       // takes ~1 s on a software renderer, so no rule that watches frames can be on 'low' within 5 s. The governor
       // stays on (a step up is only ever tried after 20 s of good frames).
       if (caps && caps.software && i > gov.floorIndex) governorTier(TIER_ORDER[gov.floorIndex], 'software');
@@ -2166,11 +2166,11 @@ export function createRenderer(canvas, opts = {}) {
       skyStep(true);
       return !!ctx.skyMap;
     },
-    /** A/B: false = no sky map — the GI pass traces the sky per frame from the screen (not rigid; opts.skyMap) */
+    /** A/B: false = no sky map - the GI pass traces the sky per frame from the screen (not rigid; opts.skyMap) */
     get skyMapEnabled() { return skyOn; },
     set skyMapEnabled(v) { skyOn = !!v; skyEpochSeen = -1; prevGeo = -1; prevRad = -1; settled = false; },
     /** Scroll classes of the uploaded layers for tools: [{ name, z, px, py, x, y, w, h, cls, kind }] far → near
-     *  (passes/gbuffer.js scrollClasses; allocates — not for the frame loop) */
+     *  (passes/gbuffer.js scrollClasses; allocates - not for the frame loop) */
     get scrollClasses() { return lost || !gbuffer ? [] : gbuffer.scrollClasses(); },
     /** true while the scene's light freeze is still being built: hold a transition (see runFreeze) */
     get lightPending() {
@@ -2217,7 +2217,7 @@ export function createRenderer(canvas, opts = {}) {
       if (isOn === wasOn) return true;
       prevGeo = -1; prevRad = -1; settled = false;
       // a freeze attempted while the shafts pass was off left the scene without frozen light and the signature
-      // already taken — a real toggle of the pass re-freezes on the next frame
+      // already taken - a real toggle of the pass re-freezes on the next frame
       if (name === 'shafts') { frzSig = -1; E.frz[2] = 0; }
       if (name === 'gi') skyEpochSeen = -1;            // the sky map is baked by the GI pass: build it again
       refreshPassesOff();
@@ -2239,8 +2239,8 @@ export function createRenderer(canvas, opts = {}) {
     /**
      * GPU cost per light pass in ms. The frame last submitted is rendered again and again:
      * `frames` back-to-back frames per configuration, each run closed by a readPixels of the
-     * canvas (the only way to wait for the GPU in WebGL). Configurations — everything on, each
-     * lighting pass off in turn, all of them off — are interleaved over `rounds` rounds and the
+     * canvas (the only way to wait for the GPU in WebGL). Configurations - everything on, each
+     * lighting pass off in turn, all of them off - are interleaved over `rounds` rounds and the
      * minimum per configuration is kept, so drift and load spikes cancel. Blocks for roughly
      * frames × rounds × 6 × frame time. Pause the app's loop first.
      * @param {{ frames?: number, rounds?: number }} [o]
@@ -2277,14 +2277,14 @@ export function createRenderer(canvas, opts = {}) {
     },
 
     /**
-     * Pick the quality tier for this machine: the highest tier whose frame —
-     * `frames` back-to-back frames of the content last submitted, closed by a readPixels — stays
+     * Pick the quality tier for this machine: the highest tier whose frame -
+     * `frames` back-to-back frames of the content last submitted, closed by a readPixels - stays
      * under `budgetMs`. Tiers are tried from the top; the first that fits wins; if none does the
      * last one is taken. Call it with a representative frame on screen (a real scene, not a title card)
      * and the loop paused or between two frames.
      * What it reads: the SUSTAINED cost. Per tier one burst is thrown away (the first frames of a
      * tier compile programs, allocate targets and wake the GPU: they read 1.5–2.5× the steady cost), then up to
-     * three bursts of `frames` (24) frames are timed `gapMs` (60) apart and the FASTEST counts — other load on
+     * three bursts of `frames` (24) frames are timed `gapMs` (60) apart and the FASTEST counts - other load on
      * the machine only ever adds time. About 0.3 s per tier tried.
      * `auto: true` also starts AUTO (setAutoQuality) bounded by the first and last entry of `tiers`: the pick is
      * then only the starting point and the tier keeps following the real frame time.
@@ -2308,7 +2308,7 @@ export function createRenderer(canvas, opts = {}) {
       try {
         for (const q of soft ? [] : tiers) {
           applyTier(q);
-          // one frame first: a tier that is hopeless here — six budgets for a single frame — is not worth six more
+          // one frame first: a tier that is hopeless here - six budgets for a single frame - is not worth six more
           // frames of it
           r._frame(); syncGPU();
           const p0 = performance.now();
@@ -2381,8 +2381,8 @@ export function createRenderer(canvas, opts = {}) {
     /**
      * Build + upload a palette LUT ahead of time (avoids a hitch on first use).
      * With `{ async: true }` the 64³ LUT is built in slices of `sliceMs` (default 4) between
-     * other tasks and uploaded when done: call it as soon as the palette is known — before the
-     * scene bake — and the first frame no longer waits for a 35–70 ms build. A frame
+     * other tasks and uploaded when done: call it as soon as the palette is known - before the
+     * scene bake - and the first frame no longer waits for a 35–70 ms build. A frame
      * that needs the palette earlier just finishes the build on the spot.
      * @param {string|ArrayLike<number>} palette registered name or colour array
      * @param {{ async?: boolean, sliceMs?: number }} [o]

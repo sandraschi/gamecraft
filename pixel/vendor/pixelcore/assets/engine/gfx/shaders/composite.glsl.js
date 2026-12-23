@@ -15,7 +15,7 @@
 //              with env.sun.farShadow set, × mix(1, farShadow, occ byte): key shade baked into the layer
 //              (paint/surface.js castKeyShade / paintKeyShade)
 // sunN         face + sunWrap · dot(n, toLight)         (sun.face 1 = default: flat normals → 1; face < 1: a
-//              camera-facing px gets `face` of the key, a facet tilted away face·nz — tops lit, faces in half light)
+//              camera-facing px gets `face` of the key, a facet tilted away face·nz - tops lit, faces in half light)
 // giDepth(z)   1 on the play plane (z ≤ WALL), exp(-(z-WALL)·depthFalloff·3) behind it
 // giN          1 + giNormal · conf · dot(n, lightDir)   lightDir = GI direction texture when the GI pass provides one,
 //              else the gradient of the fluence (toward brighter light)
@@ -40,10 +40,10 @@
 // composite.js gathers ≤ MAX_POINTS per view, POINT_BUDGET of them in full, the rest fading by rank):
 //   u   = e^(−d / (falloff·radius)) · vis · N                d = px to the light in the pool's shape (d.y / aspect),
 //                                                            cut at cutoff·radius
-//         SOFT lights (addLight soft): u = T.y · (1 + s²/h²)^−1.5, s = d / D — a lamp standing in front of the
+//         SOFT lights (addLight soft): u = T.y · (1 + s²/h²)^−1.5, s = d / D - a lamp standing in front of the
 //         surface: flat on top, no core, peaks at the second step and still reaches as far
 //   penumbra (env.lights.penumbra > 0, point / glow kinds): vis = mean of three marches, to the light and to its edges
-//         ± penumbra × d across the ray — a shadow edge with half tones that widen away from the solid
+//         ± penumbra × d across the ray - a shadow edge with half tones that widen away from the solid
 //   vis = e^(−own/soakOwn) · e^(−max(other − free, 0)/soakOther): a march through the play-plane solids (scene.a)
 //         from the pixel to the light in `stride` px steps. `own` = the receiver's own body (light soaks a few px into
 //         the face of the solid the light stands on), `other` = any other solid on the way (a ledge shades what is
@@ -52,7 +52,7 @@
 //         at fade·steps[2][0], then optionally resolves to `levels` flat levels (0 = smooth; −1 = three hard steps).
 //   kind 'point' (u_ptCol.a > 0): smooth falloff with a world-anchored dither seam and a world-fixed WOBBLE noise that
 //         bends the falloff contours (circles snapped to a palette read as CG; irregular patches read as light).
-//   kind 'spark' (u_ptCol.a < 0): a small carried light — its own gain/reach (env.lights.spark), flat levels so a
+//   kind 'spark' (u_ptCol.a < 0): a small carried light - its own gain/reach (env.lights.spark), flat levels so a
 //         moving pool changes pixels only at its ring edges, weak on the HERO band's own pixels (its carrier).
 //   'plain' lights as POOLS (u_ptCol.a == 0): in a dark scene, k × darkness of the receiving pixel; own levels,
 //         dither and wobble (env.lights.pool), normal strength pool.normal.
@@ -62,13 +62,13 @@
 //   scene a character keeps the tones that separate its parts.
 //
 // TOE: env.toe is the darkest tone a lit pixel can have. Two shapes:
-//   env.toe = [r, g, b]      soft maximum — every tone under the toe lands on it (they merge)
-//   env.toe = [r, g, b, K]   fading lift (K ≥ 1.5): toe · e^(−l / (K·toe)) is added — black lands on the toe and the
+//   env.toe = [r, g, b]      soft maximum - every tone under the toe lands on it (they merge)
+//   env.toe = [r, g, b, K]   fading lift (K ≥ 1.5): toe · e^(−l / (K·toe)) is added - black lands on the toe and the
 //                            tones under it keep 1 − 1/K of their separation
 //   env.toeAlbedo [gain, ref, low] scales the toe by 1 + gain × clamp(albedo luma / ref − 1, low, 1): dark keeps
 //   black-on-black form (a lighter material lands one palette step above a darker one).
 //
-// AREA GLOW: env.areas[] = { x, y, w, h } world points (a glowing pit, a fire, an opening) — behind the play plane
+// AREA GLOW: env.areas[] = { x, y, w, h } world points (a glowing pit, a fire, an opening) - behind the play plane
 //   (z ≥ Z_AIR: back wall, background layers, sky) every pixel adds three flat levels of env.areaGlow.color shaped as
 //   three nested tapering columns rising from the point, evaluated at the pixel's OWN LAYER position (the point's place
 //   on that layer = where it lines up with the play plane at the point's home camera). Rigid on every layer.
@@ -99,26 +99,26 @@
 //   keeps its value). rim.fg 'all': a foreground px also takes it where the neighbour is the play plane.
 //   Without the line = albedo × rim only, dithered, free to bloom. The framing
 //   band (env.frame) follows the same rule: a rim-line px there is undithered too (alpha 1).
-//   PLANE (rim.plane: true — the rim to ask for): the rim is a LIT PLANE of a big mass, not an outline round everything.
+//   PLANE (rim.plane: true - the rim to ask for): the rim is a LIT PLANE of a big mass, not an outline round everything.
 //   The two px axes are tested apart: an edge that faces the light along x (a side) is round(rim.width × |light.x|) px
-//   wide, one that faces it along y (a top) round(rim.width × |light.y|) — up to width (default 2) where the edge
+//   wide, one that faces it along y (a top) round(rim.width × |light.y|) - up to width (default 2) where the edge
 //   faces the key squarely, 1 px where it only grazes it, none on the far side. A px takes it only when its mass is at
 //   least rim.minThick px (default 10) both INTO the mass and ALONG the edge, so a post, a pole, a crate lip, a rope, a
 //   net, a blade of grass keep their own colour, and the rim runs on under them along the mass they stand on (the
-//   width is asked on the px's own row and on the row minThick px in: where two thin members cross — a strand or a
-//   post under a bar — neither is a mass). The
+//   width is asked on the px's own row and on the row minThick px in: where two thin members cross - a strand or a
+//   post under a bar - neither is a mass). The
 //   foreground takes none unless rim.fg is given (true, or 'all'). It has the line's qualities: rim.solid of it is the
 //   light's own colour (default 0.3 here), never dithered, held under the bloom threshold unless rim.bloom.
 //
 // BAKED KEY SHADE AND WHAT COMES AFTER IT (env.sun.farShadow on; a background px whose occ byte is s = 0..1 deep in
 //   shade, non-emissive): the haze, the shafts and the area pools are all added AFTER the key, so on their own they
-//   lift a baked shade back to the plane's mid value. env.fog.keepShade k: the px takes the haze × (1 − k·s) — a door
+//   lift a baked shade back to the plane's mid value. env.fog.keepShade k: the px takes the haze × (1 − k·s) - a door
 //   void, the lee of a far mass keep their dark under a daylight haze. env.sun.farShadowAir a: it takes shafts and
 //   area glow × mix(1, a, s) (default 1 = all of it). Functions of the layer's own
 //   px: rigid.
 //
 // FOG PER LAYER (env.fog.layers.bg1 / bg2 / bg3): a background band's own density (or its fog share outright) and its
-//   own flat fog colour replace the one curve on that band — constants of the layer.
+//   own flat fog colour replace the one curve on that band - constants of the layer.
 //
 // u_mode: 0 normal · 1 fog only · 2 light only (incl. point lights) · 3 air light as composited (frozen shafts × depth
 //         weight + area glow; the 'shafts' debug view shows the pass's texture, which in a scrolling scene is the
@@ -126,11 +126,11 @@
 //
 // RIGID BACKGROUND (on when the scene has a far background layer, u_giFar.a = 1). Behind the play plane nothing may
 // be recomputed from the screen, or it re-forms while the layers scroll past each other:
-//   shafts   the FROZEN light of the scene (renderer.js freezeLight, shafts.js FROZEN LIGHT): every pixel — sky, far
-//            layers, nearer layers, back walls — reads the band of its OWN scroll layer at its own layer position (the
+//   shafts   the FROZEN light of the scene (renderer.js freezeLight, shafts.js FROZEN LIGHT): every pixel - sky, far
+//            layers, nearer layers, back walls - reads the band of its OWN scroll layer at its own layer position (the
 //            light that layer pixel has over all cameras that show it), and the beam pattern / levels are evaluated at
 //            that same layer position. On each layer the light is a fixed picture in the layer's own pixels.
-//            (env.shafts.overlay 'far': every layer reads the far layer's band instead — one overlay that slides over
+//            (env.shafts.overlay 'far': every layer reads the far layer's band instead - one overlay that slides over
 //            the nearer layers; NOT rigid, a known-bad mode for checking the rigid test.)
 //   far sun  follows the frozen shaft amount
 //   gi       the constant u_giFar instead of the GI texture (play-plane lights and emitters do not paint patches that
@@ -141,7 +141,7 @@
 //            constant darkness only (u_*F, fog, shaft / sky gain, giFar: renderer.js resolveEnv, env.darkFar)
 //
 // DARKNESS MAP (renderer.setDarkMap). Darkness belongs to the PLACE: with a map set, a play-plane or foreground pixel is
-// dimmed by  dk = env.dark × map(world position)  — one R8 texel per tile in world space, read bilinearly at the
+// dimmed by  dk = env.dark × map(world position)  - one R8 texel per tile in world space, read bilinearly at the
 // pixel's WORLD position, so nothing on the play plane re-tones when the camera or an actor moves: the fill dims by
 // darkAmbient × dk, the key by dk, and the skylight share of the GI is re-scaled from the scene's one sky scale
 // (u_dark.z, what the GI pass traced with) to 1 − dk:
@@ -150,7 +150,7 @@
 // plane never read the map (their darkness is the constant env.darkFar).
 //
 // Further terms (each a function of the pixel's own layer or world position, so rigid):
-//   * SKY LEVELS: env.sky.glow.levels > 0 — the well of the sky is rebuilt here from the numbers the sky pass uses
+//   * SKY LEVELS: env.sky.glow.levels > 0 - the well of the sky is rebuilt here from the numbers the sky pass uses
 //     (home view of the far layer), with an elliptical radius (glow.radiusY) and resolved to that many flat levels;
 //     level edges are an ordered dither anchored in the sky's own layer, glow.dither wide. glow.ramp = the linear
 //     colour of each level, else base + colour × level. Only the sky pass's OWN px are rebuilt: a sky px whose albedo
@@ -396,7 +396,7 @@ vec3 pointLight(vec2 p, vec2 n, bool solid, bool carrier) {
     vec4 col = u_ptCol[i];
     float u;
     if (ex.y > 0.5) {
-      // soft: NO CORE — the light of a lamp that stands a little IN FRONT of the surface (height h): flat on top,
+      // soft: NO CORE - the light of a lamp that stands a little IN FRONT of the surface (height h): flat on top,
       // peaks at the SECOND step, a long gentle tail, u' = T.y · (1 + (s / h)²)^−1.5 with s = d / D, D = −ln(T.z) ·
       // falloff (where the plain falloff reaches the third step) and h chosen so u' = T.z at s = 1. The light's own
       // position is no brighter than the plateau round it: a light can stand ON a wall or land on a floor
@@ -424,8 +424,8 @@ vec3 pointLight(vec2 p, vec2 n, bool solid, bool carrier) {
     float v = pointValue(u);
     if (col.a < 0.0 && carrier) v *= u_ptQ.z;
     if (col.a > 0.0) {
-      // a point light: the smooth falloff is dithered in WORLD space — where the palette would draw a closed contour
-      // arc on a bare surface it draws an ordered-dither seam that stays on the surface — and bent by the wobble
+      // a point light: the smooth falloff is dithered in WORLD space - where the palette would draw a closed contour
+      // arc on a bare surface it draws an ordered-dither seam that stays on the surface - and bent by the wobble
       v *= 1.0 + (g_dith - 0.5) * u_ptDith.x + g_wob * u_ptW.x;
     } else {
       // a spark MOVES: flat levels, so the moving pool changes pixels at two or three ring edges instead of along every
@@ -606,7 +606,7 @@ void main() {
   int cls = scrollClass(zb);
   vec2 lp = vec2(px + u_clsScroll[cls]), homeCam;
   vec2 hv = homeView(lp, u_clsPar[cls], u_camRange, homeCam);
-  // frozen light: read in the pixel's own layer (rigid on every layer), or — overlay mode — in one layer's
+  // frozen light: read in the pixel's own layer (rigid on every layer), or - overlay mode - in one layer's
   // space for every pixel
   int lc = u_frzCls >= 0 ? u_frzCls : cls;
   float shAmt;
@@ -684,7 +684,7 @@ void main() {
     if (z > Z_BG_START && u_ambL[li].a > 0.5) L = u_ambL[li].rgb;
   }
   L *= 1.0 - u_dark.y * dk;                                 // the fill keeps a floor in the dark (darkAmbient)
-  // ambient.form: the fill comes from the sky, so a facet that faces up gets more of it and one that faces down less —
+  // ambient.form: the fill comes from the sky, so a facet that faces up gets more of it and one that faces down less -
   // the form a mass keeps where no key reaches it (in shade, behind the play plane where the GI is one constant)
   if (u_far2.z > 0.0 && nl > 0.001) L *= max(1.0 - u_far2.z * n.y, 0.0);
   // baked contact / crevice occlusion dims the fill, and the key less (env.occlusion)
@@ -701,7 +701,7 @@ void main() {
   // occ byte is its GI level, never shade
   float shade = behind && u_far2.x > 0.5 && aux.g <= 0.0 ? alb.a : 0.0;
   // sun.face < 1: a camera-facing px gets that share of the key, a facet tilted toward the light more, one rolling away
-  // less (its face share × nz) — high suns light tops and ledges, faces stay in half light (face 1 = 1 + wrap·N·L)
+  // less (its face share × nz) - high suns light tops and ledges, faces stay in half light (face 1 = 1 + wrap·N·L)
   float face = u_sun.w < 0.999 ? mix(1.0, sqrt(max(1.0 - nl, 0.0)), 1.0 - u_sun.w) * u_sun.w : 1.0;
   float sunN = clamp(face + u_sun.z * dot(n, u_sun.xy), 0.0, 2.0);
   vec3 sunK = (behind ? u_sunColorF : u_sunColor) * (sunVis * fgW * (1.0 - dk) * aoKey);
@@ -766,7 +766,7 @@ void main() {
   if (u_toe.a > 0.5) {
     float tl = max(max(u_toe.r, u_toe.g), u_toe.b), ml = max(max(lit.r, lit.g), lit.b);
     // u_toe.a = 1: soft maximum (the darks all land ON the toe). u_toe.a = 1 + K (K ≥ 1.5): the lift fades as
-    // e^(−l / (K·toe)) — slope 1 − 1/K at black, so tones darker than the toe keep most of their separation.
+    // e^(−l / (K·toe)) - slope 1 − 1/K at black, so tones darker than the toe keep most of their separation.
     // toeAlbedo: the lift is scaled by the albedo, its shape is not
     float tk = u_toe2.x > 0.0 ? 1.0 + u_toe2.x * clamp(luma(albedo) * u_toe2.y - 1.0, u_toe2.w, 1.0) : 1.0;
     lit += u_toe.rgb * (tk * (u_toe.a > 1.5 ? exp(-ml / ((u_toe.a - 1.0) * max(tl, 1.0e-5))) : (sqrt(ml * ml + tl * tl) - ml) / max(tl, 1.0e-5)));
@@ -822,7 +822,7 @@ void main() {
   // warm and lighter instead of going to the fog's grey
   if (u_far2.w > 0.0 && f > 0.0) fogCol *= mix(vec3(1.0), clamp(albedo / max(luma(albedo), 1.0e-3), vec3(0.0), vec3(2.5)), u_far2.w);
   vec3 c = mix(lit, fogCol, f);
-  // fog.form: the fog veils the body but keeps this share of the key's modelling (lit ledges, shaded flanks) — a
+  // fog.form: the fog veils the body but keeps this share of the key's modelling (lit ledges, shaded flanks) - a
   // function of the pixel's own normal and depth, so it stays rigid
   if (u_far.w > 0.0 && f > 0.0 && !munlit) c = max(c + albedo * sunMod * (f * u_far.w), vec3(0.0));
 

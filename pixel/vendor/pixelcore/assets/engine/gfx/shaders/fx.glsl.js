@@ -1,14 +1,14 @@
 // @ts-check
 // FX pass shaders: blended world-space primitives drawn into hdr after the composite.
 // Premultiplied output with blendFunc(ONE, ONE_MINUS_SRC_ALPHA): 'alpha' sprites write
-// (rgb·a, a), 'add' sprites write (rgb·a, 0) — both blend modes in one ordered draw call.
+// (rgb·a, a), 'add' sprites write (rgb·a, 0) - both blend modes in one ordered draw call.
 //
 // VEIL (types 6 / 7): a soft volume (mist, steam, smoke, dust, a light curtain) as a DENSITY field = shape falloff ×
 // 3-octave value noise sampled in the px's LAYER position (world px − camI + floor(camF · parallax)), resolved to a
-// few FLAT levels whose seams are an ordered dither in that same layer position — so it reads soft, survives the
+// few FLAT levels whose seams are an ordered dither in that same layer position - so it reads soft, survives the
 // palette snap as a few clean steps, and never crawls when the camera moves. An optional lit side (density
 // gradient toward a light direction) brightens the edge that faces the light by `shade`.
-// STREAK (type 8): a broken reflection streak (down by default; g1.x = 1 right, 2 up, 3 left) — rows (rowH px) of a dash that narrows and breaks up with
+// STREAK (type 8): a broken reflection streak (down by default; g1.x = 1 right, 2 up, 3 left) - rows (rowH px) of a dash that narrows and breaks up with
 // distance from its root; each row's on/off, width and x jitter come from hash(row, seed, phase), so a new phase
 // (a whole number: a step of the shimmer) redraws the breaks without moving the streak.
 // SHIMMER (type 10): reads the frame copy (u_scene) at the px shifted sideways by whole px; rows (and cells along
@@ -36,7 +36,7 @@ export const FX_GLOW = 0;   // g0 = cx, cy, radius, falloff
 export const FX_RECT = 1;   // g0 = x0, y0, x1, y1
 export const FX_LINE = 2;   // g0 = ax, ay, bx, by   g1.x = radius (0 → 1 px thin line)
 export const FX_DISC = 3;   // g0 = cx, cy, r
-export const FX_TRI = 4;    // g0 = ax, ay, bx, by   g1.zw = cx, cy — rasterised by the GPU (pixel-centre rule, no seams)
+export const FX_TRI = 4;    // g0 = ax, ay, bx, by   g1.zw = cx, cy - rasterised by the GPU (pixel-centre rule, no seams)
 export const FX_RING = 5;   // g0 = cx, cy, r (x radius), width   g1.z = ry / rx
 export const FX_VEIL = 6;   // g0 = cx, cy, rx, ry   g1 = light angle, gain, noise offset x, y
                             // g2 = cell x, cell y, levels + 16 · wrap (cells), grain
@@ -196,7 +196,7 @@ vec2 causticF(vec2 u, float phase, int seed) {
   return vec2(f2 - f1, f3 - f1);
 }
 
-// value noise whose lattice repeats every w cells in x and y (w = 0: no repeat) — a drift of w cells is seamless
+// value noise whose lattice repeats every w cells in x and y (w = 0: no repeat) - a drift of w cells is seamless
 float vnoiseW(vec2 p, float w) {
   vec2 i = floor(p), f = p - i, j = i + 1.0;
   f = f * f * (3.0 - 2.0 * f);
@@ -242,7 +242,7 @@ float veilShape(vec2 p, out float along) {
   }
   return clamp(e, 0.0, 1.0);
 }
-// veil density at buffer px p / layer px lp — 0..1
+// veil density at buffer px p / layer px lp - 0..1
 float veilDensity(vec2 p, vec2 lp) {
   float along;
   float sh = veilShape(p, along);

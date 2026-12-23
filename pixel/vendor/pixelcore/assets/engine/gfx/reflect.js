@@ -1,5 +1,5 @@
 // @ts-check
-// REFLECTION — any surface, on any plane, mirrors what stands across a LINE. One operator in two forms:
+// REFLECTION - any surface, on any plane, mirrors what stands across a LINE. One operator in two forms:
 //
 //   bakeReflection(dst, src, o)   BAKED into a buffer's own px (rigid: the way every plane behind the play plane gets
 //                                 its mirror, and the way a still play-plane surface does)
@@ -24,15 +24,15 @@
 // so it scrolls with the plane and never re-forms. The surface on a NEARER plane leaves those px open (or lays a tint
 // over them with fx `on`). Only what stands in the play band is mirrored per frame: createReflection({ src: play band }).
 // A baked reflection that must move in time is a row warp over the baked band (live/painted.js createWarp), not a
-// re-bake. THE LINE MOVES TOO: a field answers twice — rows() shifts the copy ALONG the line (the breaks slide), cols()
+// re-bake. THE LINE MOVES TOO: a field answers twice - rows() shifts the copy ALONG the line (the breaks slide), cols()
 // LIFTS the line itself per column (per row on a column mirror: rows() at the line), so the image rides the surface's
 // own swell in whole-px runs; `lift` scales it (0 / false = a still line). The lift does not grow with `stretch`: where
 // the line dips n px the EDGE of the image dips n px (those px show the surface itself), and the image under it slides
 // by no more than 2 n source rows at any stretch (exactly 2 n at stretch 1, where the copy mirrors about the lifted
 // line; none under a 1 px lift from stretch 1.5 up), so a compressed mirror of a banded source (a sky, strata, a
 // tide line) keeps its bands in line from run to run. Lights: kit.light(x, y, color, radius) per
-// frame for each light on the far side of the line draws its streak from the line into the surface — down a floor, up a
-// ceiling, sideways across a pane or a wall — in the LIGHT'S OWN colour (additive, flat rows) — give the surface material a low
+// frame for each light on the far side of the line draws its streak from the line into the surface - down a floor, up a
+// ceiling, sideways across a pane or a wall - in the LIGHT'S OWN colour (additive, flat rows) - give the surface material a low
 // `receive` and the lamp no longer multiplies into the albedo: the surface stays in its own ramp and the light reads
 // as light.
 

@@ -1,5 +1,5 @@
 // @ts-check
-// live/ambience — the small things in the air, bound to the places that are LIT: motes that exist only inside a
+// live/ambience - the small things in the air, bound to the places that are LIT: motes that exist only inside a
 // shaft, spores rising out of an opening, dust round a lamp while it burns, a vent that puffs, specks across the view.
 //
 //   const amb = life.add(createAmbience(ps, [

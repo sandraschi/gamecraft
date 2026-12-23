@@ -1,5 +1,5 @@
 // @ts-check
-// live/bridge — gameplay FACTS on the event bus make the scene react: one table turns 'land', 'hit', 'step' … into
+// live/bridge - gameplay FACTS on the event bus make the scene react: one table turns 'land', 'hit', 'step' … into
 // a wind puff, a particle burst, an impact on the life manager's disturbers and a scatter of its critters. The world
 // half of app/feel.js (sound, shake, hitstop): gameplay code never calls the wind, particles or kits directly.
 //

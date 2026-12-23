@@ -64,7 +64,7 @@ float vnoise(vec2 p) {
 /**
  * Coverage rules for 1-px lines (pixel centre p, continuous endpoints; a pixel covers [i, i+1)).
  *
- * thinLine — stand-alone lines: Bresenham-style MAJOR-AXIS rule, exactly one pixel per
+ * thinLine - stand-alone lines: Bresenham-style MAJOR-AXIS rule, exactly one pixel per
  *   major-axis step. For |dx| >= |dy|: every column whose centre lies in [min x, max x] gets the
  *   single pixel whose row contains the line there. When the line passes exactly through a pixel
  *   corner the tie goes to the row on the side of the segment's midpoint (each line is
@@ -73,7 +73,7 @@ float vnoise(vec2 p) {
  *   pixel boundary takes the row/column that starts there (floor). A segment too short to
  *   contain a pixel centre marks the pixel under its midpoint (lines never vanish).
  *
- * thinChain — segments of a polyline (strip): DIAMOND rule — a pixel is covered when the segment
+ * thinChain - segments of a polyline (strip): DIAMOND rule - a pixel is covered when the segment
  *   comes within 0.5 px (L1) of its centre. It selects the same pixels as thinLine on long
  *   straight runs, but it is independent of the segment's orientation and length, so chains of
  *   sub-pixel segments neither gap nor double up; the union is the rasterisation of the curve.
@@ -149,7 +149,7 @@ int scrollClass(float zb) {
  * HOME VIEW (rigid background). A pixel of a parallax layer is seen at a different place of
  * the view at every camera, so anything defined on the SCREEN (the sky gradient, the light the shafts
  * pass computes, …) slides across the layer when the camera moves. The rigid version of such a term is
- * the value the layer pixel has at ONE camera — its home camera: the camera at which that pixel
+ * the value the layer pixel has at ONE camera - its home camera: the camera at which that pixel
  * crosses the centre of the view, clamped to the scene's camera travel. homeView() returns that view
  * position (px, y down) and the home camera. Properties: it is a function of the layer pixel only (so
  * the layer just translates when the camera moves); at any camera the pixels at the centre of the
