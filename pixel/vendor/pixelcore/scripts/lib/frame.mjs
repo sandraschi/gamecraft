@@ -1,5 +1,5 @@
 // @ts-check
-// lib/frame — the ONE place the tools take a size from a picture. The engine runs at any internal resolution and
+// lib/frame - the ONE place the tools take a size from a picture. The engine runs at any internal resolution and
 // aspect, and a reference can be any picture at all, so no tool may assume 640 x 360 (or 16:9, or landscape). The
 // convention is the engine's (assets/engine/core/scale.js): the UNIT is the picture's SHORTER side / 360.
 //

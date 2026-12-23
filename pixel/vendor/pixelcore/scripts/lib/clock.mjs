@@ -1,5 +1,5 @@
 // @ts-check
-// clock — the budget clock of a project folder (.t0: "<epoch seconds> [budget minutes]"), its marks, and the line a
+// clock - the budget clock of a project folder (.t0: "<epoch seconds> [budget minutes]"), its marks, and the line a
 // capture tool prints first. round.mjs re-exports every name.
 
 import fs from 'node:fs';

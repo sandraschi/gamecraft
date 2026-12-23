@@ -1,5 +1,5 @@
 // @ts-check
-// cam — reading the camera a page reports (state().cam), the same way in every script: round.mjs (the motion cover's
+// cam - reading the camera a page reports (state().cam), the same way in every script: round.mjs (the motion cover's
 // still sample) and record.mjs (--motion, --game). No imports: round.mjs loads it without the browser harness.
 
 /**

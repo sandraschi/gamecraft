@@ -1,5 +1,5 @@
 // @ts-check
-// lib/plan — the road from ANY input to a first render: read a picture (pixel art, a photo, a sketch, a screenshot;
+// lib/plan - the road from ANY input to a first render: read a picture (pixel art, a photo, a sketch, a screenshot;
 // any size and aspect) into a PLAN, or fill the same plan from a text brief; render the plan's blockout in Node (no
 // browser) to look at beside the reference; draw the annotated sheet.
 //
@@ -654,12 +654,12 @@ export const PLAN_QUESTIONS = Object.freeze([
   'planes: how many layers of depth, nearest to farthest; which one holds what the eye (or the actor) is on; is there an open backdrop behind them all',
   'value: for each plane, how dark its darks and how light its lights are (0–100); where the lightest and the darkest thing in the frame sit',
   'shapes: the 6 to 20 largest masses, each as a box or an outline in fractions of the scene, on which plane, in what tone; each person or animal as a box of its own height (figure: true)',
-  'form: which way each mass faces — face-on (flat), a turned or receding surface (plane: pitch, yaw, horizon), a round body (round), an irregular mass (relief)',
-  'material: what covers each mass — the size of its marks against the frame, and whether they run in rows, in boards, in clumps or not at all',
+  'form: which way each mass faces - face-on (flat), a turned or receding surface (plane: pitch, yaw, horizon), a round body (round), an irregular mass (relief)',
+  'material: what covers each mass - the size of its marks against the frame, and whether they run in rows, in boards, in clumps or not at all',
   'light: where the key comes from (azimuth, elevation, in front of or behind the scene), its colour; how light the shade looks near and far (fill: a tone 0..1, not an ambient level); the haze colour and how much of it the farthest plane takes',
-  'sources: every local light — where, what colour, how far it reaches; which shapes glow',
+  'sources: every local light - where, what colour, how far it reaches; which shapes glow',
   'mirrors: which surfaces reflect, about which line',
-  'motion: what moves, and how — carried by wind, flowing, turning, cycling, flickering — and how far',
+  'motion: what moves, and how - carried by wind, flowing, turning, cycling, flickering - and how far',
   'regions: the 3 to 8 masses that must read right; they are compared one by one with the reference or with the plan',
 ]);
 

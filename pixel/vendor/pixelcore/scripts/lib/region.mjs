@@ -1,5 +1,5 @@
 // @ts-check
-// lib/region — what a REGION of a picture is made of, read from its px: not only its mean tone, but which way its
+// lib/region - what a REGION of a picture is made of, read from its px: not only its mean tone, but which way its
 // edges run, how large its marks are, how much of it lies in shade, how much is hot highlight and how much is 1 px
 // line. Two regions with the same mean colour and edge density can still be different materials; these numbers tell
 // them apart, at any frame size and for any picture (a render, a pixel-art reference, a photo, a sketch).
@@ -585,7 +585,7 @@ export function objectRepetition(img, plan, o = {}) {
   }
   groups.sort((p, q) => q.share - p.share);
   const bad = groups.filter((g) => g.flagged);
-  return { groups, text: bad.map((g) => `${g.twins} of the ${g.n} shapes of group "${g.group}" are twins (${g.ids.slice(0, 5).join(', ')}): vary each as a whole — silhouette first (height, width, lean, a part added or left out), then tone; one recipe with its own seed per instance`).join('; ') };
+  return { groups, text: bad.map((g) => `${g.twins} of the ${g.n} shapes of group "${g.group}" are twins (${g.ids.slice(0, 5).join(', ')}): vary each as a whole - silhouette first (height, width, lean, a part added or left out), then tone; one recipe with its own seed per instance`).join('; ') };
 }
 
 /**
@@ -598,7 +598,7 @@ export function objectRepetition(img, plan, o = {}) {
  * box: the corners of an object span the object), and the area counts as a copy when it is large enough to be a thing
  * (OBJECTS.area units on a side as a square) and the whole of it agrees, px for px, with the place the offset points
  * at. Two different objects that share one corner give a small area and are not copies. An area that maps onto
- * itself at a short offset (OBJECTS.period) is a lattice — panes, courses, a grid of like cells, a picket fence — and
+ * itself at a short offset (OBJECTS.period) is a lattice - panes, courses, a grid of like cells, a picket fence - and
  * is left out with every longer offset of its px, whether or not a thing stands in it.
  * A THING STANDS INSIDE ITS AREA, OR RISES WHOLE FROM ITS FIELD. It stands inside when one of its tones is closed in,
  * read by lightness alone or by colour (two hues of one lightness are then two tones); the blended px of a resampled

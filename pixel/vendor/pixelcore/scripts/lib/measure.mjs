@@ -1,5 +1,5 @@
 // @ts-check
-// measure — rows that say WHERE a picture falls short, each pure (images and typed arrays in, numbers and one line of
+// measure - rows that say WHERE a picture falls short, each pure (images and typed arrays in, numbers and one line of
 // text out). round.mjs prints them and feeds their gaps to the levers; record.mjs uses the motion ones.
 //   repetition       per plane and screen region: silhouettes that are one shape over and over (a stamped field);
 //                    massOutlines: whole masses of a plane that share one outline at other sizes; ruledRuns
@@ -605,7 +605,7 @@ export function awayShare(frames, band, nb) {
  * no px past the px threshold and still moves most cells; fast single-px noise changes many px and moves none.
  * @param {{ width: number, height: number, data: ArrayLike<number> }[]} frames one size, a still camera @param {ArrayLike<number> | null} band @param {number} nb
  * TRAVEL: the first frame against the last, per mass: when the mass's px match far better at a whole-px shift than in
- * place (the residual falls to MASS.travel of it or less), the mass travelled that far — a slow slide of flat bands
+ * place (the residual falls to MASS.travel of it or less), the mass travelled that far - a slow slide of flat bands
  * changes only the px at their edges, a few per cent, and is still motion.
  * @returns {{ cells: Uint32Array, soft: Uint32Array, travel: Float32Array }} per band (or per third): cells counted, cells
  *   that move, px the mass travelled over the sample (0 = it did not)
@@ -658,8 +658,8 @@ export function softMotion(frames, band, nb) {
  *   frames: the sampled frames of a STILL camera. With them a mass also MOVES when MASS.soft % of its cells shift in tone
  *   (softMotion: slow soft motion that changes no px past the threshold). Px that change while under MASS.flicker % of
  *   its cells shift in tone (4 frames or more) are one of two things, told apart by awayShare: MARKS that pass over a
- *   steady mass (rain, snow, sparks, motes: each px is at its usual tone at nearly every sample) — the mass has life
- *   over it and passes — or FLICKER, a surface whose px boil in place: noise, not motion
+ *   steady mass (rain, snow, sparks, motes: each px is at its usual tone at nearly every sample) - the mass has life
+ *   over it and passes - or FLICKER, a surface whose px boil in place: noise, not motion
  * @returns {{ pxShare: number, masses: { name: string, frame: number, moved: number, soft: number, travel: number, away: number, verdict: 'moves' | 'marks' | 'barely' | 'static' | 'flicker', stillest: string, stillestMoved: number }[],
  *   gap: number, text: string }} pxShare: % of all px that ever changed · moved: % of the mass's px that ever changed ·
  *   gap: the stillest mass against MASS.barely, in margins (> 0 = open)

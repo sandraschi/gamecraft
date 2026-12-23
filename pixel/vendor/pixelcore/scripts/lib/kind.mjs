@@ -1,5 +1,5 @@
 // @ts-check
-// kind — what DECISIONS.md says the deliverable is. round.mjs, shot.mjs and record.mjs pick their defaults from it;
+// kind - what DECISIONS.md says the deliverable is. round.mjs, shot.mjs and record.mjs pick their defaults from it;
 // round.mjs re-exports every name. Text in, a word out: nothing is read from disk.
 
 import { kindFor } from './routes.mjs';

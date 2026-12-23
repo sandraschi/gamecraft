@@ -1,5 +1,5 @@
 // @ts-check
-// coverage — WHERE a picture moves. Two pieces, both pure (typed arrays in, numbers out):
+// coverage - WHERE a picture moves. Two pieces, both pure (typed arrays in, numbers out):
 //   registeredDiff   the px that changed between two frames AFTER taking out the camera: every small tile of the later
 //                    frame is compared with the earlier one at each shift a plane can have for that camera move
 //                    (every whole px from parallax 0 to 1.5 of the move) and keeps the shift that explains it best; a
@@ -111,7 +111,7 @@ export function shiftCandidates(dx, dy, max = MAX_SHIFTS) {
  * (parallax 0 … 1.5 of the camera move) cannot be told from one.
  * UNKNOWN px. A px in the strip the move brought into view (within 1.5 x the move of the leading edge) may show
  * content that was outside frame `a`: when no shift with a partner INSIDE `a` explains it, it is counted as unknown
- * (o.out.unknown), apart from both "changed" and "unchanged" — never silently as unchanged. A tile's shift is chosen
+ * (o.out.unknown), apart from both "changed" and "unchanged" - never silently as unchanged. A tile's shift is chosen
  * among shifts that keep at least half of the tile inside `a`, a px without a partner costs as much as a px that
  * differs, and of two equal shifts the one with more partners wins: a shift that points out of the frame cannot
  * "explain" a tile whose content really changed. A move past pairLimit leaves most of the frame unknown:

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// harness — zero-dependency headless-Chrome driver over the Chrome DevTools Protocol.
+// harness - zero-dependency headless-Chrome driver over the Chrome DevTools Protocol.
 //
 //   node scripts/harness.mjs shot --url <url> --out <png> [--width 1280 --height 720] [--wait ms]
 //                               [--wait-for "<js expr>"] [--eval "<js>"] [--timeout ms]
@@ -796,7 +796,7 @@ class Browser {
   // current directory) as a detached, shared background process (it outlives this run so concurrent harnesses can
   // rely on it).
   // A RELATIVE url (`index.html`) means "this file in the current directory": when the server already on that port
-  // serves another folder (another project's server), the page would silently be that project's — refuse instead.
+  // serves another folder (another project's server), the page would silently be that project's - refuse instead.
   async ensureServer(url, base, relative = null) {
     let u, b;
     try { u = new URL(url); b = new URL(base); } catch { return; }
@@ -1063,7 +1063,7 @@ export async function runSteps(page, steps, { log = console.log } = {}) {
 
 // ---------------------------------------------------------------- CLI
 
-const HELP = `harness — headless Chrome (CDP) driver, zero dependencies
+const HELP = `harness - headless Chrome (CDP) driver, zero dependencies
 
   node scripts/harness.mjs shot --url <url> --out <png> [--width 1280] [--height 720]
                               [--wait-for "<js expr>"] [--eval "<js>"] [--wait ms] [--timeout ms]

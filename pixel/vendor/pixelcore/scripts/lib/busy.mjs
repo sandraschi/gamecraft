@@ -67,7 +67,7 @@ export function formatFrames(frames, max = 8) {
  */
 export function busyMessage(info, what = 'the page') {
   const s = Math.round(info.seconds);
-  const head = `page busy for ${s} s while waiting for ${what}: the main thread never answered — likely an endless (or very long) loop in a bake stage or in init.`;
+  const head = `page busy for ${s} s while waiting for ${what}: the main thread never answered - likely an endless (or very long) loop in a bake stage or in init.`;
   const lines = [head];
   if (info.stage) lines.push(`  bake stage: "${info.stage}"`);
   const fr = formatFrames(info.frames);
