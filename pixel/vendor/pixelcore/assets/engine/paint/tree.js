@@ -1,5 +1,5 @@
 // @ts-check
-// paint/tree — TALL ORGANIC FORMS as lit masses: a trunk that flares, leans and bows, with knobs at its foot and
+// paint/tree - TALL ORGANIC FORMS as lit masses: a trunk that flares, leans and bows, with knobs at its foot and
 // limbs whose tips it returns; and a CROWN of clumps at three scales (big masses, mid lobes on their rims, small tufts
 // on the outside) with gaps the sky shows through. Every px gets a quantised normal, so the engine's key and lamps
 // model trunk and crown as forms; the albedo carries only material (furrows, leaf marks), never light.
@@ -117,8 +117,8 @@ export function treeTrunk(pb, o) {
 
 /**
  * A CROWN (foliage, a mass of growth, a cloud of blossom, a hanging garden): `clumps` big masses inside the ellipse (rx,
- * ry) round (x, y), mid lobes on their outer rims, small tufts on the outside of those — three scales, so the outline
- * is broken at every size — with `gaps` of the mid lobes left out (the sky shows through) and `droop` pulling the
+ * ry) round (x, y), mid lobes on their outer rims, small tufts on the outside of those - three scales, so the outline
+ * is broken at every size - with `gaps` of the mid lobes left out (the sky shows through) and `droop` pulling the
  * outer clumps down. Each px's normal mixes its clump's own round normal with the crown's (quantised to 8 facets):
  * the light models every clump AND the whole mass. Nearer z for smaller clumps (one byte each) so tufts sit on top.
  * The albedo: `body` with 2 px leaf marks a step up / down.

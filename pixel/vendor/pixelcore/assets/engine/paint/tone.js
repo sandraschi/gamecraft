@@ -1,5 +1,5 @@
 // @ts-check
-// paint/tone — shading by WHOLE RAMP STEPS and atmospheric value compression per depth.
+// paint/tone - shading by WHOLE RAMP STEPS and atmospheric value compression per depth.
 //
 // A ramp is YOUR array of 0xRRGGBB colours, dark → light (build it with palette.js rampFrom / buildPalette, or measure it
 // from a reference). Painters never invent colours: they pick a step, and move by whole steps (+1 lighter, −1 darker).
@@ -16,7 +16,7 @@ import { clamp01, lerp } from '../core/math.js';
 import { hexToOklab, oklabToHex } from '../core/math.js';
 
 /**
- * Ramp colour by integer step, clamped to the ramp. Solves: "shade by steps, not by maths" — every shade a painter
+ * Ramp colour by integer step, clamped to the ramp. Solves: "shade by steps, not by maths" - every shade a painter
  * writes is a ramp entry. @param {number[]} ramp @param {number} i step (rounded down toward 0 when fractional)
  */
 export const rampAt = (ramp, i) => ramp[i <= 0 ? 0 : i >= ramp.length - 1 ? ramp.length - 1 : i | 0];
@@ -37,7 +37,7 @@ export function rampIndex(ramp, c) {
 
 /**
  * A stepper over a set of ramps: step(c, d) moves colour c by d whole steps along whichever ramp contains it (the
- * first one listed wins), clamped at the ramp ends. A colour in no ramp comes back unchanged — the kit never makes a
+ * first one listed wins), clamped at the ramp ends. A colour in no ramp comes back unchanged - the kit never makes a
  * colour up. Built once (bake time), allocation-free per call.
  * Solves: rim / shade / wear passes over pixels that were painted from several materials.
  * @param {number[][]} ramps
@@ -58,7 +58,7 @@ export function createStepper(ramps) {
  * How much atmosphere sits between the viewer and a layer of depth z (0 near … 1 sky): 0 up to `start`, then `rate`
  * per unit of z, capped at `max`. Defaults reproduce the haze measured on the style's references: ≈ 24 % at z 0.68,
  * ≈ 48 % at 0.80, ≈ 72 % at 0.92. Use it EITHER to pre-compress far-plane tones (compressTones) OR as a target for the
- * renderer's fog (env.fog), not both at full strength — the two add up.
+ * renderer's fog (env.fog), not both at full strength - the two add up.
  * Solves: far planes that read as cut-outs because they hold as much contrast as the play plane.
  * @param {number} z @param {{ start?: number, rate?: number, max?: number }} [o]
  */
@@ -70,7 +70,7 @@ export function hazeAmount(z, o = {}) {
 /**
  * Compress a colour toward a haze colour by t (Oklab: lightness AND chroma move together, hue drifts to the haze).
  * Cached per (colour, haze, t) for bake loops. Solves: atmospheric value compression of far planes and of props
- * stamped onto parallax layers — fewer, closer values with distance, never a darker or more saturated far plane.
+ * stamped onto parallax layers - fewer, closer values with distance, never a darker or more saturated far plane.
  * @param {number} c @param {number} haze @param {number} t 0 = unchanged … 1 = the haze colour
  */
 export function compressTone(c, haze, t) {

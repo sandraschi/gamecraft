@@ -1,5 +1,5 @@
 // @ts-check
-// paint/water — REFLECTIONS baked into wet ground and still water, and TILING for layers that loop.
+// paint/water - REFLECTIONS baked into wet ground and still water, and TILING for layers that loop.
 //
 //   reflectBand(dst, src, o)   mirror the px above a waterline into a band below it, broken into rows that shift
 //                              sideways and drop out more with distance (ripples), each colour mapped by your `tone`

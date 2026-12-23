@@ -1,5 +1,5 @@
 // @ts-check
-// Verlet points + distance constraints: ropes, chains, cables, vines, cloth, tails — plus a polar
+// Verlet points + distance constraints: ropes, chains, cables, vines, cloth, tails - plus a polar
 // pendulum for a body swinging on a line, a "pull bond" distance constraint and a seeded wind field.
 //
 //   const rope = makeRope({ x: 100, y: 40 }, { x: 160, y: 40 }, 12, { slack: 0.2 });
@@ -30,7 +30,7 @@ const MODES = { both: STICK_BOTH, pull: STICK_PULL, push: STICK_PUSH };
  * @property {import('./tilemap.js').Tilemap | null} [tilemap]   collide points with solid tiles
  *
  * @typedef {Object} VerletOptions
- * @property {number} [gravity]        px/s² downward (default 600 — lighter than actors so cloth and vines float a little)
+ * @property {number} [gravity]        px/s² downward (default 600 - lighter than actors so cloth and vines float a little)
  * @property {number} [gravityX]       px/s² sideways
  * @property {number} [damping]        velocity kept per 1/60 s step (default 0.985)
  * @property {number} [iterations]     constraint passes per step (default 4; more = stiffer)
@@ -160,7 +160,7 @@ export function createVerlet(opts = {}) {
     },
 
     /**
-     * Shove every free point within `radius` of (X, Y) by a velocity (px/s) scaled by proximity —
+     * Shove every free point within `radius` of (X, Y) by a velocity (px/s) scaled by proximity -
      * the player brushing through vines, an explosion, a gust.
      */
     disturb(X, Y, radius, vx, vy, dt = 1 / 60) {

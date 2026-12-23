@@ -1,5 +1,5 @@
 // @ts-check
-// Rides: a moving solid on a path that carries whoever stands on it — a lift, a floating deck, a cart on rails, a
+// Rides: a moving solid on a path that carries whoever stands on it - a lift, a floating deck, a cart on rails, a
 // swinging plank. It wraps world.addSolid (mover.js: a solid's move() carries its riders and pushes what it runs into)
 // with a clock: legs between stops, a wait at each stop, ease in and out, and for things that float a bob (the deck
 // moves, so riders bob with it), a rock (a draw-only tilt) and a dip when someone steps on.
@@ -36,7 +36,7 @@ import { unitOf } from '../core/scale.js';
  * @property {number} [lip]  a one-way deck lifts onto it actors whose feet are up to this many px below its top (a
  *   bobbing deck rises a px above the dock just as someone steps on); default bob + dip + 1
  * @property {(type: string, e: any) => void} [onEvent]  'depart' {stop}, 'arrive' {stop}, 'board' {riders},
- *   'leave' {} — stop = index into path
+ *   'leave' {} - stop = index into path
  */
 
 /** Seconds a deck must stay empty before a rider counts as having left (and a new one as boarding). */

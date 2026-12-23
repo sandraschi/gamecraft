@@ -115,7 +115,7 @@ export class Actor {
     this.groundSlope = 0;
     /** TILE kind underfoot (EMPTY in the air) */
     this.groundKind = TILE.EMPTY;
-    /** material id underfoot (grid material or the ridden solid's) — pick footstep / landing sounds from this */
+    /** material id underfoot (grid material or the ridden solid's) - pick footstep / landing sounds from this */
     this.groundMat = 0;
     /** the solid this actor stands on, if any */
     /** @type {Solid | null} */
@@ -158,7 +158,7 @@ export class Actor {
   /**
    * Depenetration: if the actor overlaps solid geometry (it was teleported a few px into a slope, a door
    * or sealed exit closed on it, a solid became collidable around it), move it to the nearest free
-   * position within `maxDist` px — straight up first (feet inside a floor or slope), then left, right
+   * position within `maxDist` px - straight up first (feet inside a floor or slope), then left, right
    * and down at the same distance. Does nothing when the actor is already free.
    * @param {number} [maxDist]
    * @returns {boolean} true when the actor is free afterwards, false when it is still stuck
@@ -240,7 +240,7 @@ export class Actor {
         }
         continue;
       }
-      // blocked: a rise of up to stepUp px (1 in the air) is a slope (or a lift lip) — walk up it
+      // blocked: a rise of up to stepUp px (1 in the air) is a slope (or a lift lip) - walk up it
       const up = this.onGround ? this.stepUp : this.stepUp > 0 ? 1 : 0;
       let climbed = false;
       for (let i = 1; i <= up; i++) {
@@ -376,7 +376,7 @@ export class Actor {
     this.onWall = this.wallR ? 1 : this.wallL ? -1 : 0;
     this.onCeiling = world.collide(this, x, y - 1);
 
-    // ladders: a strip down the body centre must overlap the ladder — the 2 px centre strip first (so
+    // ladders: a strip down the body centre must overlap the ladder - the 2 px centre strip first (so
     // the nearer of two neighbouring ladders wins), then the wider grab strip (ladderGrab)
     const lg = this.ladderGrab;
     let lx = tm.climbAt(midX - 1, y, 2, h);
@@ -454,7 +454,7 @@ export class Solid {
     this.rx += dx;
     this.ry += dy;
     // an axis with no motion asked does not move (a remainder of exactly ±0.5 would otherwise flip the solid
-    // 1 px back and forth every tick while it rests on a half-pixel target — same reason as Actor.moveY)
+    // 1 px back and forth every tick while it rests on a half-pixel target - same reason as Actor.moveY)
     const mx = dx !== 0 ? roundSym(this.rx) : 0, my = dy !== 0 ? roundSym(this.ry) : 0;
     this.vx = dx / world.dt;
     this.vy = dy / world.dt;
@@ -642,7 +642,7 @@ export class MoverWorld {
   }
 
   /**
-   * Is `actor`, placed at (x, y), held up — by solid geometry directly below or by a one-way top
+   * Is `actor`, placed at (x, y), held up - by solid geometry directly below or by a one-way top
    * exactly under its feet?
    * @param {Actor} actor @param {number} x @param {number} y
    */

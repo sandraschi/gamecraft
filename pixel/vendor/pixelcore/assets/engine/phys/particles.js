@@ -10,7 +10,7 @@
 //   ps.drawInto(r.batch, r.fx, { solid, alpha, add, byType });   // preferred: no callback, no boxed floats
 //   ps.draw((x, y, size, color, alpha, emissive, blend) => r.fx.rect(...));   // generic callback
 //
-// Example descriptors (neutral greys — take colours from YOUR palette ramps, never invent new hues here):
+// Example descriptors (neutral greys - take colours from YOUR palette ramps, never invent new hues here):
 //   landing dust  { burst: 8, angle: -90, spread: 170, speed: [20, 60], life: [0.25, 0.5], gravity: 80, drag: 5,
 //                   size: [2.4, 1], colors: [0xb0b0b0, 0x707070], alpha: [0.85, 0], wind: 1 }
 //   hit sparks    { burst: 6, angle: 0, spread: 70, speed: [60, 160], life: [0.1, 0.25], drag: 6, size: [2, 1],
@@ -28,12 +28,12 @@
 // WEATHER (rain, snow, blown grit, leaves, ash) is a SHEET of particles at a depth: give each particle a position in
 // the sheet's own px (closed form in loops: core/period.js loopParticles) and draw it at
 //   wrapSpan(lx, parallax, r.camera.x, span) , wrapSpan(ly, parallax, r.camera.y, spanY)
-// — the sheet scrolls at its parallax (near sheets faster, far ones slower: depth) and wraps round the view, so a
+// - the sheet scrolls at its parallax (near sheets faster, far ones slower: depth) and wraps round the view, so a
 // fixed number of particles covers any scene. In a loop with a moving camera use loopPan(...).span(p, view) for span
 // (world/camera.js): the wrap then lines up at the seam. Draw weather under fx.style({ air: true }) so a rigid-light
 // check can switch it off (fx.skipAir), and give each sheet the z of its depth so nearer layers hide it.
 // Particles are cosmetic: keep marks ≥ 2 px (1 px specks turn into isolated noise after the palette snap), and
-// give emissive particles a tiny size — the bloom does the glow.
+// give emissive particles a tiny size - the bloom does the glow.
 //
 // CONTACTS (off by default): a type defined with `report: true` appends one row [x, y, type, speed] to ps.hits
 // (Float32Array, HIT_STRIDE floats per row, at most 64 rows per tick; further ones are dropped) whenever one of its
@@ -148,7 +148,7 @@ const range = (v, dflt) => (v === undefined ? dflt : typeof v === 'number' ? [v,
  */
 export function createParticles(opts = {}) {
   const cap = opts.capacity ?? 2048;
-  // mulberry32 — the arithmetic of core/rng.js makeRng(), bit for bit, on typed state (see the header)
+  // mulberry32 - the arithmetic of core/rng.js makeRng(), bit for bit, on typed state (see the header)
   const RS = new Uint32Array(1);
   RS[0] = (opts.seed ?? 1) >>> 0;
   const RN = new Float64Array(8);
@@ -183,7 +183,7 @@ export function createParticles(opts = {}) {
     ps.hitCount = n + 1;
   }
   // spawn() reads its float inputs from here: a double passed to a function that is not inlined is a heap
-  // number per argument — position, base velocity, angle, spread
+  // number per argument - position, base velocity, angle, spread
   const SP = new Float64Array(6);
   const SP_X = 0, SP_Y = 1, SP_VX = 2, SP_VY = 3, SP_ANGLE = 4, SP_SPREAD = 5;
 
@@ -370,7 +370,7 @@ export function createParticles(opts = {}) {
         let nx = x[i] + pvx * dt, ny = y[i] + pvy * dt;
         if (tilemap && (d.dieInWater || d.collide !== 0)) {
           // the tile queries get WHOLE pixels (the pixel that holds the point: the same tile, and an integer is not
-          // boxed at the call — two heap numbers per query otherwise)
+          // boxed at the call - two heap numbers per query otherwise)
           const ix = Math.floor(nx) | 0, iy = Math.floor(ny) | 0;
           if (d.dieInWater && tilemap.waterAt(ix, iy)) { if (d.report) { HV[0] = pvx; HV[1] = pvy; hit(i, HIT_WATER, ix, iy); } kill(i); i--; continue; }
           if (d.collide !== 0 && tilemap.solidAt(ix, iy)) {
@@ -408,7 +408,7 @@ export function createParticles(opts = {}) {
     },
 
     /**
-     * Draw every live particle straight into the renderer's batches — no per-particle callback
+     * Draw every live particle straight into the renderer's batches - no per-particle callback
      * (the callback of draw() boxes its float arguments). Same picture as three draw() calls, in this order:
      *   'solid'  batch.rect, a pixel-snapped size×size square, Batch style `styles.solid`
      *   'alpha'  fx.circle (size >= 2.5) or fx.point, FxBatch style `styles.alpha`
@@ -417,7 +417,7 @@ export function createParticles(opts = {}) {
      * `styles.alphaOf(type, x, y)` is called only for the types flagged in `styles.alphaTypes`
      * and multiplies their alpha (<= 0 skips the particle); its x, y are the WHOLE pixel that holds the particle.
      * With `styles.alphaOut` (a Float32Array or Float64Array of length >= 1) alphaOf() writes its factor into
-     * `alphaOut[0]` and its return value is ignored — a float returned across a call is a heap number per particle.
+     * `alphaOut[0]` and its return value is ignored - a float returned across a call is a heap number per particle.
      * @param {{ rect: Function, style: Function } | null} batch   r.batch (null skips 'solid')
      * @param {{ point: Function, circle: Function, style: Function, rect?: Function, points?: Function } | null} fx   r.fx (null skips 'alpha' / 'add')
      * @param {{ solid?: any, alpha?: any, add?: any, byType?: ArrayLike<any>, alphaTypes?: ArrayLike<any>,
@@ -445,12 +445,12 @@ export function createParticles(opts = {}) {
       if (!fx) return drawn;
       const byType = styles.byType, alphaTypes = styles.alphaTypes, alphaOf = styles.alphaOf;
       const alphaOut = styles.alphaOut || null;
-      // FxBatch.points(buf, n) — records of FX_POINT_STRIDE floats: x, y, size, colour, alpha, kind (0 point,
-      // 1 circle of radius size/2) — is the allocation-free path (a float handed to fx.point / fx.circle is boxed
+      // FxBatch.points(buf, n) - records of FX_POINT_STRIDE floats: x, y, size, colour, alpha, kind (0 point,
+      // 1 circle of radius size/2) - is the allocation-free path (a float handed to fx.point / fx.circle is boxed
       // at the call: 4 heap numbers per particle). Used when the FxBatch has points(); otherwise the calls below.
       const typed = typeof /** @type {any} */ (fx).points === 'function';
       // …without it a point is handed over as the pixel-snapped square it becomes (the arithmetic of
-      // FxBatch.point, done here): fx.rect(x0, y0, s, s) takes whole numbers, so only the alpha is still boxed —
+      // FxBatch.point, done here): fx.rect(x0, y0, s, s) takes whole numbers, so only the alpha is still boxed -
       // one heap number per particle instead of four
       const rects = !typed && typeof /** @type {any} */ (fx).rect === 'function';
       let nb = 0;
@@ -496,7 +496,7 @@ export function createParticles(opts = {}) {
     /** Number of live emitters. */
     emitterCount: () => emitters.length,
 
-    /** Remove every particle (and optionally every emitter) — scene change. */
+    /** Remove every particle (and optionally every emitter) - scene change. */
     clear(alsoEmitters = false) {
       ps.count = 0;
       if (alsoEmitters) emitters.length = 0;

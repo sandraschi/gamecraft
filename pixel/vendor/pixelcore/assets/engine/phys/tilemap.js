@@ -8,7 +8,7 @@
 // Conventions
 // - World unit = 1 px, tile = 8 px, +y down. Rect arguments are INTEGER px (x, y = top-left).
 // - Outside the grid: left/right are solid walls, ABOVE is a solid ceiling (nothing can stand on
-//   top of row 0), below is empty (a pit) — EXCEPT across the span of an exit (grid.exits,
+//   top of row 0), below is empty (a pit) - EXCEPT across the span of an exit (grid.exits,
 //   side 'left' | 'right' with rows from..to inclusive, side 'up' | 'down' with columns from..to):
 //   a passable side / up exit is a gap in that wall / ceiling so an actor can leave through it.
 //   Use exitAt(x, y, w, h) each tick to find out when a box has left through an exit.
@@ -80,7 +80,7 @@ const { EMPTY, SOLID, ONEWAY, LADDER, SLOPE_R, SLOPE_L, HAZARD, WATER, WATER_SUR
  *                                      the right at pxW − inset, open where a side exit is. Stops a body before the
  *                                      world's end, so a figure wider than its body is not cut by the frame there
  * @property {(exit: Record<string, any>) => boolean} [exitOpen]
- *           asked for every exit with a `locked` field — false = sealed. Without it locked exits count as open.
+ *           asked for every exit with a `locked` field - false = sealed. Without it locked exits count as open.
  * @property {number} [crumbleDelay]    s, default CRUMBLE_DELAY
  * @property {number} [crumbleRespawn]  s, default CRUMBLE_RESPAWN
  * @property {number} [breakHits]       default BREAK_HITS
@@ -215,7 +215,7 @@ export function createTilemap(room, opts = {}) {
 
   /**
    * Does the integer rect overlap anything solid (full tiles or slope fill)? One-way tops are
-   * not included — they depend on the direction of travel (see oneWayAt).
+   * not included - they depend on the direction of travel (see oneWayAt).
    * @param {number} x @param {number} y @param {number} rw @param {number} rh
    */
   function rectSolid(x, y, rw, rh) {
@@ -286,7 +286,7 @@ export function createTilemap(room, opts = {}) {
   }
 
   /**
-   * Nearest ground probe: y of the first standable pixel at or below (px, py) within maxDist px —
+   * Nearest ground probe: y of the first standable pixel at or below (px, py) within maxDist px -
    * solid tile tops, slope surfaces and one-way tops. Returns py itself when the start pixel is
    * already inside a solid, NaN when nothing is found. Used for foot planting and shadows.
    * @param {number} px @param {number} py @param {number} [maxDist]
@@ -498,7 +498,7 @@ export function createTilemap(room, opts = {}) {
 
   /**
    * One strike on a BREAKABLE tile: it bursts on strike `breakHits` (default 3). Returns the hits it can
-   * still take — e.g. 2, 1, then 0 (= it just broke) — or -1 when the tile is not breakable.
+   * still take - e.g. 2, 1, then 0 (= it just broke) - or -1 when the tile is not breakable.
    * Strikes that leave it standing notify with reason 'crack' so the art can widen the cracks.
    * @param {number} tx @param {number} ty
    */
@@ -590,7 +590,7 @@ export function createTilemap(room, opts = {}) {
 
   /**
    * Segment cast against the tiles (DDA over the grid, exact against slope fill). Returns `out`
-   * (a shared scratch object unless you pass your own — copy what you need to keep).
+   * (a shared scratch object unless you pass your own - copy what you need to keep).
    * @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1
    * @param {RayHit} [out] @param {number} [flags]  RAY_ONEWAY | RAY_WATER
    * @returns {RayHit}

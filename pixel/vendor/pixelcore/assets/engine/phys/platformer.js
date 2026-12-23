@@ -1,7 +1,7 @@
 // @ts-check
 // A small, complete side-view platformer controller on top of mover.js: run / brake / turn, buffered jump with
 // coyote time, variable height (release cuts), floaty apex, fast fall, down+jump through one-way platforms,
-// ceiling corner correction, ledge pop, ladders ('H' tiles), riding moving solids (world.addSolid, phys/ride.js) —
+// ceiling corner correction, ledge pop, ladders ('H' tiles), riding moving solids (world.addSolid, phys/ride.js) -
 // and, as feel OPTIONS (off by default): steep climbs (STEP_UP), sliding down steep slopes (SLIDE_ANGLE), wall slide
 // (WALL_SLIDE_MAX), wall jump (WALL_JUMP_X) and swimming (SWIM; water tiles or world.addWater boxes). Slopes at any
 // angle come from heightfield grounds (heightfield.js, world.addGround). Every number comes from a feel object

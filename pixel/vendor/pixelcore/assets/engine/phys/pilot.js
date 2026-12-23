@@ -1,5 +1,5 @@
 // @ts-check
-// An autopilot for createPlatformer: it follows a ROUTE of steps and presses the buttons a player would — walk to a
+// An autopilot for createPlatformer: it follows a ROUTE of steps and presses the buttons a player would - walk to a
 // point (jumping gaps and walls on the way), climb a ladder, board a ride and wait for its stop, wait, jump, or run your
 // own rule. Use it for any recorded run (?demo=1) instead of hand-writing input scripts.
 //
