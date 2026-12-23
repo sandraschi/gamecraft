@@ -1093,7 +1093,7 @@ export function anchorLine(text, cwd = process.cwd()) {
   if (line === undefined) return { state: 'missing', file: null, token: '' };
   const raw = line.replace(/^\s*[-*]?\s*(\*\*)?anchor(\*\*)?:?(\*\*)?/i, '').split(/[\s,()]+/).find(Boolean) || '';
   const token = raw.replace(/^[`'"*_]+|[`'"*_.,;:)]+$/g, '');
-  if (!token || raw.startsWith('<') || /^(none|no|optional|n\/a|na|[-–-]+)$/i.test(token)) return { state: 'none', file: null, token };
+  if (!token || raw.startsWith('<') || /^(none|no|optional|n\/a|na|[-–\u2014]+)$/i.test(token)) return { state: 'none', file: null, token };
   const file = resolveAnchor(token, cwd);
   return file ? { state: 'anchor', file, token } : { state: 'bad', file: null, token };
 }
@@ -1283,7 +1283,7 @@ const ITEM = /^(?:[-*]\s*)?(?:r\d+\.(\d+)|(\d+)\.)\s*(.*)$/;
 /** An item still open: "?" (a look round's stub) or the capture round's "(capture round …)" line. */
 const OPEN = /^(?:\?|\(capture round[^)]*\))\s*$/;
 /** A note that says nothing ("-", "-", "?", "…"): refused, it would hide an open slot. */
-const EMPTY_NOTE = /^[\s\- - –?.…]*$/;
+const EMPTY_NOTE = /^[\s\-\u2014–?.…]*$/;
 
 /** @param {string} line @returns {{ k: number, text: string } | null} */
 function itemOf(line) {
@@ -1439,7 +1439,7 @@ const NOT_FIXED = /\b(not|never|still|remains?|yet|barely|hardly|too)\b/i;
  */
 const STATE = /\b(unchanged|same as|ok|okay|fine|good|better|best|works?|lands?|now (has|have)|has \d|raised|lowered|set to|moved to|up to|down to)\b|\breads?(?=\s*(well|fine|now)?\s*(,|$))|^\W*[a-z][a-z -]{2,24}\s+(to\s+)?[.\d][\d.]*\b/i;
 /** A note whose last word is its verdict: "… - done", "smoke: fixed" (the thing is closed) or "… - kept" (a state). */
-const DONE_END = /(?:^|[-–-:,;]\s*)(done|fixed|solved|resolved|closed|gone)\W*$/i, KEPT_END = /[-–-:,;]\s*(kept|ok|okay|fine|good|holds?)\W*$/i;
+const DONE_END = /(?:^|[-–\u2014:,;]\s*)(done|fixed|solved|resolved|closed|gone)\W*$/i, KEPT_END = /[-–\u2014:,;]\s*(kept|ok|okay|fine|good|holds?)\W*$/i;
 /** Words that END the thing a clause is about: what follows says where it is, what it does or what is wrong with it. */
 const BOUND = new Set(('of in on at by to from under over above below behind beside between across along through into onto with without against near around ' +
   'past toward towards beneath off per vs than as like is are was were be been being has have had do does did can could will would should may might must ' +
@@ -2047,7 +2047,7 @@ export function openRow(it) {
   const tail = ref ? ` → ${ref}` : '';
   if (text.startsWith('look ')) return `${text}${tail}`;
   const esc = (/** @type {string} */ t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  let body = text.replace(new RegExp(`^${esc(it.id).replace(/-/g, '[- ]')}(?: - |: )`, 'i'), '');
+  let body = text.replace(new RegExp(`^${esc(it.id).replace(/-/g, '[- ]')}(?: (?:-|\\u2014) |: )`, 'i'), '');
   if (ref && body.endsWith(` (${ref})`)) body = body.slice(0, -ref.length - 3);
   return `${id}: ${body}${tail}`;
 }

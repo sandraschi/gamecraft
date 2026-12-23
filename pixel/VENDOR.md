@@ -21,7 +21,11 @@ submodule would add a network step and submodule hygiene to a repo whose gates a
 
 ## Local deviations
 
-None in the engine or the scripts: the copies are byte-identical to upstream. Two things live outside them instead:
+- **No em dashes.** On 2026-12-23 every em dash in the copies became a hyphen (fleet rule), so they are no longer
+  byte-identical to upstream. Where `scripts/round.mjs` matches the character, it is written as `\u2014`. An update
+  brings the dashes back: replace them again and run `node --check` on every script.
+
+Nothing else differs in the engine or the scripts. Two things live outside them instead:
 
 - **Chrome discovery.** Upstream `scripts/harness.mjs` `findChrome()` knows only macOS and Linux paths, so on Windows
   it reports "Chrome/Chromium not found" even with Chrome installed (`%ProgramFiles%\Google\Chrome\Application\chrome.exe`
