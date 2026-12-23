@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// node-run — run a pixelcore page's main module in Node, with NO browser and NO GPU: time the bake per stage, step the
+// node-run - run a pixelcore page's main module in Node, with NO browser and NO GPU: time the bake per stage, step the
 // game, print its state, and on a hang say where the code is stuck. See --help.
 
 import fs from 'node:fs';
@@ -9,7 +9,7 @@ import { Worker } from 'node:worker_threads';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { parseArgs, num, runMain, UsageError } from './lib/cli.mjs';
 
-const HELP = `node-run — run a page's main module in Node (no browser, no GPU): bake times, stepping, state, hang stacks
+const HELP = `node-run - run a page's main module in Node (no browser, no GPU): bake times, stepping, state, hang stacks
 
   node scripts/node-run.mjs <main.js> [options]
 

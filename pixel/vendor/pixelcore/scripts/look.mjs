@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// look — framing-independent style metrics of pixel-art frames, judged against bands derived from the user's own
+// look - framing-independent style metrics of pixel-art frames, judged against bands derived from the user's own
 // reference images (+/- 15 %) or, without references, against generic pixel-style bands. See --help.
 
 import fs from 'node:fs';
@@ -44,7 +44,7 @@ export const METRICS = [
   { id: 'satP50', label: 'saturation p50 (HSV)', unit: '', digits: 3, dir: 'both', ref: true, abs: 0.04, generic: [null, null], dark: [null, null] },
 ];
 
-const HELP = `look — style metrics for pixel-art frames, pass/fail against reference-derived or generic bands
+const HELP = `look - style metrics for pixel-art frames, pass/fail against reference-derived or generic bands
 
   node scripts/look.mjs <png...> [--ref ref.png ...] [options]
 
@@ -52,7 +52,7 @@ const HELP = `look — style metrics for pixel-art frames, pass/fail against ref
   --ref <img>       reference image (repeat --ref per file, or --ref a.png,b.png; any format ffmpeg reads). Bands =
                     the reference set's range widened by 15 % (+ a small absolute slack), on the side(s) where a
                     failure is possible. Several DIVERSE references make wide bands that pass almost anything: look
-                    prints a note for metrics whose references disagree by more than 2x — judge against the closest one.
+                    prints a note for metrics whose references disagree by more than 2x - judge against the closest one.
                     Without --ref: generic pixel-style bands (below), --dark for dark-scene bands. A generic band of
                     a SUBJECT metric (planeDark, black, hueEntropy, hot: how dark the scene is and how many hue families
                     it is built on) is a guess about the subject: outside it the row is a NOTE and does not fail the run.
@@ -67,7 +67,7 @@ const HELP = `look — style metrics for pixel-art frames, pass/fail against ref
   --dark            dark-scene generic bands (true black 5-30 %, more dead blocks allowed, lower contrast floor)
                     With --ref the reference bands win; --dark / --calm set only the metrics the references do not.
   --calm            bands for a frame with BIG CALM AREAS on purpose (open sky, water, a plain wall over half the frame):
-                    flat share <= 50 %, local contrast >= 0.05, dead blocks <= 30 % — and the calm area must still hold
+                    flat share <= 50 %, local contrast >= 0.05, dead blocks <= 30 % - and the calm area must still hold
                     >= 3 value steps (calmSteps). Calm is not dead: give it 2-4 large steps with clean seams, soft large
                     structure (streaks, caustics, far silhouettes), never one flat fill. The largest single-colour
                     region stays <= 2.5 % with --calm: a calm area is steps, not one fill.
@@ -108,7 +108,7 @@ The palette is counted on the native-px frame before any analysis resize. It onl
 capture (shot.mjs at --scale 1 or a whole-number scale); a video frame, JPEG or page screenshot has blended colours.
 
 Subject metrics (a NOTE outside a generic band): ${METRICS.filter((m) => /** @type {any} */ (m).subject).map((m) => m.id).join(', ')}.
-The last line names every metric outside its band: "look: FAIL — 2 of 9 banded metrics outside their band (isolated,
+The last line names every metric outside its band: "look: FAIL - 2 of 9 banded metrics outside their band (isolated,
 largestFlat); 7 pass; 1 subject metric outside its generic band, not counted (hueEntropy) over 1 image(s) (generic bands, calm)".
 
 Checks are not the goal: matching the target is. A metric outside its band says where to look, not what to do.
@@ -824,7 +824,7 @@ export function summaryLine(r) {
   const what = r.failed ? `${r.failed} of ${r.total} banded metrics outside their band (${r.failedIds.join(', ')}); ${r.total - r.failed} pass` : `${r.total} of ${r.total} banded metrics inside their band`;
   const notes = r.noted ? `; ${r.noted} subject metric${r.noted > 1 ? 's' : ''} outside ${r.noted > 1 ? 'their' : 'its'} generic band, not counted (${r.notedIds.join(', ')})` : '';
   const bands = r.refs ? `bands from ${r.refs} reference(s) +/-15 %${r.mode !== 'generic' ? `; ${r.mode.replace('-', ' and ')} bands for the rest` : ''}` : `generic bands${r.mode !== 'generic' ? `, ${r.mode.replace('-', ' and ')}` : ''}`;
-  return `look: ${r.failed ? 'FAIL' : 'PASS'} — ${what}${notes} over ${r.images} image(s) (${bands})`;
+  return `look: ${r.failed ? 'FAIL' : 'PASS'} - ${what}${notes} over ${r.images} image(s) (${bands})`;
 }
 
 async function main() {
@@ -878,7 +878,7 @@ async function main() {
         const v = refStats.map((r) => Math.abs(r[m.id])).filter(Number.isFinite);
         return v.length > 1 && Math.min(...v) > 1e-6 && Math.max(...v) / Math.min(...v) > 2;
       }).map((m) => m.id);
-      if (wide.length) say(`note: the references disagree by > 2x on ${wide.join(', ')}: those bands are wide (min..max +/- 15 %) and pass almost anything — compare with the closest reference alone too`);
+      if (wide.length) say(`note: the references disagree by > 2x on ${wide.join(', ')}: those bands are wide (min..max +/- 15 %) and pass almost anything - compare with the closest reference alone too`);
     }
     const rows = METRICS.map((m) => {
       const band = refStats.length && m.ref && bandsRef[m.id] ? bandsRef[m.id] : mode === 'calm' ? calmBand(m) : mode === 'dark' ? m.dark

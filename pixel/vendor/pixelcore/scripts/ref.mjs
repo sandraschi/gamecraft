@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// ref — print what a deliverable reads, or one section of a reference file. See --help.
+// ref - print what a deliverable reads, or one section of a reference file. See --help.
 
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -9,7 +9,7 @@ import { KINDS, ALIASES, ROUTES, LOOK, CAP_STEP, kindFor, resolveRef, sectionsOf
 
 const SKILL_DIR = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
-const HELP = `ref — the reading of one deliverable, or one section of a reference file
+const HELP = `ref - the reading of one deliverable, or one section of a reference file
 
   node scripts/ref.mjs --route <kind>              the steps a deliverable reads, in order, with their sizes
   node scripts/ref.mjs --route <kind> --step <s>   the text of one step

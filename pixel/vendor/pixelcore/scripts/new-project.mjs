@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// new-project — start a pixelcore project: copy the engine and the first page of the deliverable into a folder and
+// new-project - start a pixelcore project: copy the engine and the first page of the deliverable into a folder and
 // set the internal resolution. See --help.
 
 import fs from 'node:fs';
@@ -81,7 +81,7 @@ export function decisionsFor(text, kind) {
   /** @type {string[]} */ const out = [];
   for (const b of bullets) {
     const n = name(b);
-    if (n === 'deliverable') out.push(`- **Deliverable:** ${kind} — ${(/format \([\s\S]*$/.exec(b) || ['format, length, files to hand over.'])[0].trimEnd()}`);
+    if (n === 'deliverable') out.push(`- **Deliverable:** ${kind} - ${(/format \([\s\S]*$/.exec(b) || ['format, length, files to hand over.'])[0].trimEnd()}`);
     else if (n === 'anchor') out.push('- **Anchor:** none');
     else if (n === 'motion' && kind === 'still') out.push('- **Motion:** none: still.');
     else if (n === 'opening view' && !scroll) continue;
@@ -92,7 +92,7 @@ export function decisionsFor(text, kind) {
   return `${head}${out.join('\n')}\n`;
 }
 
-const HELP = `new-project — copy the pixelcore engine and the first page of a deliverable into a new folder
+const HELP = `new-project - copy the pixelcore engine and the first page of a deliverable into a new folder
 
   node scripts/new-project.mjs <dir> [--kind <kind>] [--size 640x360] [--force]
 
@@ -244,9 +244,9 @@ async function main() {
   const q = (/** @type {string} */ p) => (/[^\w@%+=:,./-]/.test(p) ? `'${p.replace(/'/g, `'\\''`)}'` : p);
   const sc = (/** @type {string} */ n) => q(path.join(SCRIPTS_DIR, n));
   if (size[0] % 2 || size[1] % 2) console.log('new-project: note: odd sizes need padding for H.264 video (record.mjs pads automatically)');
-  console.log(`new-project: OK ${rel} — engine ${r.engineFiles} file(s), starter ${r.starterFiles} file(s), internal ${size[0]}x${size[1]}${r.sizeLines ? ` (${r.sizeLines} size line(s) set)` : ''}`);
+  console.log(`new-project: OK ${rel} - engine ${r.engineFiles} file(s), starter ${r.starterFiles} file(s), internal ${size[0]}x${size[1]}${r.sizeLines ? ` (${r.sizeLines} size line(s) set)` : ''}`);
   if (kind) {
-    console.log(`new-project: kind ${kind} — read: ref.mjs --route ${kind}; the page is main.js`);
+    console.log(`new-project: kind ${kind} - read: ref.mjs --route ${kind}; the page is main.js`);
     if (r.plan) console.log(`new-project: plan.json is the template plan (${kind === 'game' ? 'a level two frames wide: a ground to walk on and one grey mass' : 'one grey mass'}): main.js runs on it now; replace it with yours (refkit.mjs plan)`);
   }
   const { port, stable, moved } = await freeProjectPort(r.dir);

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// record — deterministic, frame-stepped video capture of a pixelcore page (no wall clock involved).
+// record - deterministic, frame-stepped video capture of a pixelcore page (no wall clock involved).
 // Per output frame: <hook>.time(from + i/fps) (or <hook>.step(60/fps)) then a settled <hook>.capture(view).
 // Frames are PNGs at the internal resolution; ffmpeg (if present) encodes an H.264 MP4 and/or a GIF with an integer
 // nearest-neighbour upscale so pixels stay square (the automatic one is even: 4:2:0 colour then stays on whole art
@@ -30,7 +30,7 @@ import { massMotion, figureClip, clipLine } from './lib/measure.mjs';
 import { depthZ, bandsFromLayers, bandsFromDepth, bandMap } from './look.mjs';
 import { fileURLToPath } from 'node:url';
 
-const HELP = `record — deterministic frame-stepped capture -> MP4 (H.264) / GIF / PNG sequence + contact sheet
+const HELP = `record - deterministic frame-stepped capture -> MP4 (H.264) / GIF / PNG sequence + contact sheet
 
   node scripts/record.mjs <url> --out clip.mp4 --seconds 4 [options]
 
@@ -80,7 +80,7 @@ const HELP = `record — deterministic frame-stepped capture -> MP4 (H.264) / GI
                      and exit without recording. Per-frame cost grows as a game scene fills: budget from this, not from
                      the first frames. Writes <out>.estimate.json, which round.mjs uses to time CAPTURE NOW
   --motion           write <out>.motion.png (where pixels change: frame dimmed, change count as heat) and report the
-                     mean change per frame and the SEAM (last -> first frame) — for a loop the seam should be close
+                     mean change per frame and the SEAM (last -> first frame) - for a loop the seam should be close
                      to the mean; flicker shows as isolated hot px. A MOVING CAMERA is taken out first: the page's
                      camera is read per frame (state().cam) and every 20 px tile is compared at the shift of its own
                      plane (parallax 0 … 1.5 of the move), so the map shows what moves IN the world, not the scroll.
@@ -672,7 +672,7 @@ function readPlan(cwd) {
 
 /** A broken look rule in one line (lib/routes.mjs lookLine), whatever the look table holds. @param {string} id @param {string} measure */
 function ruleLine(id, measure) {
-  try { return lookLine(id, measure); } catch { return `${id} — ${measure}`; }
+  try { return lookLine(id, measure); } catch { return `${id} - ${measure}`; }
 }
 
 /** @param {string} file */

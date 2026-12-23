@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// refkit — zero-dependency reference-art / screenshot analysis toolkit.
+// refkit - zero-dependency reference-art / screenshot analysis toolkit.
 // Usage: node scripts/refkit.mjs <command> ... (see --help)
 
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ import { ffmpegBin } from './lib/ffmpeg.mjs';
 import { regionRead, regionCompare, objectRepetition, stampedObjects, figureRead, REGION } from './lib/region.mjs';
 import { unitSize, gridFor, areaSize } from './lib/frame.mjs';
 
-const HELP = `refkit — image analysis for pixel-art references and game screenshots (zero dependencies)
+const HELP = `refkit - image analysis for pixel-art references and game screenshots (zero dependencies)
 
   node scripts/refkit.mjs <command> [args] [--options]
 
@@ -124,8 +124,8 @@ Commands
 
   regions <render> [<ref>] --plan plan.json [--sheet out.png] [--view x,y,w,h] [--json]
       Every named region of the plan, the render against the reference: what the region is MADE OF, not its mean
-      tone alone — edge direction (0 level, 90 upright), mark size (units: px as at a shorter side of 360), shade
-      share, hairline share, edge density, L, hue — with the worst number and the PRIMITIVE that moves it (a form's
+      tone alone - edge direction (0 level, 90 upright), mark size (units: px as at a shorter side of 360), shade
+      share, hairline share, edge density, L, hue - with the worst number and the PRIMITIVE that moves it (a form's
       pitch, a pattern's cell, a band cut, the key). Without <ref>: against what the plan says (tone, pattern cell).
       --sheet: per region, the whole of it and its middle at 4x, beside the reference's, worst first. --view: the
       part of the scene the render shows.
@@ -205,7 +205,7 @@ export function checkSheetOutput(out, ins, force) {
   const missing = ins.filter((f) => !fs.existsSync(f));
   if (missing.length) {
     const swapped = missing.length === 1 && missing[0] === ins[ins.length - 1] && fs.existsSync(out);
-    fail(`sheet: input ${missing.join(', ')} does not exist${swapped ? ` — the OUTPUT goes first: refkit sheet ${missing[0]} ${[out, ...ins.slice(0, -1)].join(' ')}` : ''}`);
+    fail(`sheet: input ${missing.join(', ')} does not exist${swapped ? ` - the OUTPUT goes first: refkit sheet ${missing[0]} ${[out, ...ins.slice(0, -1)].join(' ')}` : ''}`);
   }
   if (!force && fs.existsSync(out)) {
     let mark = {};
@@ -1010,7 +1010,7 @@ function cmdRegions({ pos, opt }) {
   console.log(`regions: ${rows.filter((r) => !r.ok).length} of ${rows.length} off ${ref ? 'the reference' : 'the plan (no reference given)'} (a gap over 1 is seen; lengths in units = px at a shorter side of ${REGION.side})`);
   for (const r of rows) console.log(`  ${r.ok ? 'ok ' : 'OFF'} ${r.name.padEnd(12)} ${r.worst.padEnd(11)} ${String(r.now ?? '-').padStart(6)} ${r.ref != null ? `ref ${String(r.ref).padStart(6)}` : ''.padStart(10)}  gap ${r.gap.toFixed(2)}  ${r.ok ? '' : r.hint}`);
   for (const g of rep.groups) console.log(`  ${g.flagged ? 'OFF' : 'ok '} group ${g.group}: ${g.n} shapes, ${g.twins} twins`);
-  if (rep.text) console.log(`OBJECTS — ${rep.text}`);
+  if (rep.text) console.log(`OBJECTS - ${rep.text}`);
   if (opt.sheet && rows.length) { saveImage(opt.sheet, regionSheet(render, ref, rows, view)); console.log(`wrote ${opt.sheet}`); }
 }
 
@@ -1020,7 +1020,7 @@ function cmdObjects({ pos, opt }) {
   if (opt.json) { console.log(JSON.stringify(r, null, 1)); return; }
   console.log(`objects: ${r.share} % of the frame repeats px for px at an offset${r.sets.length ? ` (${r.sets.length} offset(s), up to ${r.copies} copies)` : ''}`);
   for (const s of r.sets) console.log(`  area at ${Math.round(s.box[0] * 100)},${Math.round(s.box[1] * 100)} % (${Math.round(s.box[2] * 100)}x${Math.round(s.box[3] * 100)} %) again at ${s.dx},${s.dy} units`);
-  if (r.text) console.log(`STAMPED — ${r.text}`);
+  if (r.text) console.log(`STAMPED - ${r.text}`);
 }
 
 function cmdFigure({ pos, opt }) {
@@ -1029,7 +1029,7 @@ function cmdFigure({ pos, opt }) {
   if (box.length !== 4 || box.some((v) => !Number.isFinite(v))) fail('--box expects x,y,w,h in px of the shot');
   const r = figureRead(loadImage(pos[0]), box, { state: opt.state });
   if (opt.json) { console.log(JSON.stringify(r, null, 1)); return; }
-  console.log(`figure: ${r.ok ? 'reads' : 'DOES NOT READ'} — ${r.text}`);
+  console.log(`figure: ${r.ok ? 'reads' : 'DOES NOT READ'} - ${r.text}`);
 }
 
 // ------------------------------------------------------------------ main

@@ -1,5 +1,5 @@
 // @ts-check
-// routes — what each deliverable reads, skips and is judged by, as data: ref.mjs prints it, round.mjs and
+// routes - what each deliverable reads, skips and is judged by, as data: ref.mjs prints it, round.mjs and
 // new-project.mjs follow it, SKILL.md's Start table repeats it and the tests hold them together.
 //   KINDS, ALIASES   the deliverable kinds and the other words a brief uses; kindFor(word) resolves both
 //   ROUTES[kind]     { page, steps, na, complete, look }: page is a file of assets/pages/; steps are
@@ -114,7 +114,7 @@ export const LOOK = Object.freeze({
 /** A broken rule in one line, printed after "WARNING: ". @param {string} id @param {string} measure "2.6 % (limit 1 %)" */
 export function lookLine(id, measure) {
   if (!Object.hasOwn(LOOK, id)) throw new Error(`no look item "${id}"`);
-  return `${id} — ${measure}: ${LOOK[id].rule} (ref.mjs ${LOOK[id].ref})`;
+  return `${id} - ${measure}: ${LOOK[id].rule} (ref.mjs ${LOOK[id].ref})`;
 }
 
 /** @param {Kind} k */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// selftest — does this machine run the pixelcore tooling? Node version, PNG codec, Chrome found and launched,
+// selftest - does this machine run the pixelcore tooling? Node version, PNG codec, Chrome found and launched,
 // WebGL2 + float render targets, real key/mouse input, non-blank screenshots, rAF rate, the page contract
 // (fixture capture), ffmpeg. See --help.
 
@@ -18,7 +18,7 @@ import { ffmpegBin, missingNote } from './lib/ffmpeg.mjs';
 
 const SCRIPTS_DIR = path.dirname(fileURLToPath(import.meta.url));
 
-const HELP = `selftest — check that this machine can run the pixelcore scripts
+const HELP = `selftest - check that this machine can run the pixelcore scripts
 
   node scripts/selftest.mjs [--out <dir>] [--gpu auto|hardware|swiftshader|...]
 
@@ -63,7 +63,7 @@ async function main() {
 
   const ffBin = ffmpegBin();
   const ff = ffBin ? spawnSync(ffBin, ['-hide_banner', '-version'], { encoding: 'utf8' }) : null;
-  if (ff && ff.status === 0) ok(`ffmpeg: ${ffBin} — ${ff.stdout.split('\n')[0].slice(0, 60)}`);
+  if (ff && ff.status === 0) ok(`ffmpeg: ${ffBin} - ${ff.stdout.split('\n')[0].slice(0, 60)}`);
   else warn(`${missingNote('ffmpeg')}. Without it record.mjs writes PNG sequences instead of MP4/GIF and non-PNG images cannot be read`);
 
   const chrome = findChrome();

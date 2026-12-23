@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// rigid — measure whether background light is rigid: pan the camera through the page contract and count background
+// rigid - measure whether background light is rigid: pan the camera through the page contract and count background
 // pixels that RE-FORM (change colour after registering the layer's own parallax shift). See --help.
 //
 // Rule being checked: behind the play plane every light / haze / sky / fog term is a function of the pixel's own
@@ -59,7 +59,7 @@ export function defaultMoves(W, H, axis = 'x') {
 /** share of a layer's air px in shapes wider AND taller than MARK_MAX at which the air is a veil, never exempt */
 export const VEIL_SHARE = 0.25;
 
-const HELP = `rigid — is the background light rigid? (pan the camera, count background pixels that re-form)
+const HELP = `rigid - is the background light rigid? (pan the camera, count background pixels that re-form)
 
   node scripts/rigid.mjs <url> [options]
   node scripts/rigid.mjs --selftest            prove the check: a rigid fixture must PASS, a screen-anchored one FAIL

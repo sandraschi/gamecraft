@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// round — one look round in one command: shoot the frame and its debug views, sheet it (beside the anchor when one is
+// round - one look round in one command: shoot the frame and its debug views, sheet it (beside the anchor when one is
 // named, at the same pixel scale) with 4x crops of the busiest and the calmest places, read the budget clock (.t0),
 // say what is open and print the exact next step; and the hand-over gate (--handover). See --help.
 
@@ -33,7 +33,7 @@ const KINDS = ['source', 'made-with-engine', 'generated'];
 const SCENES = ['daylight-fog-layers', 'vertical-shaft-light-column', 'warm-interior-lamplight', 'cave-village-warm-windows',
   'cave-haze-hanging-lantern', 'dark-cave-single-warm-light', 'arena-creature-emitter'];
 
-const HELP = `round — one look round in one command (process.md §9)
+const HELP = `round - one look round in one command (process.md §9)
 
   node $S/scripts/round.mjs [url] [options]          url defaults to index.html (served on $PX_PORT, as shot.mjs)
   node $S/scripts/round.mjs --start --budget 40 --kind still   once, at the very start: start the budget clock (.t0)
@@ -93,7 +93,7 @@ What one round does (about 1 s on a live page):
   4. prints the numbers with what each means, then ONE block to read: "== NEXT … ==", at most 5 lines. Before a
      complete version exists: LOOK, READ (the steps of the route still to read, with sizes), DO, TIME. After it:
      LOOK, DO (open item 1, whole, while anything is open), LEVER (the section to READ), LIST (the look list), TIME.
-     The first line is "round 7 — kind: still (DECISIONS.md) — <clock> — <verdict>" when the Deliverable line opens
+     The first line is "round 7 - kind: still (DECISIONS.md) - <clock> - <verdict>" when the Deliverable line opens
      with the kind; a kind read from the line's wording is printed as a guess. The verdict (NOT DONE /
      CAPTURE NOW / OVER BUDGET) is also on the block and on stderr, and NOT DONE says what is open. There is no "all
      levers spent" before the budget ends: when every lever is marked spent, the one with the largest measured gap
@@ -743,7 +743,7 @@ export function spentEvidence(hist) {
   const was = base && base.gap > 0 && base.text !== now.text ? `; it was ${base.text} in ${rn(base.round)}` : '';
   if (now.gap <= 0) return { ok: true, measured: true, text: `gap closed in ${rn(now.round)}: ${now.text}${was}` };
   if (base && base.gap - now.gap >= 0.25) return { ok: true, measured: true, text: `moved: ${base.text} (${rn(base.round)}) -> ${now.text} (${rn(now.round)}); the gap is still open${now.region ? ` (${now.region})` : ''}` };
-  return { ok: false, measured: true, text: `${now.text}${now.region ? ` — ${now.region}` : ''}: open in ${rn(now.round)}${base ? ` and not moved since ${rn(base.round)} (${base.text})` : ', the only round that measured it'}` };
+  return { ok: false, measured: true, text: `${now.text}${now.region ? ` - ${now.region}` : ''}: open in ${rn(now.round)}${base ? ` and not moved since ${rn(base.round)} (${base.text})` : ', the only round that measured it'}` };
 }
 
 /**
@@ -819,7 +819,7 @@ export function pickLever(o) {
     const g = gaps[L.id];
     let byGap = false;
     const led = o.lead === L.id;
-    if (g && g.gap > 0) { const sc = i - 6 - 4 * Math.min(3, g.gap); if (sc < score) { score = sc; byGap = true; if (!why && !led) why = `${g.text}${g.region ? ` — ${g.region}` : ''}`; } }
+    if (g && g.gap > 0) { const sc = i - 6 - 4 * Math.min(3, g.gap); if (sc < score) { score = sc; byGap = true; if (!why && !led) why = `${g.text}${g.region ? ` - ${g.region}` : ''}`; } }
     if (L.id === 'timing' && !boxes.length && kind !== 'character') score += 6;   // no actors reported: little to time
     if (L.id === 'states' || L.id === 'level' || L.id === 'views') score -= 5;     // the format's own lever ranks high
     // the lever that moves open item 1 (the thing the DO line names) leads: DO and LEVER never point two ways
@@ -875,8 +875,8 @@ export function chooseLever(o) {
       L = L || avail[0];
       near = gaps[L.id] || null;
     }
-    const why = g ? `RE-OPENED: every lever was marked spent and the budget is not over; the largest measured gap left is ${g.text}${g.region ? ` — look at ${g.region}` : ''}`
-      : near ? `RE-OPENED: every lever was marked spent and the budget is not over; no measured gap is open, so the largest remaining difference: ${near.text}${near.region ? ` — look at ${near.region}` : ''}`
+    const why = g ? `RE-OPENED: every lever was marked spent and the budget is not over; the largest measured gap left is ${g.text}${g.region ? ` - look at ${g.region}` : ''}`
+      : near ? `RE-OPENED: every lever was marked spent and the budget is not over; no measured gap is open, so the largest remaining difference: ${near.text}${near.region ? ` - look at ${near.region}` : ''}`
         : 'RE-OPENED: every lever was marked spent and the budget is not over; no measured gap is open and no number measures this lever: find its biggest difference on the sheet';
     return { lever: { id: L.id, title: L.title, how: L.how, ref: L.ref, why }, open: [L.id], spent: spentHere.filter((id) => id !== /** @type {any} */ (L).id), kept: false, reopened: L.id };
   }
@@ -957,13 +957,13 @@ export function nextStep(s) {
         : `DO: finish the first working version (due by min ${m.firstHi}; a game plays end to end, a sheet has every view); then round.mjs --complete.`);
     } else if (open && open.n > 0 && open.first) {
       // what is measured open comes first, whole: no word counted in the notes takes its place
-      block.push(`DO: fix open item 1 — ${open.first}${open.ref && !open.first.includes(open.ref) ? ` (${open.ref})` : ''}${open.how ? `: ${open.how}` : ''}${open.beside ? ` Beside it, ${open.beside}.` : ''}${s.converged ? ` CONVERGED (${s.converged}): change lever, not done.` : ''}`);
+      block.push(`DO: fix open item 1 - ${open.first}${open.ref && !open.first.includes(open.ref) ? ` (${open.ref})` : ''}${open.how ? `: ${open.how}` : ''}${open.beside ? ` Beside it, ${open.beside}.` : ''}${s.converged ? ` CONVERGED (${s.converged}): change lever, not done.` : ''}`);
     } else {
       const r = s.repeat;
       block.push(`DO: fix difference 1 in 1–3 changes.${s.converged ? ` CONVERGED (${s.converged}): change lever, not done.` : ' A difference that survives two rounds needs a different lever.'}`
         + (r ? ` "${r.word}" is in your notes of r${r.rounds.join(', r')}: if that is one thing and it is still open, it is difference 1${r.defer ? ', even if you set it out of scope' : ''} ("${r.text}"); if not, go on: a note "${r.word}: done", or a round whose notes do not name it, ends this prompt.` : ''));
     }
-    if (done && s.lever) block.push(`LEVER: READ ${s.lever.ref} — ${s.lever.title}${s.lever.why ? ` (${s.lever.why})` : ''}: ${s.lever.how}. Tag notes [${s.lever.id ?? 'id'}]; round.mjs --done ${s.lever.id ?? 'id'} "why" when spent.`);
+    if (done && s.lever) block.push(`LEVER: READ ${s.lever.ref} - ${s.lever.title}${s.lever.why ? ` (${s.lever.why})` : ''}: ${s.lever.how}. Tag notes [${s.lever.id ?? 'id'}]; round.mjs --done ${s.lever.id ?? 'id'} "why" when spent.`);
     else if (all) block.push(`LEVER: every lever is marked spent (${/** @type {string[]} */ (s.allSpent).join(', ')}), and ${Math.max(1, stop - e)} min of look rounds remain: that is not a reason to stop. Work the biggest difference on the sheet; the next round re-opens the lever with the largest measured gap.`);
     if (done && s.list && s.list.n) block.push(s.list.open.length
       ? `LIST: ${s.list.open.length} of ${s.list.n} look items open (${s.list.open.slice(0, 4).join(', ')}${s.list.open.length > 4 ? ', …' : ''}): round.mjs --look`
@@ -1093,7 +1093,7 @@ export function anchorLine(text, cwd = process.cwd()) {
   if (line === undefined) return { state: 'missing', file: null, token: '' };
   const raw = line.replace(/^\s*[-*]?\s*(\*\*)?anchor(\*\*)?:?(\*\*)?/i, '').split(/[\s,()]+/).find(Boolean) || '';
   const token = raw.replace(/^[`'"*_]+|[`'"*_.,;:)]+$/g, '');
-  if (!token || raw.startsWith('<') || /^(none|no|optional|n\/a|na|[-–—]+)$/i.test(token)) return { state: 'none', file: null, token };
+  if (!token || raw.startsWith('<') || /^(none|no|optional|n\/a|na|[-–-]+)$/i.test(token)) return { state: 'none', file: null, token };
   const file = resolveAnchor(token, cwd);
   return file ? { state: 'anchor', file, token } : { state: 'bad', file: null, token };
 }
@@ -1282,8 +1282,8 @@ const ROUND_HEAD = /^(?:#{1,4}\s*)?round (\d+)\b/i;
 const ITEM = /^(?:[-*]\s*)?(?:r\d+\.(\d+)|(\d+)\.)\s*(.*)$/;
 /** An item still open: "?" (a look round's stub) or the capture round's "(capture round …)" line. */
 const OPEN = /^(?:\?|\(capture round[^)]*\))\s*$/;
-/** A note that says nothing ("-", "—", "?", "…"): refused, it would hide an open slot. */
-const EMPTY_NOTE = /^[\s\-—–?.…]*$/;
+/** A note that says nothing ("-", "-", "?", "…"): refused, it would hide an open slot. */
+const EMPTY_NOTE = /^[\s\- - –?.…]*$/;
 
 /** @param {string} line @returns {{ k: number, text: string } | null} */
 function itemOf(line) {
@@ -1439,7 +1439,7 @@ const NOT_FIXED = /\b(not|never|still|remains?|yet|barely|hardly|too)\b/i;
  */
 const STATE = /\b(unchanged|same as|ok|okay|fine|good|better|best|works?|lands?|now (has|have)|has \d|raised|lowered|set to|moved to|up to|down to)\b|\breads?(?=\s*(well|fine|now)?\s*(,|$))|^\W*[a-z][a-z -]{2,24}\s+(to\s+)?[.\d][\d.]*\b/i;
 /** A note whose last word is its verdict: "… - done", "smoke: fixed" (the thing is closed) or "… - kept" (a state). */
-const DONE_END = /(?:^|[-–—:,;]\s*)(done|fixed|solved|resolved|closed|gone)\W*$/i, KEPT_END = /[-–—:,;]\s*(kept|ok|okay|fine|good|holds?)\W*$/i;
+const DONE_END = /(?:^|[-–-:,;]\s*)(done|fixed|solved|resolved|closed|gone)\W*$/i, KEPT_END = /[-–-:,;]\s*(kept|ok|okay|fine|good|holds?)\W*$/i;
 /** Words that END the thing a clause is about: what follows says where it is, what it does or what is wrong with it. */
 const BOUND = new Set(('of in on at by to from under over above below behind beside between across along through into onto with without against near around ' +
   'past toward towards beneath off per vs than as like is are was were be been being has have had do does did can could will would should may might must ' +
@@ -2013,13 +2013,13 @@ export function openList(o) {
   const out = workOrder(o.gating || [], look, o.shares).map((/** @type {any} */ g) => ({ id: g.id, text: g.text, ref: g.ref || '', short: g.short || cut(g.text) }));
   for (const it of look) if (it.state === 'open') out.push({ id: it.id, text: it.text, ref: it.ref, short: it.short });
   const g = o.lever && o.lever.id && o.gaps ? o.gaps[o.lever.id] : null;
-  if (o.lever && g && g.gap > 0) out.push({ id: `lever:${o.lever.id}`, text: `${g.text}${g.region ? ` — ${g.region}` : ''}`, ref: o.lever.ref, short: cut(`lever ${o.lever.id}: ${g.text}`) });
+  if (o.lever && g && g.gap > 0) out.push({ id: `lever:${o.lever.id}`, text: `${g.text}${g.region ? ` - ${g.region}` : ''}`, ref: o.lever.ref, short: cut(`lever ${o.lever.id}: ${g.text}`) });
   return out;
 }
 
 /**
  * What stands open beside open item 1 when the order between a fault of the light and failing figures was decided
- * (workOrder), as the DO line says it after "Beside it, ": "item 3 is open: FIGURES — 1 of 1 figure(s) fail …; item 1
+ * (workOrder), as the DO line says it after "Beside it, ": "item 3 is open: FIGURES - 1 of 1 figure(s) fail …; item 1
  * leads because its fault holds 21 % of the frame, that one 0.6 %". '' when item 1 is neither, or the other kind is
  * not open.
  * @param {{ id: string, text: string }[]} open openList() @param {Record<string, number> | null} [shares] faultShares()
@@ -2038,7 +2038,7 @@ export function openBeside(open, shares = null) {
 /**
  * One open item as a numbered row prints it, always "<id>: <text> → <ref>": every row opens with its id and ends with
  * the reference to read. A look item not ticked keeps its own form ("look <id>: not ticked → <ref>", the id is in it)
- * and a lever's gap reads "lever <id>: …". The text loses a head that only repeats the id ("FLAT PLANE — ", "lone-px — ",
+ * and a lever's gap reads "lever <id>: …". The text loses a head that only repeats the id ("FLAT PLANE - ", "lone-px - ",
  * "flat light: ") and a closing "(<ref>)", so neither is said twice. A row with no ref ends without the arrow.
  * @param {{ id: string, text: string, ref: string }} it
  */
@@ -2047,7 +2047,7 @@ export function openRow(it) {
   const tail = ref ? ` → ${ref}` : '';
   if (text.startsWith('look ')) return `${text}${tail}`;
   const esc = (/** @type {string} */ t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  let body = text.replace(new RegExp(`^${esc(it.id).replace(/-/g, '[- ]')}(?: — |: )`, 'i'), '');
+  let body = text.replace(new RegExp(`^${esc(it.id).replace(/-/g, '[- ]')}(?: - |: )`, 'i'), '');
   if (ref && body.endsWith(` (${ref})`)) body = body.slice(0, -ref.length - 3);
   return `${id}: ${body}${tail}`;
 }
@@ -2306,14 +2306,14 @@ async function main() {
       if (refused.length) {
         for (const x of refused) {
           const L = /** @type {typeof LEVERS[number]} */ (LEVERS.find((y) => y.id === x.id));
-          console.error(`round: refused: ${x.id} is not spent — ${x.text}. A spent lever cites a number that moved or a gap that closed: work it (READ ${L.ref}), run a round, then --done. When it does not apply to this brief at all: round.mjs --done ${x.id} --na "why".`);
+          console.error(`round: refused: ${x.id} is not spent - ${x.text}. A spent lever cites a number that moved or a gap that closed: work it (READ ${L.ref}), run a round, then --done. When it does not apply to this brief at all: round.mjs --done ${x.id} --na "why".`);
         }
         return 2;
       }
       fs.appendFileSync(logPath, `${text && !text.endsWith('\n') ? '\n' : ''}${ev.map((x) => `SPENT ${x.id}${at}${opt.na ? ' n/a' : ''}: ${why}\n  evidence: ${x.text}\n`).join('')}`);
       const ll = leverLog(fs.readFileSync(logPath, 'utf8'));
       const open = leversFor(kind, noSound).filter((L) => !ll.spent.has(L.id) && (ll.worked[L.id] || 0) < 3).map((L) => L.id);
-      console.log(`round: marked ${ids.join(', ')} spent in ${logRel}. Open levers for a ${kind}: ${open.join(', ') || 'none — the rounds go on until the budget ends: the next round re-opens the lever with the largest measured gap'}`);
+      console.log(`round: marked ${ids.join(', ')} spent in ${logRel}. Open levers for a ${kind}: ${open.join(', ') || 'none - the rounds go on until the budget ends: the next round re-opens the lever with the largest measured gap'}`);
       for (const x of ev) console.log(`  ${x.id}: evidence: ${x.text}`);
       if (opt.na && ids.includes('light')) console.log('  light n/a: region rows whose worst number is the light\'s (L, hue, shade share) print as "acc" (accepted) from the next round on and are not counted as off; edit plan.json or pass --plan none to drop them.');
       return 0;
@@ -2449,7 +2449,7 @@ async function main() {
   const lits = colourLiterals(cwd);
   // an ESTIMATE made before any page is opened (colours written as literals; ramps mixed at run time are not counted,
   // and literals that never reach a palette are): the count that decides is read from the page itself, below
-  if (lits.n > PALETTE_MAX) clockWarn.push(`PALETTE (estimate) — about ${lits.n} distinct colour literals in this project's ${lits.files} source file(s); one palette holds ${PALETTE_MAX} and the page fails when it loads past that. A count of what is written, not of what is registered: when the page loads, the palette row gives the real number; when it does not, count the spec in Node (paletteBudget in engine/gfx/palette.js). Build tones from a few ramps (mix per light and material) instead of listing colours.`);
+  if (lits.n > PALETTE_MAX) clockWarn.push(`PALETTE (estimate) - about ${lits.n} distinct colour literals in this project's ${lits.files} source file(s); one palette holds ${PALETTE_MAX} and the page fails when it loads past that. A count of what is written, not of what is registered: when the page loads, the palette row gives the real number; when it does not, count the spec in Node (paletteBudget in engine/gfx/palette.js). Build tones from a few ramps (mix per light and material) instead of listing colours.`);
   let started = false;
   const hhmm = (/** @type {number} */ sec) => { const d = new Date(sec * 1000); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
   // the clock --start last wrote down on this machine may be another job's: it is named, never read as this one's
@@ -2524,7 +2524,7 @@ async function main() {
       repeat: repeatedDiff(logText0), rework, kind, open: openNow ? { n: openNow.length, first: openNow[0]?.text, ref: openNow[0]?.ref, how: lookHow(openNow[0]) } : null,
       list: lastJson ? { n: lookNow.length, open: lookNow.filter((x) => x.state === 'open' || x.state === 'fail').map((x) => x.id) } : null });
     for (const w of clockWarn) console.log(`WARNING: ${w}`);
-    console.log(`round: ${clockLine} — ${ns.verdict}`);
+    console.log(`round: ${clockLine} - ${ns.verdict}`);
     console.log(`== NEXT (${ns.verdict}) ==\n${ns.block.join('\n')}`);
     return 0;
   }
@@ -2688,7 +2688,7 @@ async function main() {
       const pilotIssues = await page.eval(`(() => { try { const s = ${h}.state ? ${h}.state() : null, i = s && s.pilot && s.pilot.issues; return Array.isArray(i) ? i.slice(0, 3).map((x) => String((x && (x.text || x.kind)) || x)) : null } catch (e) { return null } })()`);
       if (Array.isArray(pilotIssues) && pilotIssues.length) {
         pilotWhy = `${pilotIssues.length} issue(s) on the autopilot's route: ${pilotIssues[0]}`;
-        warn.push(`PILOT ROUTE — ${pilotWhy}. A jump must cross a gap or an obstacle with a run-up; fix the route step (framework.md, the autopilot).`);
+        warn.push(`PILOT ROUTE - ${pilotWhy}. A jump must cross a gap or an obstacle with a run-up; fix the route step (framework.md, the autopilot).`);
       }
       const seenW = new Set();
       for (const c of page.console) {
@@ -2708,7 +2708,7 @@ async function main() {
         }
         else notes.push('motion cover not measured: the page has neither step() nor time() (createApp gives both).');
       }
-      if (pageProblems(page, 'round')) { code = 3; gate('page', 'PAGE — the page threw or logged errors while it was shot (they are printed above this round): fix them first; nothing is judged right on a broken page.', 'ref.mjs checks 5'); }
+      if (pageProblems(page, 'round')) { code = 3; gate('page', 'PAGE - the page threw or logged errors while it was shot (they are printed above this round): fix them first; nothing is judged right on a broken page.', 'ref.mjs checks 5'); }
     } finally { await page.close(); }
   }
   if (opt.frame) saveImage(path.join(rdir, 'final.png'), frame);
@@ -2826,7 +2826,7 @@ async function main() {
     const b = /** @type {any} */ (fs1).largestBox, w = Math.min(frame.width, Math.max(cw, Math.min(3 * cw, b.w + 8))), h = Math.min(frame.height, Math.max(ch, Math.min(2 * ch, b.h + 8)));
     const at = { x: Math.max(0, Math.min(frame.width - w, Math.round(b.x + b.w / 2 - w / 2))), y: Math.max(0, Math.min(frame.height - h, Math.round(b.y + b.h / 2 - h / 2))), w, h };
     crops.push({ img: crop(frame, at.x, at.y, at.w, at.h), label: `now flat @${b.x},${b.y} ${b.w}x${b.h}`, at });
-    if (SCENE.includes(kind)) warn.push(`FLAT REGION — one colour holds ${fs1.largestFlat.toFixed(1)} % of the frame (${f2(flatMax)} % at most): ${flatAt}; the "now flat" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).`);
+    if (SCENE.includes(kind)) warn.push(`FLAT REGION - one colour holds ${fs1.largestFlat.toFixed(1)} % of the frame (${f2(flatMax)} % at most): ${flatAt}; the "now flat" crop on the sheet shows it. Give it 2–4 large value steps: a form for the key to model, a far shape a step off the haze, a soft pattern in the surface's own u, v, or light that crosses it (surfaces.md, primitives.md; the plain lever).`);
   }
   /** @type {string[]} */ const figureNotes = [];
   // a sheet: each view against its own cell (the views lever asks for 60–80 % of the cell's height)
@@ -2867,7 +2867,7 @@ async function main() {
   const seamW = seamWarning(kind, facts?.seam, { cwd, codeTime: codeTime(cwd) });
   if (seamW) gate('seam', seamW, 'ref.mjs formats 5');
   const palTop = Array.isArray(pagePalettes) && pagePalettes.length ? pagePalettes.reduce((a, b) => (b.count > a.count ? b : a)) : null;
-  if (palTop && palTop.count > PALETTE_MAX) gate('palette', `PALETTE — the page's palette "${palTop.name}" holds ${palTop.count} colours; ${PALETTE_MAX} fit: the ones past that are dropped and their tones snap to a neighbour. Merge ramps or drop steps (paletteBudget in engine/gfx/palette.js says what each ramp adds).`, 'ref.mjs light 14');
+  if (palTop && palTop.count > PALETTE_MAX) gate('palette', `PALETTE - the page's palette "${palTop.name}" holds ${palTop.count} colours; ${PALETTE_MAX} fit: the ones past that are dropped and their tones snap to a neighbour. Merge ramps or drop steps (paletteBudget in engine/gfx/palette.js says what each ramp adds).`, 'ref.mjs light 14');
   else if (palTop && palTop.count > PALETTE_NEAR) notes.push(`palette "${palTop.name}": ${palTop.count} of ${PALETTE_MAX} colours, ${PALETTE_MAX - palTop.count} left (read from the page). Past ${PALETTE_MAX} the page fails when it loads.`);
   if (pstats && pstats.dropped > 0) warn.push(`the light budget faded ${pstats.dropped} of ${pstats.candidates} lights this frame (budget ${pstats.budget}; the console line names them). Mark the key light addLight({ important: true, name }), merge small lights (light.md).`);
   if (pstats && pstats.ceiling > 0) warn.push(`the fill is ${Math.round(100 * pstats.ceiling)} % of the key (ambient.near against the sun + the strongest light; past 50 % lit and shaded sides sit under a stop apart): lower ambient.near or raise the key (light.md, flat light).`);
@@ -2962,12 +2962,12 @@ async function main() {
   const unlitKnown = sameSize(material) && Array.isArray(pageUnlit);
   for (const hn of hints.slice(0, 3)) {
     if (hn.id === 'normals') {
-      const t = `FLAT PLANE — ${hn.text}. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).${unlitKnown ? '' : ' Px of an unlit material count as flat here (the material view was not read): where the flat part is unlit on purpose, say so in the notes.'}`;
+      const t = `FLAT PLANE - ${hn.text}. Give every surface on it a FORM (a pitched or yawed plane, a round, a ridged or facet modifier: formPlane, formRound, formRidged) so each px carries a normal and the key models it (surfaces.md, light.md).${unlitKnown ? '' : ' Px of an unlit material count as flat here (the material view was not read): where the flat part is unlit on purpose, say so in the notes.'}`;
       if (SCENE.includes(kind)) gate('flat-plane', t, 'ref.mjs light 12'); else warn.push(t);
       continue;
     }
-    warn.push(hn.id === 'painted' ? `PAINTED SHADE? — ${hn.text}. Keep the local colour in the albedo and let the form's normals, the key and cast shade make the dark side (light.md).`
-        : `NO CAST SHADOW — ${hn.text}. Surfaces that should cast take material cast 'slab' (occ 255) or 'form'; set the key with keyLight so its direction, length and cast distance agree (light.md).`);
+    warn.push(hn.id === 'painted' ? `PAINTED SHADE? - ${hn.text}. Keep the local colour in the albedo and let the form's normals, the key and cast shade make the dark side (light.md).`
+        : `NO CAST SHADOW - ${hn.text}. Surfaces that should cast take material cast 'slab' (occ 255) or 'form'; set the key with keyLight so its direction, length and cast distance agree (light.md).`);
   }
   // the still-camera motion cover: where anything moves at all
   /** @type {any} */ let cover = null;
@@ -2985,7 +2985,7 @@ async function main() {
   }
   const coverWhy = coverageIssue(kind, cover);
   if (coverWhy) warn.push(`LIFE: ${coverWhy}. Kits count what is simulated; this is WHERE nothing moves: give every static plane something that moves in its own layer px (a drift, a bob, a turn, a sway)${LIFE_DOC ? ' (life.md §1)' : ''}.`);
-  if (mass && mass.text && ['game', 'loop', 'film'].includes(kind)) warn.push(`STILL MASS — ${mass.text}. Tile cover counts a tile when a few px in it change; a mass moves when its own surface does: slow drift between its rows or bands, marks that travel over it, light that crosses it, all in its own layer px${LIFE_DOC ? ' (life.md §1)' : ''}.`);
+  if (mass && mass.text && ['game', 'loop', 'film'].includes(kind)) warn.push(`STILL MASS - ${mass.text}. Tile cover counts a tile when a few px in it change; a mass moves when its own surface does: slow drift between its rows or bands, marks that travel over it, light that crosses it, all in its own layer px${LIFE_DOC ? ' (life.md §1)' : ''}.`);
   // ---- the rows that name a place (lib/measure.mjs)
   // the picture this frame is meant to match in layout: the key / photo, or the user's own anchor (never a gallery style anchor)
   // (a gallery mood key shows another subject: its places are not this frame's)
@@ -2996,11 +2996,11 @@ async function main() {
   const repNow = repetition(repOnAlbedo ? albedo : frame, { band: bmap, bandNames: bands.map((b) => b.name) }), repRef = repPic ? repetition(repPic) : null;
   const rep = repetitionGate(repNow, repRef);
   // (the views of one figure are the same shapes by design: a sheet is not read for repetition or stamped objects)
-  if (rep.gap > 0 && !sheetKind) warn.push(`REPETITION — ${rep.text}. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md).`);
+  if (rep.gap > 0 && !sheetKind) warn.push(`REPETITION - ${rep.text}. A field stamped from one shape reads as mechanical: vary the size widely (1 : 4 and more), break and overlap the outlines, merge neighbours, and take the shapes off shared baselines; draw what recurs from one recipe with a seed per instance (stampSet, fieldOn), silhouette first (surfaces.md).`);
   // straight level edges behind the play plane: said, never counted (a horizon and the bands of calm water are ruled by nature)
-  if (!sheetKind && kind !== 'ui') for (const r of rep.ruled.slice(0, 2)) warn.push(`RULED EDGE — ${r.text} (ref.mjs ${LOOK['ground-face'].ref}).`);
+  if (!sheetKind && kind !== 'ui') for (const r of rep.ruled.slice(0, 2)) warn.push(`RULED EDGE - ${r.text} (ref.mjs ${LOOK['ground-face'].ref}).`);
   // whole objects: areas of the frame that are a px-for-px copy of another part of it (lib/region.mjs)
-  // (px where nothing was drawn — the empty sky band of the depth view — hold no object: the streaks of a shaft or
+  // (px where nothing was drawn - the empty sky band of the depth view - hold no object: the streaks of a shaft or
   // the steps of a glow over them are light, and light repeats without anything being stamped. They are levelled
   // to one tone before the measure.)
   // (on the ALBEDO view when there is one: on the lit frame every copy takes its own light, and the ends of the
@@ -3012,7 +3012,7 @@ async function main() {
   const objects = { share: stampNow.share, ref: stampRef ? stampRef.share : null, offsets: stampNow.sets.length, copies: stampNow.copies, flagged: stampOpen,
     gap: stampOpen ? +Math.max(0.1, (stampNow.share - OBJECTS.copyShare) / OBJECTS.share100).toFixed(3) : -1, text: stampOpen ? stampNow.text : '',
     where: stampOpen && stampTop ? `the ${regionAt((stampTop.box[0] + stampTop.box[2] / 2) * frame.width, (stampTop.box[1] + stampTop.box[3] / 2) * frame.height, frame.width, frame.height)}` : '', groups: [] };
-  if (stampOpen) warn.push(`OBJECTS — ${stampNow.text} (surfaces.md, recipes).`);
+  if (stampOpen) warn.push(`OBJECTS - ${stampNow.text} (surfaces.md, recipes).`);
   // ---- the plan: every named region by what it is made of, and the whole shapes of one group
   /** @type {any} */ let regions = null;
   /** @type {any} */ let plan = null;
@@ -3021,11 +3021,11 @@ async function main() {
   const lightNa = ll.na.has('light');
   if (planFile) {
     const planRel = path.relative(cwd, planFile) || planFile;
-    try { plan = JSON.parse(fs.readFileSync(planFile, 'utf8')); } catch (e) { warn.push(`PLAN — ${planRel} cannot be read (${/** @type {any} */ (e).message}): no region rows this round. Write it again: refkit.mjs plan <picture | --brief file> --out ${planRel}.`); }
+    try { plan = JSON.parse(fs.readFileSync(planFile, 'utf8')); } catch (e) { warn.push(`PLAN - ${planRel} cannot be read (${/** @type {any} */ (e).message}): no region rows this round. Write it again: refkit.mjs plan <picture | --brief file> --out ${planRel}.`); }
     if (plan && typeof plan === 'object') {
       const { validatePlan } = await import(pathToFileURL(path.join(SKILL_DIR, 'assets', 'engine', 'world', 'blockout.js')).href);
       const problems = validatePlan(plan);
-      if (problems.length) warn.push(`PLAN — ${planRel} has ${problems.length} problem(s), the first: ${problems[0]}. All of them: refkit.mjs plan-check ${planRel}.`);
+      if (problems.length) warn.push(`PLAN - ${planRel} has ${problems.length} problem(s), the first: ${problems[0]}. All of them: refkit.mjs plan-check ${planRel}.`);
       try { planSaid = groundNotes((await import('./lib/plan.mjs')).planNotes(plan)); } catch { /* a plan that does not load gives no note */ }
       const pv = planView(plan, frame, shotCam, opt.view !== undefined ? String(opt.view) : null);
       // the reference shows the same view as the frame, unless its shape is the whole scene's
@@ -3034,7 +3034,7 @@ async function main() {
       const rr = regionCompare(frame, layoutRef, plan, { view: pv.box, refView, shadow: sameSize(shadowView) ? shadowView : null });
       const og = objectRepetition(repOnAlbedo ? albedo : frame, plan, { view: pv.box });
       objects.groups = og.groups;
-      if (og.text) { warn.push(`OBJECTS — ${og.text} (surfaces.md, recipes).`); objects.flagged = true; if (!(objects.gap > 1)) { objects.gap = 1; objects.text = og.text; objects.where = `group ${og.groups.find((g) => g.flagged)?.group ?? ''}`; } }
+      if (og.text) { warn.push(`OBJECTS - ${og.text} (surfaces.md, recipes).`); objects.flagged = true; if (!(objects.gap > 1)) { objects.gap = 1; objects.text = og.text; objects.where = `group ${og.groups.find((g) => g.flagged)?.group ?? ''}`; } }
       const against = layoutRef ? vsLabel : `the plan ${planRel} (no reference picture: tone and pattern size only)`;
       /** @type {string | null} */ let regSheet = null;
       if (rr.length) {
@@ -3048,14 +3048,14 @@ async function main() {
       const skipped = (Array.isArray(plan.regions) ? plan.regions : []).map((/** @type {any} */ r) => String(r && r.name)).filter((/** @type {string} */ nm) => !judged.has(nm));
       regions = { plan: planFile, against, view: pv.box, viewWhy: pv.why, n: rr.length, off: off.length, sheet: regSheet, skipped,
         rows: rr.map((r) => ({ name: r.name, shape: r.shape, ok: r.ok, accepted: accepted(r), worst: r.worst, gap: r.gap, now: r.now, ref: r.ref, hint: r.hint, box: r.box, ...(r.shadow !== undefined ? { shadow: r.shadow } : {}) })) };
-      if (off.length) warn.push(`REGIONS — ${off.length} of ${rr.length} named region(s) do not read as ${layoutRef ? 'the reference\'s' : 'planned'}: ${off.slice(0, 3).map((r) => `${r.name} (${r.hint})`).join('; ')}. A region can pass every whole-frame number and still be the wrong material: open ${path.relative(cwd, /** @type {string} */ (regSheet))} (each at 4x${layoutRef ? ' beside the reference\'s' : ''}), say what each is made of, fix the worst first.`);
+      if (off.length) warn.push(`REGIONS - ${off.length} of ${rr.length} named region(s) do not read as ${layoutRef ? 'the reference\'s' : 'planned'}: ${off.slice(0, 3).map((r) => `${r.name} (${r.hint})`).join('; ')}. A region can pass every whole-frame number and still be the wrong material: open ${path.relative(cwd, /** @type {string} */ (regSheet))} (each at 4x${layoutRef ? ' beside the reference\'s' : ''}), say what each is made of, fix the worst first.`);
       else if (!rr.length) notes.push(`the plan ${planRel} names no region the frame shows (regions: [{ name, box, shape }]; view ${pv.box.join(',')}: ${pv.why}).`);
     }
   }
   const layout = layoutRef ? layoutDistance(frame, layoutRef) : null;
   if (layout && layout.gap > 0) warn.push(`LAYOUT off ${vsLabel}: ${layout.text}. The value structure can match while a region is the wrong colour: open the sheet at the regions named and repaint the largest field there toward the reference's colour and shapes.`);
   const far = bmap ? farBand(frame, layoutRef, bmap, bands) : null;
-  if (far && far.gap > 0) warn.push(`FAR BAND — ${far.text}. Haze lifts the far planes' darks: keep openings, undersides and the shade side of every form as real darks there (a deeper body step, baked occlusion or key shade on the far layers, a lower haze share), and one or two lit accents (light.md).`);
+  if (far && far.gap > 0) warn.push(`FAR BAND - ${far.text}. Haze lifts the far planes' darks: keep openings, undersides and the shade side of every form as real darks there (a deeper body step, baked occlusion or key shade on the far layers, a lower haze share), and one or two lit accents (light.md).`);
   // (the mid plane's share against a gallery mood key or an auto-picked anchor is advice, as its darks are: it is
   // kept in round.json, it is no gap of the light lever and it holds nothing open)
   const midRef = ks1 || (vsGated ? as1 : null), midRow = midRef ? { ...midShare(fs1.planeMid, midRef.planeMid), advice: keyMood || valueSoft } : null;
@@ -3068,7 +3068,7 @@ async function main() {
     if (idx.length >= 2) {
       km = keyMotion(idx.map((/** @type {number} */ i) => kv[i]), { albedos: idx.map((/** @type {number} */ i) => av[i]) });
       keyRow = { ...keyMotionGate(km, pstats ? { cookie: pstats.cookie, drift: pstats.drift } : null, { view: stillMore.keyView, seconds: stillSec }), view: stillMore.keyView };
-      if (keyRow.claimed && keyRow.gap > 0) warn.push(`KEY STILL — ${keyRow.text}. What stats.key reports is what the env asks for, not what is seen: raise the cookie's contrast, let its shade cross the play plane, and give the planes behind a cookie placed in their own layer px (rigid) until the light view changes (light.md).`);
+      if (keyRow.claimed && keyRow.gap > 0) warn.push(`KEY STILL - ${keyRow.text}. What stats.key reports is what the env asks for, not what is seen: raise the cookie's contrast, let its shade cross the play plane, and give the planes behind a cookie placed in their own layer px (rigid) until the light view changes (light.md).`);
     }
   }
   // figures over the still sample, per state and part (the whole clip: record.mjs --game)
@@ -3077,7 +3077,7 @@ async function main() {
     try {
       const rd = await import(pathToFileURL(path.join(SKILL_DIR, 'assets', 'engine', 'anim', 'readable.js')).href);
       fclip = figureClip(stillFrames.map((f, i) => ({ frame: f, boxes: stillMore.actors[i].boxes, states: stillMore.actors[i].states, page: stillMore.actors[i].figs, t: i })), rd);
-      for (const p of fclip.problems.slice(0, 3)) warn.push(`FIGURE OVER THE SAMPLE — ${p}. A figure is judged in every state it shows, not at one moment: ${figureAdvice(p)} (characters.md).`);
+      for (const p of fclip.problems.slice(0, 3)) warn.push(`FIGURE OVER THE SAMPLE - ${p}. A figure is judged in every state it shows, not at one moment: ${figureAdvice(p)} (characters.md).`);
     } catch (e) { notes.push(`figures over the sample not checked: ${/** @type {any} */ (e).message}`); }
   }
   const rows = { repetition: rep, objects, regions, layout, farBand: far, mid: midRow, keyMotion: keyRow, mass, figureClip: fclip };
@@ -3105,7 +3105,7 @@ async function main() {
   for (const it of look) if (it.note && !it.held && it.state !== 'fail') notes.push(`${it.id}: the last recording left its movers UNVERIFIED (${it.note}). This is no pass: ${it.state === 'ticked' ? 'the item is ticked on your word alone' : 'look at each mover at 1× before you tick it'}.`);
   // the plan's own line on the ground's cut face is said again every round until the ground-face look item is ticked:
   // it is read from plan.json, not measured on the frame, so it is advice and the look at the frame closes it
-  if (planSaid.length && !ticks.has('ground-face')) for (const l of planSaid) warn.push(`PLAN — ${l}. The plan says this (${path.relative(cwd, /** @type {string} */ (planFile)) || planFile}); the frame is not measured for it: look at the cut face${route.look.includes('ground-face') ? ', then round.mjs --tick ground-face "what shows it" ends this line' : ''}.`);
+  if (planSaid.length && !ticks.has('ground-face')) for (const l of planSaid) warn.push(`PLAN - ${l}. The plan says this (${path.relative(cwd, /** @type {string} */ (planFile)) || planFile}); the frame is not measured for it: look at the cut face${route.look.includes('ground-face') ? ', then round.mjs --tick ground-face "what shows it" ends this line' : ''}.`);
   for (const it of look) if (it.state === 'fail') { warn.push(it.text); counted.add(it.text); }
   // a measured item that fails is un-ticked: the tick was for another frame
   const unticked = look.filter((it) => it.state === 'fail' && ticks.has(it.id));
@@ -3118,7 +3118,7 @@ async function main() {
     // the cure follows what failed: a head of one value, or a face that does not read, is not cured by stepping a
     // part off what is behind it
     const heads = bad.length > 0 && bad.every((f) => (own(f)[0] || '').startsWith('head: ')), faces = bad.length > 0 && bad.every((f) => /^(head|face): /.test(own(f)[0] || ''));
-    if (bad.length) gate('figures', `FIGURES — ${bad.length} of ${figs.filter((f) => !f.off).length} figure(s) fail the lit check with exact masks: ${bad.slice(0, 3).map((f) => `${f.name} (${(own(f)[0] || 'fails').split(':')[0]})`).join(', ')}. ${heads ? HEAD_CURE : faces ? FACE_CURE : 'Each part stands off what is behind it at 1× on the lit frame: step its ramp, or move the thing behind it'} (characters.md §0.6).`, 'ref.mjs characters 0.6');
+    if (bad.length) gate('figures', `FIGURES - ${bad.length} of ${figs.filter((f) => !f.off).length} figure(s) fail the lit check with exact masks: ${bad.slice(0, 3).map((f) => `${f.name} (${(own(f)[0] || 'fails').split(':')[0]})`).join(', ')}. ${heads ? HEAD_CURE : faces ? FACE_CURE : 'Each part stands off what is behind it at 1× on the lit frame: step its ramp, or move the thing behind it'} (characters.md §0.6).`, 'ref.mjs characters 0.6');
   }
   // how much of the frame each fault of the light and of the figures holds: the larger one is worked first
   const shares = faultShares({ pixels: frame.width * frame.height, light: lrange, flatLight: !!flatText && SCENE.includes(kind), planes, hints: SCENE.includes(kind) ? hints.slice(0, 3) : [], look,
@@ -3164,7 +3164,7 @@ async function main() {
   };
   fs.writeFileSync(path.join(rdir, 'round.json'), JSON.stringify(json, null, 2));
 
-  console.log(`round ${n} — kind: ${kind} (${kindWhy}) — ${clockLine} — ${ns.verdict}`);
+  console.log(`round ${n} - kind: ${kind} (${kindWhy}) - ${clockLine} - ${ns.verdict}`);
   if (pageLine) console.log(pageLine);
   console.log(`anchor: ${A ? `${anchorName} (${anchorWhy}; ${A.how})` : `none (${anchorWhy}): the frame spec and the plan are the target. --anchor <picture | gallery name> names one, --anchor auto takes the closest engine render as a style anchor`}${keyFile && !photoFile ? `; key: ${nameOf(keyFile)}${keyMood ? ' (a mood key: another subject; its key rows, dark share and L p5 are shown in a column, nothing is judged against it)' : ''}` : ''}`);
   console.log(`numbers (now${as1 ? ' | anchor' : ''}${ks1 ? ` | ${photoFile ? 'photo' : 'key'}` : ''}${opt.calm || opt.dark ? `; look.mjs ${[opt.dark ? '--dark' : '', opt.calm ? '--calm' : ''].filter(Boolean).join(' ')} bands` : ''}):`);
@@ -3172,7 +3172,7 @@ async function main() {
   // scene's flat areas, value planes, light, repetition and stamped objects say nothing of it and are left out)
   for (const [label, id, what] of ROWS) if (!sheetKind || id === 'palette') console.log(`  ${label.padEnd(15)} ${f2(fs1[id]).padStart(5)}${as1 ? ` | ${f2(as1[id]).padStart(5)}` : ''}${ks1 ? ` | ${keyRows.has(id) ? f2(ks1[id]).padStart(5) : '    –'}` : ''}   ${what}`);
   if (!sheetKind && Number.isFinite(fs1.largestFlat)) console.log(`  ${'largest flat %'.padEnd(15)} ${f2(fs1.largestFlat).padStart(5)}${as1 ? ` | ${f2(as1.largestFlat).padStart(5)}` : ''}${ks1 ? '    –'.padStart(8) : ''}   the largest region of one colour (non-dark)${flatAt && fs1.largestFlat >= 1 ? `: ${flatAt}` : ''} → over ${f2(flatMax)} % it reads as empty: the plain lever`);
-  if (sheetKind) console.log('  (a sheet of views: the scene rows — flat areas, value planes, value structure, light by plane, repetition, stamped objects — are not read; each view is judged by its own rows below)');
+  if (sheetKind) console.log('  (a sheet of views: the scene rows - flat areas, value planes, value structure, light by plane, repetition, stamped objects - are not read; each view is judged by its own rows below)');
   if (ks1 && as1) console.log(`  structure rows (flat, contrast, colours): judge against the anchor; key rows (planes, luma, sat): ${keyMood ? 'beside the mood key\'s (another subject: its luma and saturation are the mood, its plane shares are its own picture\'s)' : `against the ${photoFile ? 'photo' : 'key'}`}`);
   if (lrange && Number.isFinite(lrange.range)) for (const l of lightRangeRows(lrange, sameSize(depth))) console.log(l);
   const vsCol = (/** @type {number} */ v) => (vsRef ? ` | ${f2(v).padStart(5)}` : '');
@@ -3214,7 +3214,7 @@ async function main() {
   if (regions && regions.sheet) console.log(`REGIONS (open it and LOOK, each region at 4x): ${path.relative(cwd, regions.sheet)}`);
   console.log(`SHEET (open it and LOOK): ${sheetRel}   [round took ${((Date.now() - t0) / 1000).toFixed(1)} s]`);
   console.log(`== NEXT (${ns.verdict}) ==\n${ns.block.join('\n')}`);
-  console.error(`round ${n} STATUS: ${ns.verdict}${ns.phase === 'rounds' && ch1.lever ? `; lever: READ ${ch1.lever.ref} — ${ch1.lever.title}` : ''}`);
+  console.error(`round ${n} STATUS: ${ns.verdict}${ns.phase === 'rounds' && ch1.lever ? `; lever: READ ${ch1.lever.ref} - ${ch1.lever.title}` : ''}`);
   return code;
 }
 
