@@ -8,7 +8,7 @@
 //   chainReset(c, ax, ay, 0, 1);                       // lay it out hanging down
 //   // each fixed tick:
 //   chainVerlet(c, dt, ax, ay);                        // physical: inertia, gravity, wind, drag, collision
-//   (hot paths: c.ax = …; c.ay = …; c.dt = dt; chainVerletStep(c) — the same step without float arguments)
+//   (hot paths: c.ax = …; c.ay = …; c.dt = dt; chainVerletStep(c) - the same step without float arguments)
 //   // or
 //   chainFollow(c, ax, ay);                            // follow-the-leader: pure drag, no inertia
 //   // draw:  batch.strip(chainPoints(c), widths, color)  or read c.x[i], c.y[i]
@@ -298,7 +298,7 @@ export function chainImpulse(c, vx, vy, dt, rootScale = 0.3) {
 }
 
 /**
- * Pull one point toward a target by fraction k (0..1) — "pin a particle to a target" IK
+ * Pull one point toward a target by fraction k (0..1) - "pin a particle to a target" IK
  * (a tentacle tip striking, a tail tip pointing).
  * @param {Chain} c @param {number} i @param {number} tx @param {number} ty @param {number} k
  */

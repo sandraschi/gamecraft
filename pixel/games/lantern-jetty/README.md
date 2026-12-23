@@ -6,7 +6,7 @@ the bloom are computed by the renderer, then snapped to the plan's 55-colour pal
 
 - **Frame**: 480x270 internal, shown at whole-number scale. **Level**: 960x270 (two screens), camera follows.
 - **Engine**: pixelcore 0.2.0, vendored at `pixel/vendor/pixelcore` (MIT, see `pixel/VENDOR.md`).
-- **Level data**: `plan.json` — planes, shapes, forms, materials, lights and motion. The play plane's slabs are also
+- **Level data**: `plan.json` - planes, shapes, forms, materials, lights and motion. The play plane's slabs are also
   the collision grid, so what looks solid is solid.
 
 ## Run it
@@ -33,14 +33,14 @@ The art is at blockout level. Latest round: **open items 7 → 5**, largest sing
 of the frame, flat 9×9 area **94 % → 70 %**.
 
 - **Sky**: the largest plain region is now 12.7 % (a 480x44 band at the centre, down from 44.4 %). Three things work
-  together: a *plain* box on the `sky` plane — no `edge`, flat form, `pattern: none` — which the engine paints in seven
+  together: a *plain* box on the `sky` plane - no `edge`, flat form, `pattern: none` - which the engine paints in seven
   bands (`isSkyBox` in `blockout.js`); a second, darker sky box over the top 30 % so the upper bands step too; and a
   `clouds` bake stage on the same layer using `Plate` + `cloudBank` from `paint/backdrop.js` (lit cap, body, underside,
   painted as tone indices so haze and the snap keep them). Anything with an edge or an ellipse on the sky plane stops
-  being a sky box and renders as a mass — that is why two earlier cloud attempts read as a hole and a slab.
+  being a sky box and renders as a mass - that is why two earlier cloud attempts read as a hole and a slab.
 - **Sea and town are one tone**: the plan's `ridged` period was under the 3 px floor at pitch 72° (8 px foreshortens to
   2.5 px, so the ridges were silently dropped). Widening it to 0.065 moved the *mid plane* to 86 % normals / 1.58 stops
-  and the *far plane* to 70 % / 1.34 — but the `normal` view still shows the sea band as one normal, so that gain is the
+  and the *far plane* to 70 % / 1.34 - but the `normal` view still shows the sea band as one normal, so that gain is the
   breakwater and the posts, not the water. `form.ridged` on the sea itself is still not reaching the frame; the next
   attempt should paint the sea in code with `formRidged(formPlane(...), { period: >= 3 / cos(pitch), tilt, depth })` and
   check `--view normal`, not the summary line.
@@ -48,7 +48,7 @@ of the frame, flat 9×9 area **94 % → 70 %**.
 - **Lamps**: bodies at emissive 110 bloom wider than a small lamp should.
 - **Motion**: ~8 % of the screen changes at a still camera (the engine asks for 45 %+). Three routes were measured:
   the plan's `motion` rows are inert on this page (raising sea flow 0.004 → 0.012 changed **0.00 % of px** between two
-  rounds); `createWaterSurface` was tried and **reverted** — added to the play-plane life it draws over the jetty and
+  rounds); `createWaterSurface` was tried and **reverted** - added to the play-plane life it draws over the jetty and
   the keeper (at `depth` 4 it reads as a warm rail; at 24 % of the frame it swallows the lower third); and
   `createAmbience` + `createParticles` spray works but at 1–2 px marks it barely moves the cover metric. What is in
   the game now: one spray type, seven point emitters along the breakwater, drawn through `ps.drawInto`. The real fix is

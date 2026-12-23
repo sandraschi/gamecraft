@@ -3,14 +3,14 @@
 //
 // Two complementary tools:
 //
-// 1. Distance-driven cycles — a phase that advances with distance travelled ("surveyor wheel"),
+// 1. Distance-driven cycles - a phase that advances with distance travelled ("surveyor wheel"),
 //    and a canonical foot path for it. Exact no-slide feet on flat ground for tiny characters:
 //
 //      phase = stridePhase(phase, movedPx, cycleLen);                 // per tick
 //      footCycle(out, legPhase(phase, GAITS.biped, i), stance, halfStride, lift);
 //      footX = hipX + facing * out.x;   footY = groundY + out.y;      // out.planted, out.swing
 //
-// 2. World-space foot planting — feet stay where they were put until the body has moved far
+// 2. World-space foot planting - feet stay where they were put until the body has moved far
 //    enough, then step to a new target found by a ground probe. For creatures with visible legs:
 //
 //      const g = createGait(6, { table: GAITS.tripod, stepDist: 6, stepTime: 0.1, lift: 3 });
@@ -19,7 +19,7 @@
 //      gaitUpdate(g, dt, bodyX, bodyY, vx, vy, facing, probe);        // per tick
 //      g.x[i], g.y[i]   foot positions · g.stepped   bitmask of feet that landed this tick
 //
-// probe(x, y) returns the ground y at or below (x, y) or NaN — e.g.
+// probe(x, y) returns the ground y at or below (x, y) or NaN - e.g.
 //   (x, y) => tilemap.groundBelow(x, y - 6, 16)
 // Typed arrays only, zero allocation per tick, deterministic, Node-import-safe. +y is DOWN.
 
@@ -46,11 +46,11 @@ export const GAITS = Object.freeze({
   biped: Object.freeze([0, 0.5]),
   /** hop: both feet together */
   hop: Object.freeze([0, 0]),
-  /** quadruped walk: LF, RF, LH, RH — lateral sequence, three feet down */
+  /** quadruped walk: LF, RF, LH, RH - lateral sequence, three feet down */
   walk: Object.freeze([0, 0.5, 0.75, 0.25]),
   /** quadruped trot: diagonal pairs */
   trot: Object.freeze([0, 0.5, 0.5, 0]),
-  /** quadruped rotary gallop: LF, RF, LH, RH — fronts then hinds, with a gathered flight phase */
+  /** quadruped rotary gallop: LF, RF, LH, RH - fronts then hinds, with a gathered flight phase */
   gallop: Object.freeze([0, 0.1, 0.6, 0.5]),
   /** quadruped bound: fronts together, hinds together */
   bound: Object.freeze([0, 0, 0.5, 0.5]),

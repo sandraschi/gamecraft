@@ -1,11 +1,11 @@
-# Lantern Jetty — player cheat sheet
+# Lantern Jetty - player cheat sheet
 
 Numbers below come from `main.js` and `plan.json`, not from memory. Update this sheet when they change.
 
 ## Goal
 
 Light the beacon at the far end of the jetty. The beacon only lights when **all three wicks are trimmed** and the
-keeper stands at the door. Trimming happens by walking past a lamp post — there is no separate button.
+keeper stands at the door. Trimming happens by walking past a lamp post - there is no separate button.
 
 ## Controls
 
@@ -32,10 +32,10 @@ keeper stands at the door. Trimming happens by walking past a lamp post — ther
 
 ## Gate checkpoints
 
-1. `wick-1` — the keeper passes the first post
-2. `wick-2` — the second
-3. `wick-3` — the third
-4. `beacon` — the door, and every wick trimmed
+1. `wick-1` - the keeper passes the first post
+2. `wick-2` - the second
+3. `wick-3` - the third
+4. `beacon` - the door, and every wick trimmed
 
 `selfTest()` proves the rule itself: no wicks, wicks but away from the door, two of three at the door (all lose), all
 three at the door (win).

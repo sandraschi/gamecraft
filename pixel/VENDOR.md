@@ -11,7 +11,7 @@
 
 The `assets/` level is load-bearing: upstream's own scripts resolve the engine at `../../assets/engine/...`
 (`scripts/lib/plan.mjs`, `region.mjs`, and `new-project`'s starter copy). Flattening the tree silently breaks
-`round`, `refkit` and `shot` — it did here once, before the layout was restored.
+`round`, `refkit` and `shot` - it did here once, before the layout was restored.
 
 ## Why vendored
 

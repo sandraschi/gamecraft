@@ -547,7 +547,7 @@ export function createBiped(o) {
  */
 
 /**
- * A parametric four-legged body: stands, walks, sits, lies, sleeps curled — and, with `pose.mode = 'free'`, takes any
+ * A parametric four-legged body: stands, walks, sits, lies, sleeps curled - and, with `pose.mode = 'free'`, takes any
  * pose a state machine writes: `pose.feet` (u forward, v up per leg, px from that leg's standing foot point; legs in
  * the order front near, front far, rear near, rear far), `pose.pitch` (rad, + = nose up: the leg roots, the head and
  * the tail turn with the body), `pose.lift` (px the body rides above its standing height, − = crouched). The run,

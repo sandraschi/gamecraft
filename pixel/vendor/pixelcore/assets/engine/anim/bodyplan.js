@@ -1,5 +1,5 @@
 // @ts-check
-// anim/bodyplan — BODY PLANS for the general state machine (states.js createBodyStates): the poses of one kind of body
+// anim/bodyplan - BODY PLANS for the general state machine (states.js createBodyStates): the poses of one kind of body
 // and how a pose vector is written to its rig. createHero({ rig, plan }) runs any of them from a controller's anim
 // record, exactly as it runs the biped.
 //

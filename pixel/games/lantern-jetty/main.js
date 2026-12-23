@@ -1,5 +1,5 @@
 // @ts-check
-// Lantern Jetty — a GameCraft pixel-track game on the pixelcore engine.
+// Lantern Jetty - a GameCraft pixel-track game on the pixelcore engine.
 //
 // The level is plan.json: its play-plane slabs are the collision grid, its lamps are the lights, its palette is the
 // first frame. This file adds the game on top: the keeper walks the jetty, trims the three lamp wicks on the way, and

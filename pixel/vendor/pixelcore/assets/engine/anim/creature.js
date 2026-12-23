@@ -91,7 +91,7 @@ export const facesCamera = (F, nx, nz) => F.sin * nx + F.cos * nz > 0;
 
 /**
  * Independent pendulums. Each strand's frequency comes from its length: f = fHz(len) (default 4.5 − 0.62·len Hz,
- * clamped ≥ 0.8 — short strands flick, long ones sway), so a fringe never moves as one block.
+ * clamped ≥ 0.8 - short strands flick, long ones sway), so a fringe never moves as one block.
  * @param {ArrayLike<number>} lengths
  * @param {{ zeta?: number, fHz?: (len: number) => number, gravity?: number, maxAngle?: number }} [o]
  *        zeta default 0.12, gravity 900 (px/s² at 640 × 360, following the frame, as does the default fHz), maxAngle 1.3
@@ -280,7 +280,7 @@ export function createFlock(n, cx, cy, spread = 12, seed = 1) {
 
 /**
  * One tick for every boid: seek/orbit + separation (`(sepDist − d)·sepK / d` inside sepDist) + heading noise,
- * steering clamped to accel, speed capped. O(n²) separation — fine for swarms of ≤ ~40.
+ * steering clamped to accel, speed capped. O(n²) separation - fine for swarms of ≤ ~40.
  * @param {Flock} F @param {number} dt @param {FlockParams} p
  */
 export function flockStep(F, dt, p) {
