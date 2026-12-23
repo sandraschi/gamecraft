@@ -20,7 +20,7 @@
 // and THE SKY BELONGS TO THE FAR LAYER GROUP: with a background layer present, sky pixels take the
 // far layer's class (cls.sky = cls.far: same integer scroll, dither anchor and sub-pixel remainder)
 // and the sky's gradient / glow are drawn at the pixel's HOME VIEW position (shaders/common.glsl.js
-// HOME_VIEW): the view position the far pixel has when it crosses the centre of the screen — so the
+// HOME_VIEW): the view position the far pixel has when it crosses the centre of the screen - so the
 // sky is one rigid picture that scrolls with the far layer and still looks as it did at rest.
 //
 // Baked layers on the GPU
@@ -34,7 +34,7 @@
 //     updateLayerRect and a context restore; setLayers(list, { keep: [...] }) drops the
 //     references of every other layer once it is uploaded.
 //   * renderWide(): the same layers + Batch into a second target with a guard band of g px on
-//     every side — the light scene of the GI pass (lights and walls just outside the view).
+//     every side - the light scene of the GI pass (lights and walls just outside the view).
 
 import { createProgram, createTarget, createTexture, FULLSCREEN_VS } from '../gl.js';
 import { SKY_FS, LAYER_VS, LAYER_FS } from '../shaders/gbuffer.glsl.js';
@@ -275,7 +275,7 @@ export function createGBufferPass(gl, caps, size) {
    * @param {import('../pixelbuf.js').BakedLayer[]} list
    * @param {{ keep?: string[]|null, restore?: boolean }} [opts]
    *   keep: names of the layers whose CPU arrays stay referenced (default: all);
-   *   restore: the list is the one sent before a context loss — a layer whose arrays its owner released (both
+   *   restore: the list is the one sent before a context loss - a layer whose arrays its owner released (both
    *   null) is skipped without a warning: the owner re-bakes and sends the scene again
    */
   function setLayers(list, opts) {
@@ -432,7 +432,7 @@ export function createGBufferPass(gl, caps, size) {
         if (!(f & 1)) continue;
         if (!(f & 8)) {
           // first look at this cell: read its pixels once (a layer whose CPU arrays are gone
-          // counts as emissive — the safe answer)
+          // counts as emissive - the safe answer)
           const s = l.src, u = s ? auxWords(s.aux, l.w * l.h) : null;
           const em = u ? cellEmissive(u, l.w, c * CELL, r * CELL, Math.min(l.w, c * CELL + CELL), Math.min(l.h, r * CELL + CELL)) : true;
           f = l.cells[k] = f | 8 | (em ? 2 : 0);
@@ -613,9 +613,9 @@ export function createGBufferPass(gl, caps, size) {
     /** names of the uploaded layers, far → near (debug) */
     layerNames: () => layers.map((l) => l.name),
     /**
-     * The scroll classes as a list for tools (renderer.scrollClasses): one entry per uploaded layer, far → near —
+     * The scroll classes as a list for tools (renderer.scrollClasses): one entry per uploaded layer, far → near -
      * { name, z, px, py (parallax), x, y, w, h (layer rectangle in its own px), cls (class index: what final.a
-     * holds × 255), kind: 'world' | 'layer' } — and, when the sky has a class of its own, { name: 'sky', kind: 'sky' }.
+     * holds × 255), kind: 'world' | 'layer' } - and, when the sky has a class of its own, { name: 'sky', kind: 'sky' }.
      * Allocates; not for the frame loop.
      */
     scrollClasses() {

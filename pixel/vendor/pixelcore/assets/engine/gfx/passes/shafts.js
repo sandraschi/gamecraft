@@ -1,5 +1,5 @@
 // @ts-check
-// Shafts pass — volumetric god rays at half resolution (LINEAR upsample in the composite).
+// Shafts pass - volumetric god rays at half resolution (LINEAR upsample in the composite).
 // Light-pass contract (renderer.js LIGHT PASSES): render(ctx) → WebGLTexture; plus the FROZEN LIGHT methods below.
 //
 //   const shafts = createShaftsPass(gl, caps, { width: BUF_W, height: BUF_H });
@@ -17,7 +17,7 @@
 //      play plane (z <= zNear)         S = 0,               K = kOcc           (occluder)
 //      framing fg (z < zFrame)         S = 0,               K = 0              (ignored)
 // 2. MARCH from every pixel toward the light, accumulating  L = Σ S·T·decay^t  with ordered
-//    transmittance T = Π exp(-K·δ)  — the GPU Gems 3 post-process with real occlusion order, so
+//    transmittance T = Π exp(-K·δ)  - the GPU Gems 3 post-process with real occlusion order, so
 //    thick things cut the light and thin things (ladders, cables) only soften it. It is done as 3
 //    hierarchical passes of N taps (interval merging: L = L₀ + T₀·L₁, T = T₀·T₁), which is exact
 //    along a ray and gives N³ effective samples for 3N fetches: no stepping ghosts, no jitter.
@@ -33,7 +33,7 @@
 //
 // LightEnv fields read (all optional):
 //   env.shafts.enabled      true when env.shafts is given (no block = no shafts)
-//   env.shafts.origin       —            [x,y] normalised screen units → RADIAL mode
+//   env.shafts.origin       -            [x,y] normalised screen units → RADIAL mode
 //   env.shafts.dir          env.sun.dir  direction the light TRAVELS → PARALLEL mode (used when no origin)
 //   env.shafts.mode         auto         'radial' | 'parallel' to force
 //   env.shafts.color        [1,1,1]      linear rgb
@@ -52,15 +52,15 @@
 //   env.shafts.farGain      0.9          how much far layers act as (dim) sources (0 for interiors)
 //   env.shafts.glowWeight   1            0 = every sky pixel emits equally … 1 = weighted by the sky glow
 //   env.shafts.source       env.sky.glow {x,y,radius,radiusY,power} of the bright region (x,y normalised; radii
-//                                        in buffer heights; radiusY defaults to radius — a large radiusY makes
+//                                        in buffer heights; radiusY defaults to radius - a large radiusY makes
 //                                        the well a column; weight = exp(-(d²)^power): power 1 =
 //                                        gaussian, 2 = flat-topped with steeper sides); no glow at all → uniform sky
-//   env.shafts.sources      —            optional extra sources [{x | worldX, y | worldY, radius, radiusY, weight}] (the
+//   env.shafts.sources      -            optional extra sources [{x | worldX, y | worldY, radius, radiusY, weight}] (the
 //                                        first TWO are used: with env.well that is three wells, e.g. one per sky gap of
 //                                        a three-screen scene); worldX / worldY are positions on the sky layer like env.well
-//   env.well                —            { x: px on the sky layer, y?: px, parallax: 0.25 }: when present
+//   env.well                -            { x: px on the sky layer, y?: px, parallax: 0.25 }: when present
 //                                        the main source x is (well.x − floor(cam.x·parallax)) / view width every frame and
-//                                        the beam pattern is anchored to the same layer — the well stays in the world.
+//                                        the beam pattern is anchored to the same layer - the well stays in the world.
 //                                        With y the source is fixed vertically too (source.y is added to it): use it in
 //                                        scenes that scroll vertically, where a source at the top of the SCREEN has no
 //                                        place in the world and the frozen light can only keep its average
@@ -75,7 +75,7 @@
 //   env.shafts.anchor       'world'      'world' | 'screen': what the half-res grid is locked to (see render)
 // Side channel for the composite (which quantises the haze at full resolution when env.shafts.levels > 0):
 // ctx.shaftBeam = Float32Array [on, 1/scale, phase0, phase1, phase2, toL.x, toL.y, originX, originY, radial,
-//                               refRadius, breatheAmp, breathePhase] — the beam pattern of this frame, so the
+//                               refRadius, breatheAmp, breathePhase] - the beam pattern of this frame, so the
 // composite can evaluate the binary beam mask per full-res pixel instead of thresholding the half-res one.
 // ctx fields read: gAux, gAlbedo (only when skyLum > 0), camera, time, quality.
 
@@ -417,7 +417,7 @@ export function createShaftsPass(gl, caps, size) {
     },
     /** half-res size of one render (what freezeAdd accumulates) */
     outWidth: ow, outHeight: oh,
-    /** false: no float targets — the average cannot be accumulated; the renderer keeps the per-frame pass */
+    /** false: no float targets - the average cannot be accumulated; the renderer keeps the per-frame pass */
     canFreeze: !!caps.floatTargets,
     /**
      * Start a frozen light atlas: one band per layer, bands[k] = { w, h } in half-res texels, stacked top to

@@ -3,7 +3,7 @@
 //
 // Shared conventions
 //   * buffer space: position = gl_FragCoord.xy of the BUF-sized targets (pixel centres at +0.5);
-//     +y is whatever the renderer's buffer uses (world +y, i.e. down) — nothing here flips.
+//     +y is whatever the renderer's buffer uses (world +y, i.e. down) - nothing here flips.
 //   * field  (RGBA8, LINEAR):  r = distance to the nearest emissive-medium pixel / DMAX
 //                              g = distance to the nearest solid pixel / DMAX   (0 inside solids)
 //                              ba = for solid pixels: offset to the nearest free pixel + 128
@@ -235,7 +235,7 @@ void main() {
 // pipeline on 2 px cells (gi.js renderHalf). A block with any solid pixel is solid (thin walls survive) and carries
 // the mean radiance / albedo of its solid pixels. A free block carries its medium exactly: per pixel the medium
 // is (emission x opacity, opacity) with opacity = clamp(max(rgb) / opaqueAt); the block stores the opacity-weighted
-// mean radiance and, in |a|, the share of that opacity it covers (see COV in PREP) — so the emitted power of a
+// mean radiance and, in |a|, the share of that opacity it covers (see COV in PREP) - so the emitted power of a
 // 1 px cap or a dim haze is the same as at full resolution.
 export const HALF_DOWN_FS = /* glsl */`
 uniform sampler2D u_scene;
@@ -601,8 +601,8 @@ vec4 march(vec2 O, vec2 dir, float tStart, float tMax, float tBase) {
           if (va > 0.001) {
             inside = true;
             // An emitter pixel EMITS like a surface of opacity va (a ray through one emitter
-            // saturates at its radiance) but ABSORBS light from behind — other emitters
-            // included — only with the fraction u_absorb.x (play plane) / u_absorb.y (emit-only
+            // saturates at its radiance) but ABSORBS light from behind - other emitters
+            // included - only with the fraction u_absorb.x (play plane) / u_absorb.y (emit-only
             // background emitters, v.a < 0).
             float tt = t + tBase;
             vec3 S = dec(v.rgb) * (exp(-u_sigma * tt) / va);

@@ -64,7 +64,7 @@ export function createGradePass(gl, caps, size) {
     const built = getPaletteLUT(palette);
     if (!built) {
       // unknown name: not cached, so a palette registered later is picked up
-      if (!warned.has(palette)) { warned.add(palette); console.warn(`[lut] palette "${String(palette)}" is not registered — passing colours through`); }
+      if (!warned.has(palette)) { warned.add(palette); console.warn(`[lut] palette "${String(palette)}" is not registered - passing colours through`); }
       return null;
     }
     const N = built.size;

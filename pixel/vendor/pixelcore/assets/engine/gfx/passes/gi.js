@@ -1,5 +1,5 @@
 // @ts-check
-// GI pass — 2D global illumination on the play plane with Radiance Cascades.
+// GI pass - 2D global illumination on the play plane with Radiance Cascades.
 // Light-pass contract (renderer.js LIGHT PASSES).   Shaders: ./gi-glsl.js.
 //
 //   const gi = createGIPass(gl, caps, { width: BUF_W, height: BUF_H });
@@ -25,26 +25,26 @@
 //          the world-anchored probe index (u_upShift), so a scrolling camera does not disturb it.
 //          THE SCHEDULE IS GATED ON CAMERA TRAVEL: what a stale far cascade costs is light that lags the camera, so
 //          the slow schedule is for a camera at rest or drifting. A frame whose camera moved `moveAt` px (3) or more
-//          since the last one — and the MOVE_HOLD frames after it — uses the tier's `perMove` / `phMove` instead
+//          since the last one - and the MOVE_HOLD frames after it - uses the tier's `perMove` / `phMove` instead
 //          ([1, 1, 1, 2, 2]: cascades 3 and 4 on alternate frames).
 //          THE SCHEDULE FOLLOWS ctx.time, not the number of renders: its index advances on a frame whose time
-//          advanced and restarts after a leap (time going back, or forward by more than TIME_JUMP = 0.25 s — a
+//          advanced and restarts after a leap (time going back, or forward by more than TIME_JUMP = 0.25 s - a
 //          stepped tool, a teleport). The frame after a leap retraces every cascade and rebuilds the bounce
 //          (JUMP_ITERS runs of the pipeline from an empty history), so it depends on its own content only:
 //          `step(120); capture()` gives the same bytes whatever was rendered before. Re-renders at one time (pause,
 //          bench, a panning tool) alternate on a sub-index and never move the main one.
 // SKY MAP  ctx.skyMap = { tex, x, y, w, h, rev } (renderer, passes/gi-sky.js): the scene's sky light in world space.
 //          When it is given the cascades trace with a BLACK sky and the final stage adds env.gi.sky x ctx.skyScale x
-//          map at each pixel's world position — a camera move does not change what sky light a play-plane pixel
+//          map at each pixel's world position - a camera move does not change what sky light a play-plane pixel
 //          receives (rays that leave the buffer would otherwise return the sky, so walls scrolling out of view would
 //          let light in). pass.bakeSky(ctx) is what the map is made from: this pipeline on the static scene the
-//          caller rendered (no emitters), sky = 1, no bounce, every cascade, into a target of its own — the live
+//          caller rendered (no emitters), sky = 1, no bounce, every cascade, into a target of its own - the live
 //          history (output, bounce, schedule) is not touched, only the cascade textures are (the next frame retraces
 //          them). 'low' has no map: its crude openness is already a local term.
 // TIERS    'high' reads the guard-band scene. 'med' is the same pipeline on 2 px cells, no guard band: HALF_DOWN
 //          halves the scene (a block with a solid pixel is solid; the emissive medium is kept exactly through a
 //          coverage value), a second instance of this pass (a quarter of the pixels, `cellPx: 2`) runs on it and
-//          HALF_UP stretches the result — bilinear fix, so no thin-wall leaks. 'low' evaluates
+//          HALF_UP stretches the result - bilinear fix, so no thin-wall leaks. 'low' evaluates
 //          ctx.lights analytically and adds a GLOW POOL for emissive pixels: the scene's emission at half
 //          resolution, blurred over 4 / 8 / 16 / 32 px blocks with weights ∝ block size (≈ the 1/d light of a
 //          2-3 px emitter; unshadowed; env.gi.lowPool scales it, 0 = off). The renderer keeps the light discs
@@ -91,7 +91,7 @@ const UNITS = {
  * (A/B only).
  */
 export const GI_TIERS = {
-  // bilinear fix everywhere, classic spacing — so leak probes stay at 0 — on a staggered schedule: of
+  // bilinear fix everywhere, classic spacing - so leak probes stay at 0 - on a staggered schedule: of
   // every 4 frames cascade 2 (light from 5-21 px) is traced on two, cascade 3 (21-85 px) on one and cascade 4 (beyond
   // 85 px) on one, never two of them in one frame. The far cascades are the dear ones (ms per FULL trace, fast laptop
   // GPU: c0 0.12, c1 0.22, c2 0.56, c3 1.58, c4 1.05).
@@ -99,10 +99,10 @@ export const GI_TIERS = {
   // than 1 % of pixels), windows for cascade 3 (`fix: 'bilinear<3'`: 1-1.6 % of the light in front of a 1-3 px wall
   // leaks through it) and a sparse top cascade (`sp: [1,2,4,8,32]`: 0.2-0.9 % of the settled picture changes).
   // The 1·1·2·4·4 schedule lags a MOVING camera, so it is the schedule of a camera at rest (`per` / `ph`); at
-  // `moveAt` px of camera travel per frame or more the tier is on `perMove` / `phMove` — cascades 3 and 4 on
+  // `moveAt` px of camera travel per frame or more the tier is on `perMove` / `phMove` - cascades 3 and 4 on
   // alternate frames (see CADENCE in the header).
   high: { s0: 1, L0: 1, n: 5, wide: false, fix: 'bilinear', overlap: 1.5, per: [1, 1, 2, 4, 4], ph: [0, 0, 1, 0, 2], perMove: [1, 1, 1, 2, 2], phMove: [0, 0, 0, 0, 1], moveAt: 3, maxSteps: [5, 10, 16, 20, 28], minStep: [1, 1, 1.25, 1.5, 1.75] },
-  // the middle tier: the SAME pipeline as 'high' run on 2 px cells — the light scene is halved
+  // the middle tier: the SAME pipeline as 'high' run on 2 px cells - the light scene is halved
   // (HALF_DOWN: solid if any pixel is, the emissive medium kept exactly), a second pass instance of a quarter of
   // the pixels runs every stage on it (bilinear fix: no thin-wall leaks), and the result is stretched back. No guard band.
   // Everything costs a quarter, not just the cascades (a 'med' that kept the full-resolution prefilter, flood and
@@ -160,7 +160,7 @@ export function createGIPass(gl, caps, size, opts = {}) {
   const W = Math.max(16, size.width | 0), H = Math.max(16, size.height | 0);
   const isFloat = !!caps.floatTargets;
   const HDR = { ...hdrFormat(gl, caps), filter: gl.LINEAR };
-  // (RGBA8UI: the flood stores offsets of at most ±63 px, gi-glsl.js JFA_FS — half of RGBA16UI)
+  // (RGBA8UI: the flood stores offsets of at most ±63 px, gi-glsl.js JFA_FS - half of RGBA16UI)
   const SEED = { internalFormat: gl.RGBA8UI, format: gl.RGBA_INTEGER, type: gl.UNSIGNED_BYTE };
   const head = G.header(isFloat);
   const DIRDEF = isFloat ? '#define DIR\n' : '';
@@ -203,7 +203,7 @@ export function createGIPass(gl, caps, size, opts = {}) {
   function bind(unit, tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex); }
 
   // ---- targets -------------------------------------------------------------------------------
-  // (the direction is two channels: RG16F — half the bytes of an RGBA16F)
+  // (the direction is two channels: RG16F - half the bytes of an RGBA16F)
   const DIR2 = { internalFormat: gl.RG16F, format: gl.RG, type: gl.HALF_FLOAT, filter: gl.LINEAR };
   const outT = createTarget(gl, { width: W, height: H, attachments: isFloat ? [HDR, DIR2] : [HDR] });
   const grey = createTexture(gl, { width: 1, height: 1, data: new Uint8Array([128, 128, 128, 255]) });
@@ -296,7 +296,7 @@ export function createGIPass(gl, caps, size, opts = {}) {
         maxSteps: def.maxSteps[Math.min(c, def.maxSteps.length - 1)],
         prog: program(key + (c === 0 ? '0' : ''), G.CASCADE_FS, (top ? '#define TOP\n' : '') + (c === 0 ? '#define C0\n' : '') + (dir ? '#define DIR\n' : '') + (udir ? '#define UDIR\n' : '') + (bfix ? '#define BFIX\n' : '')),
         pad: c === 0 ? PAD / s : 0,
-        // (cascade 1's direction attachment is read as .rg only: RG16F, half the bytes — 0.9 MB at 'high'.
+        // (cascade 1's direction attachment is read as .rg only: RG16F, half the bytes - 0.9 MB at 'high'.
         //  Cascade 0's keeps four channels: its .b is the tap counter debug.taps() reads back.)
         target: createTarget(gl, { width: nx * T + (c === 0 ? PAD / s : 0), height: ny * T + (c === 0 ? PAD / s : 0), attachments: dir ? [HDR, c === 0 ? HDR : DIR2] : [HDR] }),
         link: top ? null : createTarget(gl, { width: nx, height: ny, attachments: [{}] }),
@@ -309,7 +309,7 @@ export function createGIPass(gl, caps, size, opts = {}) {
         perM: def.perMove ? Math.max(1, def.perMove[c] | 0) : 0,
         phM: def.phMove && def.phMove[c] != null ? def.phMove[c] | 0 : c & 1,
         // the cascade's constant float uniforms in one typed array (uploaded with uniform*fv(loc, U, offset, n):
-        // a non-integer number handed to gl.uniform1f / 2f is boxed on every call — 0.4 KB per frame here)
+        // a non-integer number handed to gl.uniform1f / 2f is boxed on every call - 0.4 KB per frame here)
         U: /** @type {any} */ (null),
       });
     }
@@ -477,7 +477,7 @@ export function createGIPass(gl, caps, size, opts = {}) {
   // discontinuity, seqSub the re-renders at one time; lastTime = ctx.time of the last rendered frame
   let seqT = 0, seqSub = 0, jumped = false;
   // lastTime and staticSig are floats written every frame: in a typed array (a float assigned to a variable that a
-  // closure captures is a heap number per assignment — 24 B per frame here)
+  // closure captures is a heap number per assignment - 24 B per frame here)
   const GS = new Float64Array(3), LAST_TIME = 0, STATIC_SIG = 1, ENV_SIG = 2;
   GS[LAST_TIME] = NaN; GS[STATIC_SIG] = NaN;
   let moveHold = 0;                               // frames the motion schedule still applies (camera travel)
@@ -506,7 +506,7 @@ export function createGIPass(gl, caps, size, opts = {}) {
   };
   const skip = { prep: false, field: false, link: false, casc: false, final: false, mask: 0 };   // benchmarks only
 
-  /** Everything in env.gi that changes the output, folded into one number (static detection) — left in GS[ENV_SIG]
+  /** Everything in env.gi that changes the output, folded into one number (static detection) - left in GS[ENV_SIG]
    *  (a float RETURNED by a function that is not inlined is a heap number). */
   function envSig(/** @type {any} */ env) {
     const s = env.sky;
@@ -977,8 +977,8 @@ export function createGIPass(gl, caps, size, opts = {}) {
     /**
      * The sky-only trace a sky map is built from (SKY MAP in the header). `ctx` as for render(): scene / sceneWide /
      * guard / gAlbedo / camera / quality of a frame the caller rendered WITHOUT emitters and lights. Returns the
-     * buffer-sized result — tex: rgb = the fluence a sky of radiance 1 gives (solid fill included), dir: rg =
-     * direction towards it — valid until the next call; null on the 'low' tier or without float targets.
+     * buffer-sized result - tex: rgb = the fluence a sky of radiance 1 gives (solid fill included), dir: rg =
+     * direction towards it - valid until the next call; null on the 'low' tier or without float targets.
      * bakeSky(null) releases the target. The live output, bounce history and schedule are left alone.
      * @param {any} ctx @returns {{ tex: WebGLTexture, dir: WebGLTexture } | null}
      */
@@ -1033,7 +1033,7 @@ export function createGIPass(gl, caps, size, opts = {}) {
       /** the half-resolution instance of the 'med' tier (null while it does not exist) */
       get half() { return half ? half.pass : null; },
       get low() { return low; },
-      /** the output target (rgb fluence + direction) — also what benchmarks read back to sync */ out: outT,
+      /** the output target (rgb fluence + direction) - also what benchmarks read back to sync */ out: outT,
       get targets() { const S = ensureShared(); return { prep: S.prep, vol2: S.vol2, jfa: S.jfa, field: S.field, out: outT }; },
       /** release idle targets now (the pass does it by itself every 64 frames) */ freeIdle,
       /** force the idle timers to expire (debug) */ expire() { for (const name in tiers) tiers[name].lastUsed = -1e9; lowUsed = -1e9; sharedUsed = -1e9; halfUsed = -1e9; freeIdle(); },

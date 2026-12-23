@@ -1,5 +1,5 @@
 // @ts-check
-// PixelBuf — CPU pixel surface in G-buffer encoding, used to BAKE procedural world art.
+// PixelBuf - CPU pixel surface in G-buffer encoding, used to BAKE procedural world art.
 // Runs in the browser and in Node (no DOM/WebGL use).
 //
 //   albedo[i*4..] = r, g, b, occluder(0..255)
@@ -24,7 +24,7 @@ import { materialId } from './material.js';
  * the key, the GI and the lamps (≥ 128), but one that KEEPS ITS OWN LIGHT: the key never shades it with its own body,
  * and its cast shadow is as long as its own body runs along the light (× env.sun.cast.casterThrow) and stops after
  * env.sun.cast.casterDist px (passes/sun.js FORM CASTERS). For a mass with its own normals over what it should shade
- * — a hull, an envelope, a tank, a boulder, a prop; ground and ledges stay occ 255 (slabs).
+ * - a hull, an envelope, a tank, a boulder, a prop; ground and ledges stay occ 255 (slabs).
  * The pass reads the band OCC_CAST ± 24, so a byte that went through an 8-bit round trip still counts.
  */
 export const OCC_CAST = 176;
@@ -121,7 +121,7 @@ export class PixelBuf {
   matAt(x, y) { return this.mat && x >= 0 && y >= 0 && x < this.w && y < this.h ? this.mat[(y * this.w + x) * 2] : 0; }
   /** ao byte at pixel */
   aoAt(x, y) { return this.mat && x >= 0 && y >= 0 && x < this.w && y < this.h ? this.mat[(y * this.w + x) * 2 + 1] : 0; }
-  /** number of empty pixels straight above (x,y), up to `max` — how exposed a surface is */
+  /** number of empty pixels straight above (x,y), up to `max` - how exposed a surface is */
   clearAbove(x, y, max = 8) { let n = 0; while (n < max && !this.has(x, y - 1 - n)) n++; return n; }
 
   // ---- core writes ------------------------------------------------------------------------

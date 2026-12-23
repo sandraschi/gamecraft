@@ -1,5 +1,5 @@
 // @ts-check
-// Sun pass — directional key-light visibility: depth-offset shadows × cookie.
+// Sun pass - directional key-light visibility: depth-offset shadows × cookie.
 // Light-pass contract (renderer.js LIGHT PASSES): factory(gl, caps, size) → { render(ctx) → WebGLTexture, setQuality?,
 // dispose? }; `size` = { width, height } of the buffer (+ `depth`, the renderer's depth model).
 //
@@ -17,13 +17,13 @@
 // The taps hit every pixel of the first 8 px (4 px on 'low') and spread out after that, so thin
 // casters (cables, rungs) are never skipped next to the receiver. NO dither: the far end of each
 // shadow is a ramp whose width grows with the shadow's length, and the result is resolved to two
-// levels (full / half) — a flat half-tone band at least 2 px wide instead of Bayer stipple (stipple
+// levels (full / half) - a flat half-tone band at least 2 px wide instead of Bayer stipple (stipple
 // reads as noise at 1×). `softness` scales the ramp (0 = hard 1-bit shadows).
 //
 // Play-plane cast shadow: the depth-offset test only shades pixels DEEPER than the caster, so a ledge
 // would shade nothing at its own depth and the light term would be flat. Receivers with
 // z ≤ WALL + 0.04 are also tested against play-plane SOLIDS (gAlbedo.a ≥ 0.5 in the play depth
-// range — the same occluders the GI uses):
+// range - the same occluders the GI uses):
 //   * a pre-pass dilates the solid mask 8 px toward the light (r = any solid in the next 8 px,
 //     g = solid here), so the long march below takes 8 px strides and still cannot step over a
 //     thin ledge;
@@ -43,14 +43,14 @@
 //     the opacity of its non-solid px is rewritten in place: the slot mark, or 0);
 //     a second world-space texture holds the solid mask dilated 8 px toward the light (rebuilt when the mask or
 //     the light direction changes);
-//   * both marches read the STATIC casters from those textures at the tap's world position — the same answer at
+//   * both marches read the STATIC casters from those textures at the tap's world position - the same answer at
 //     every camera, and a caster above the view still shades;
 //   * what the frame drew on top of the scene (actors, moving platforms, prop instances: the Batch) is read from
 //     the G-buffer and only exists while it is on screen (a tap outside the buffer finds nothing); a screen pixel
 //     that is the scene's own solid is not counted twice.
 // Without a caster map everything is marched over the G-buffer (edge texels extended).
 // updateCasterMap(data, w, x, y, rw, rh) re-uploads ONE rectangle of the mask and re-dilates it under a scissor grown
-// by the dilation length — an edited tile costs a few hundred texels instead of the whole scene. Static solids that
+// by the dilation length - an edited tile costs a few hundred texels instead of the whole scene. Static solids that
 // OBJECTS own (renderer.setCasterRects) are stamped into the same mask with the z byte objZByte, so they shade whether
 // or not they are on screen; a receiver pixel inside such a rect is the face of that object (its own body is not its
 // shadow).
@@ -62,17 +62,17 @@
 // (A drifting cookie makes a still frame boil once palette-snapped: scenes usually set cookie.speed 0.)
 //
 // CLOUD SHADOW (env.sun.cookie.kind 'cloud'): the key under a slow sky. The dapple above is leaf light: flecks, a
-// field that MORPHS as it drifts, a contrast under one palette step — a key that is animated in the numbers and
+// field that MORPHS as it drifts, a contrast under one palette step - a key that is animated in the numbers and
 // still in the picture. The cloud kind is the other thing: a few large masses (cookie.scale px wide, scale / aspect
 // tall) with TWO FLAT LEVELS (umbra, and a half-tone band cookie.softness wide round it), and the whole field
 // TRANSLATES by whole px (wind × speed × time), so a shadow slides and nothing boils: per frame only the px along its
-// two edges change. It is evaluated at the px's OWN LAYER position — the layer's integer scroll, exactly the one the
-// G-buffer drew it with (ctx.cls) — so on the planes behind the play plane (cookie.far > 0) it is a picture fixed in
+// two edges change. It is evaluated at the px's OWN LAYER position - the layer's integer scroll, exactly the one the
+// G-buffer drew it with (ctx.cls) - so on the planes behind the play plane (cookie.far > 0) it is a picture fixed in
 // each plane's own px that moves in TIME only: at one moment it is the same at every camera (rigid). A plane behind
 // shows the field at its own scale and speed (× its parallax: smaller, slower shadows with depth) and squashed
 // (cookie.farAspect): shadows lying on a sea, a plain, a far slope.
 // MEASURED (a 320 × 176 scene, t = 1 s against t = 13 s): a dapple at contrast 0.22, scale 280, 5 px/s on the play
-// plane only changes 5.4 % of the sun view and 1.4 % of the final picture — its dark share is small, its step is
+// plane only changes 5.4 % of the sun view and 1.4 % of the final picture - its dark share is small, its step is
 // under a palette step on most materials, and the planes behind (most of a wide scene) take none of it. The cloud
 // kind at contrast 0.45 with far 0.7 changes 28 % and 17 %.
 // cloudShadowLevel() below is the same field on the CPU.
@@ -82,7 +82,7 @@
 // wrong for a hull, an envelope, a tank, a boulder: a mass with its own normals that should stay modelled by the
 // key and still throw a shadow. A solid painted with occ OCC_CAST (176) is such a mass:
 //   * it never shades itself: no soak, and the march of a px on it (or of an actor standing in front of it) first
-//     leaves the body before it looks for casters — only OTHER solids shade it;
+//     leaves the body before it looks for casters - only OTHER solids shade it;
 //   * it shades other receivers like any solid, but no farther than cast.casterDist px (default 48): under a low sun
 //     the shadow of a big mass would otherwise run the length of the scene. The length is measured from the RECEIVER
 //     to the caster, on every receiver: a px of a form caster that has another one up-light of it (a bar over a
@@ -149,7 +149,7 @@
 //                                    crisp); 0 = every shadow edge crisp at any distance
 //   env.sun.cast.soak      [2.5, 6]  px of own body above a solid receiver: lit top / half tone / umbra
 //   env.sun.cast.floorFar  0.55      sun visibility in the umbra FAR from its caster: the floor rises in two
-//   env.sun.cast.near      [40, 88]  flat steps, at these distances (px, scaled default) to the first caster — dark right under a
+//   env.sun.cast.near      [40, 88]  flat steps, at these distances (px, scaled default) to the first caster - dark right under a
 //                                    ledge, soft a storey below it (skylight wraps round what is far above)
 //   env.sun.cast.topDist   = dist    px marched from the LIT TOP of a slab (a solid receiver with no more than soak[0]
 //                                    px of its own body above it): shorter than `dist` = a ledge two storeys up no
@@ -328,8 +328,8 @@ void main() {
 
 /**
  * Frame pre-pass (screen): play-plane solids of the frame dilated DIL px toward the light. With a caster map only
- * the solids the map does NOT hold (moving platforms, doors, crates: the Batch) — the scene's own are marched in
- * world space — and nothing outside the buffer; without one every solid, edge texels extended.
+ * the solids the map does NOT hold (moving platforms, doors, crates: the Batch) - the scene's own are marched in
+ * world space - and nothing outside the buffer; without one every solid, edge texels extended.
  * r = any such solid in [0, DIL) px, g = here.
  */
 const DILATE_FS = (/** @type {string} */ SOLID_Z, /** @type {number} */ DIL) => /* glsl */`#version 300 es
@@ -536,8 +536,8 @@ bool formHit(ivec2 q, ivec2 hi, float t) {
 }
 
 // Play-plane cast shadow → sun visibility in {floor, half tone, 1}. here = the solid under this px (its opacity; 0 =
-// none; the slot mark on a px painted over a form caster): on a FORM CASTER — its own face, a mark on it, or an
-// actor standing in front of it — the march first leaves that body.
+// none; the slot mark on a px painted over a form caster): on a FORM CASTER - its own face, a mark on it, or an
+// actor standing in front of it - the march first leaves that body.
 float castTerm(ivec2 ip, ivec2 size, bool solid, float here) {
   ivec2 hi = size - 1;
   float fl = u_cast.y, half_ = 0.5 * (1.0 + fl);
@@ -598,7 +598,7 @@ ${rays > 1 ? /* glsl */`    if (!fan) tb = ta;
   float blk = (ta < 9.0e3 ? 1.0 : 0.0) + (tb < 9.0e3 ? 1.0 : 0.0);
   if (blk < 0.5) return lvl;
   // The umbra lightens with the distance to its caster, in flat steps: black-ish right under a
-  // ledge, softer a storey below it — skylight wraps round what is far above. cast.floorFar = cast.floor: one floor.
+  // ledge, softer a storey below it - skylight wraps round what is far above. cast.floorFar = cast.floor: one floor.
   float th = (blk > 1.5 ? max(ta, tb) : min(ta, tb)) - (form ? base : start);
   float fd = th < u_castFar.y ? fl : th < u_castFar.z ? 0.5 * (fl + u_castFar.x) : u_castFar.x;
   return min(lvl, blk > 1.5 ? fd : 0.5 * (1.0 + fd));
@@ -650,7 +650,7 @@ void main() {
  */
 export function createSunPass(gl, caps, size) {
   // px DEFAULTS scale with the frame (core/scale.js); a value the env gives is px of the caller's frame
-  // (the VIEW's unit: `size` is the buffer, 2 px larger each way, which is never the ambient frame — a pinned unit and
+  // (the VIEW's unit: `size` is the buffer, 2 px larger each way, which is never the ambient frame - a pinned unit and
   // k = 1 at 640 × 360 would both be lost)
   const UK = unitOf(/** @type {any} */ (size).viewWidth || size.width - 2, /** @type {any} */ (size).viewHeight || size.height - 2);
   const D = size.depth || DEPTH, SOLID_Z = solidZ(D), OBJ = objZByte(D), DIL = castStride(UK);

@@ -1,5 +1,5 @@
 // @ts-check
-// UI pass — `r.ui`: screen-space view-size primitives in exact colours,
+// UI pass - `r.ui`: screen-space view-size primitives in exact colours,
 // unlit, drawn AFTER the palette snap.
 //
 //   ui.rect(x, y, w, h, color, alpha = 1)
@@ -13,7 +13,7 @@
 // mutating one). Draw order is submission order; one draw call; no per-frame allocations.
 //
 // The UI lives in its own W×H RGBA8 layer (premultiplied alpha) that the present pass
-// composites over the scene WITHOUT the camera's sub-pixel shift — drawing it into the scrolled
+// composites over the scene WITHOUT the camera's sub-pixel shift - drawing it into the scrolled
 // `final` buffer would make the HUD shiver by a fraction of a pixel whenever the camera moves.
 
 import { createProgram, createTarget, createTexture } from '../gl.js';
@@ -124,7 +124,7 @@ export class UiBatch {
   /** @returns {{ x: number, y: number, w: number, h: number }|null} */
   _add(bits, w, h) {
     if (w > ATLAS_W || bits.length < w * h) {
-      console.warn('[ui] bitmap too large or shorter than w*h — skipped');
+      console.warn('[ui] bitmap too large or shorter than w*h - skipped');
       return null;
     }
     if (this._shelfX + w > ATLAS_W) { this._shelfY += this._shelfH; this._shelfX = 0; this._shelfH = 0; }

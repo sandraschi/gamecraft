@@ -1,14 +1,14 @@
 // @ts-check
-// Sky map — the sky light of the play plane as a property of the SCENE.
+// Sky map - the sky light of the play plane as a property of the SCENE.
 //
 // If every ray that left the buffer returned env.gi.sky, the sky light a play-plane pixel receives would depend on
-// where the SCREEN ends — a wall scrolling out of view lets light in, and 1-12 % of the play plane's pixels change
+// where the SCREEN ends - a wall scrolling out of view lets light in, and 1-12 % of the play plane's pixels change
 // colour on a vertical camera move with nothing in the world changing. So that light is baked once per scene, in
 // world space:
 //   * the renderer renders the static scene (baked layers, no Batch, no emitters) at a short row of cameras along
 //     the scene and asks the GI pass for its sky-only trace of each (pass.bakeSky: sky = 1, no bounce);
-//   * add() blends those views into one scene-sized map with trapezoid weights — 1 in the middle of a view, a linear
-//     ramp over the stretch it shares with its neighbour — so the map has no seam, every camera on the row shows
+//   * add() blends those views into one scene-sized map with trapezoid weights - 1 in the middle of a view, a linear
+//     ramp over the stretch it shares with its neighbour - so the map has no seam, every camera on the row shows
 //     exactly its own trace, and each texel is a fixed function of its world position;
 //   * finish() resolves the weighted sums into the RGBA8 map the GI pass samples (gi-glsl.js SKY_MAP_GLSL):
 //       r = sqrt(openness)   openness = fluence under a sky of radiance 1 (the solid fill included)

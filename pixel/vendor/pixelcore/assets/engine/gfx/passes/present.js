@@ -9,7 +9,7 @@
 // repeat its edge; the UI layer does not move; the capture image is never shaken.
 //
 // Punch-in: setZoom(k, cx, cy) shows the window of view / k px round (cx, cy) at k × the scale (whole k only: a CUT to
-// a closer framing, never a move — a zoom that glides would resample every layer). Each scroll class keeps its own
+// a closer framing, never a move - a zoom that glides would resample every layer). Each scroll class keeps its own
 // sub-pixel remainder at the new scale; the UI layer is not zoomed; the capture image shows the punch-in too.
 
 import { createProgram, createTexture, FULLSCREEN_VS } from '../gl.js';
@@ -23,7 +23,7 @@ import { MAX_CLS } from './gbuffer.js';
 //   layer, or the sky). Each class has its own camera remainder `frac[class]`; the shader looks
 //   for the NEAREST class (classes are sorted near → far) whose shifted sample really is of that
 //   class. The play plane therefore scrolls smoothly with the camera's fractional position while
-//   every parallax layer scrolls smoothly at its own rate — no 1 px wobble of the background.
+//   every parallax layer scrolls smoothly at its own rate - no 1 px wobble of the background.
 // * The UI layer is composited on top WITHOUT any shift or shake.
 export const PRESENT_FS = /* glsl */`${HEADER}
 #define MAX_CLS ${MAX_CLS}
@@ -67,8 +67,8 @@ void main() {
     if (c > i) { weakTs = ts; weak = true; }              // class i is absent here: something farther shows
   }
   // Disocclusion (a farther layer's own sample is hidden behind a nearer one in the buffer):
-  // show what lies beside the occluder's edge in the occluder's own frame — the sample of the
-  // FARTHEST class that still saw through to something farther — instead of smearing the occluder.
+  // show what lies beside the occluder's edge in the occluder's own frame - the sample of the
+  // FARTHEST class that still saw through to something farther - instead of smearing the occluder.
   vec2 ts = found ? hitTs : weak ? weakTs : worldTs;
   vec3 col = textureLod(u_final, (ts + 1.0) / u_bufSize, 0.0).rgb;
   vec4 ui = textureLod(u_ui, sharp(v, u_view.z) / u_viewSize, 0.0);
