@@ -1,5 +1,5 @@
 // @ts-check
-// Batch — the dynamic pixel-primitive batcher.
+// Batch - the dynamic pixel-primitive batcher.
 //
 // Every primitive is one instance of a quad; the fragment shader evaluates the exact shape at
 // each low-res pixel centre and discards outside (no AA, no textures). All primitives of a frame
@@ -18,22 +18,22 @@
 // No per-frame allocations: instance data is written into a growable ArrayBuffer and streamed
 // with bufferSubData.
 //
-// Typed-array entry points — for ropes, cables, vines, grass: the coordinates
+// Typed-array entry points - for ropes, cables, vines, grass: the coordinates
 // are read straight from Float32Arrays, so no float crosses a call boundary per point (a double
 // handed to a non-inlined function is boxed on the heap: 20 KB of garbage per frame in a measured scene):
 //   polyline(xs, ys, n, width, color)      chain through (xs[i], ys[i]), i < n; width: px or one per point
 //   lines(buf, n[, color])                 n independent segments, LINE_STRIDE floats each:
 //                                          x0, y0, x1, y1, width, colour (0xRRGGBB stored as a float)
 //
-// GLOW THAT DOES NOT FEED THE LIGHT — style option `emisGI`:
+// GLOW THAT DOES NOT FEED THE LIGHT - style option `emisGI`:
 //   makeStyle({ z: Z.PROP, emis: 200, emisGI: 120 })      or      batch.style({ emis: e, emisGI: 120 })
 // `emis` stays what the composite shades and the bloom sees (the pixel's own glow: it may breathe, flicker, pulse);
-// `emisGI` (0..255, same scale as emis) is the CONSTANT level the 2D light — the GI scene, the 'low' glow pool —
+// `emisGI` (0..255, same scale as emis) is the CONSTANT level the 2D light - the GI scene, the 'low' glow pool -
 // is fed with for those pixels. So a glowing cap can swing its `emis` by ±5 % every frame while the light it casts on the
 // ground stands still. `emisGI: 0` (alias `noGI: true`) = the pixel glows and casts no light at all;
 // `emisGI: null` (or -1) = back to normal (the light follows `emis`). Sticky like every style field, reset by the
 // renderer's begin(). Rules: such a primitive never occludes light (its `occ` is ignored); the level is stored in
-// 15 steps (17 units of emis each, rounded); keep the SHAPE of an `emisGI` primitive constant from frame to frame —
+// 15 steps (17 units of emis each, rounded); keep the SHAPE of an `emisGI` primitive constant from frame to frame -
 // the light sees its pixels, so a shape that grows and shrinks still changes the light scene.
 // How it travels: gAlbedo.a (the occluder byte) = 1 + step for these pixels, read back by shaders/extract.glsl.js;
 // every other reader of that byte tests `>= 0.5` and sees a non-occluder. Baked layers may use the same bytes
@@ -60,7 +60,7 @@ export const LINE_STRIDE = 6;
 
 /** 0xRRGGBB (+ alpha byte) → little-endian RGBA word as read by a normalised UNSIGNED_BYTE attribute.
  *  SIGNED on purpose (the Uint32Array store takes the same 32 bits): with the usual occluder bytes 0 and 255 the
- *  result is a small integer, never a heap number — as an unsigned number every word with a byte >= 64 is one
+ *  result is a small integer, never a heap number - as an unsigned number every word with a byte >= 64 is one
  *  wherever this helper is not inlined. */
 const pack = (c, a) => ((c >> 16) & 255) | (c & 0xff00) | ((c & 255) << 16) | (a << 24);
 const byte = (v) => (v === true ? 255 : v < 0 ? 0 : v > 255 ? 255 : v | 0);
@@ -72,8 +72,8 @@ const SCR = new Float64Array(2);
 // slots of Batch._s (the sticky style): z byte, occluder byte, emissive byte, shade mode, outline colour (-1 = none),
 // style word without the type bits, outline colour word (signed)
 const S_ZB = 0, S_OCC = 1, S_EMIS = 2, S_SHADE = 3, S_OUTLINE = 4, S_SW = 5, S_OW = 6;
-// S_OCC is the byte every primitive packs into its colour word: the occluder the caller set (S_OCCU), or — while
-// `emisGI` is set (S_EGI >= 0) — the GI-emission sentinel 1 + step (see the header)
+// S_OCC is the byte every primitive packs into its colour word: the occluder the caller set (S_OCCU), or - while
+// `emisGI` is set (S_EGI >= 0) - the GI-emission sentinel 1 + step (see the header)
 const S_OCCU = 7, S_EGI = 8;
 // material id of the style (gfx/material.js) and the word a primitive without an outline stores in its place: the id
 // rides in the alpha byte of the outline word, which the shader never read
@@ -89,7 +89,7 @@ const egiOf = (s) => (s.emisGI !== undefined ? (s.emisGI === null || s.emisGI ==
 // WHAT style() COSTS:
 //   makeStyle() / liveStyle() object      0 B     integers only
 //   plain object, whole-number fields     0 B
-//   plain object with a FRACTIONAL field  12 B per such field and call (z almost always; a float emis too) — style() is
+//   plain object with a FRACTIONAL field  12 B per such field and call (z almost always; a float emis too) - style() is
 //     called with objects of many shapes, and reading a float field through such a call site gives a new heap number
 //     in every JIT tier. style() reads each field once; the rest is in the caller's hands:
 //       constant style                      const S = makeStyle({ z: Z.PROP, occ: 0 });           b.style(S)
@@ -99,7 +99,7 @@ const egiOf = (s) => (s.emisGI !== undefined ? (s.emisGI === null || s.emisGI ==
 //
 // Precompiled styles. `batch.style({ z: Z.PROP, occ: 0 })` in draw code builds a new
 // object on every call; hoist it:   const S_BODY = makeStyle({ z: Z.PROP, occ: 0, outline: 0x202020 });
-// and call `batch.style(S_BODY)` — a handful of integer stores, nothing allocated. The object keeps its plain
+// and call `batch.style(S_BODY)` - a handful of integer stores, nothing allocated. The object keeps its plain
 // fields, so it is still a valid BatchStyle anywhere else (MockBatch, FxBatch ignore the compiled part).
 // A depth that varies per instance: `batch.styleZ(S_BODY, zByte)` with zByte = zToByte(z) kept on the instance.
 const M_Z = 1, M_OCC = 2, M_EMIS = 4, M_SHADE = 8, M_OUTLINE = 16, M_EGI = 32, M_MAT = 64;
@@ -125,7 +125,7 @@ export function makeStyle(s) {
 /**
  * A style object that may be MUTATED between calls and still costs nothing in batch.style():
  *   const STY = liveStyle({ z: Z.ACTOR, occ: 0 });    …   STY.emis = Math.round(e); STY.outline = null; b.style(STY);
- * Assigning a field compiles it on the spot (setters), so style() reads integers only — the drop-in replacement
+ * Assigning a field compiles it on the spot (setters), so style() reads integers only - the drop-in replacement
  * for a hoisted plain `const STY = { z: … }` that draw code writes to before each style() call (a plain object costs
  * 12 B per fractional field and call there, see the header). Fields: z, occ, emis, outline, shade, emisGI, noGI;
  * a field that was never assigned (or is assigned `undefined`) is left alone by style(), as with a plain object.
@@ -215,13 +215,13 @@ export class Batch {
     // strip(): its points de-interleaved and its widths, so that it runs through the typed path of polyline()
     this._sx = new Float32Array(128); this._sy = new Float32Array(128); this._sw = new Float64Array(128);
     // lines() / polyline() handed PLAIN arrays: copied here first (TypedArray.set), so their loops only ever read
-    // typed arrays — a load site that has seen many kinds of array boxes every float it reads
+    // typed arrays - a load site that has seen many kinds of array boxes every float it reads
     this._lb = new Float64Array(LINE_STRIDE * 64);
     /** true once a primitive was queued that feeds the light scene: emis > 0, or emisGI > 0 when that is set (reset by clear()) */
     this.hasEmissive = false;
     this._uploaded = 0;
     // sticky style, in ONE Int32Array (S_ZB … S_OW): a number stored in an object field can be boxed (a field
-    // that ever held a non-integer keeps a heap number per store — measured in style(): 1.3 KB of garbage per frame)
+    // that ever held a non-integer keeps a heap number per store - measured in style(): 1.3 KB of garbage per frame)
     this._s = new Int32Array(12);
     this._s[S_OUTLINE] = -1; this._s[S_EGI] = -1;
     this.resetStyle();
@@ -269,7 +269,7 @@ export class Batch {
     // shade}, the same with emisGI, and {emis}), and ONE of them has no `z`: a load that yields "a float or
     // undefined" is a tagged value, so the float is boxed (12 B per call), in Maglev and in TurboFan. Behind
     // `'z' in p` the load only ever sees shapes that have the field, and inside zByteOf() the float goes straight
-    // into Math.round — 0 B in both tiers (a plain `if ('z' in p) { const z = p.z; … }` in this function is free
+    // into Math.round - 0 B in both tiers (a plain `if ('z' in p) { const z = p.z; … }` in this function is free
     // in TurboFan only).
     const p = /** @type {any} */ (s), S = this._s;
     const occ = p.occ, shade = p.shade, outline = p.outline, eg = p.emisGI;
@@ -287,7 +287,7 @@ export class Batch {
   }
 
   /**
-   * A compiled style (makeStyle) at ANOTHER depth: `zb` = zToByte(z) (depth.js), computed once by the caller — per
+   * A compiled style (makeStyle) at ANOTHER depth: `zb` = zToByte(z) (depth.js), computed once by the caller - per
    * instance, not per frame. For draw code whose depth varies per instance: `style({ z: Z.PROP + k })` with a plain
    * object costs a heap number per call until the engine has optimised the caller (z · 255 is boxed in the
    * baseline tiers: 1-3 KB per frame in a busy scene); this
@@ -483,13 +483,13 @@ export class Batch {
   tri(x0, y0, x1, y1, x2, y2, color) {
     const a2 = (x1 - x0) * (y2 - y0) - (x2 - x0) * (y1 - y0);
     if (a2 === 0) return this;
-    // (Math.sqrt, not Math.hypot: hypot is a runtime call that boxes its result — about 1 KB per frame in a busy scene)
+    // (Math.sqrt, not Math.hypot: hypot is a runtime call that boxes its result - about 1 KB per frame in a busy scene)
     const ax = x1 - x0, ay = y1 - y0, bx = x2 - x1, by = y2 - y1, cx = x0 - x2, cy = y0 - y2;
     const per = Math.sqrt(ax * ax + ay * ay) + Math.sqrt(bx * bx + by * by) + Math.sqrt(cx * cx + cy * cy);
     // (tri / quad stay SMALL on purpose: a caller's optimised code inlines them together with _poly3 / _poly4, and
-    //  only then do its float arguments travel unboxed — written out in full here they are too big to inline and
+    //  only then do its float arguments travel unboxed - written out in full here they are too big to inline and
     //  every non-constant coordinate costs the caller 12 B)
-    // (the inradius travels in SCR[1]: as an argument it is a heap number whenever _poly3 is not inlined — 16 B per call)
+    // (the inradius travels in SCR[1]: as an argument it is a heap number whenever _poly3 is not inlined - 16 B per call)
     const cw = pack(color, this._s[S_OCC]);
     SCR[1] = Math.abs(a2) / per;
     if (a2 > 0) this._poly3(x0, y0, x1, y1, x2, y2, cw, 7);
@@ -539,7 +539,7 @@ export class Batch {
   _load(points) {
     const len = points.length;
     if (len === 0) return 0;
-    // A flat list — typed array or plain — is copied with TypedArray.set: no number passes through JS. (A loop
+    // A flat list - typed array or plain - is copied with TypedArray.set: no number passes through JS. (A loop
     // `s[i] = points[i]` sees Float32Arrays, Float64Arrays and several kinds of plain array at ONE load site, and
     // such a site boxes every float it reads: 24 B per point.)
     if (ArrayBuffer.isView(points)) {
@@ -737,7 +737,7 @@ export class Batch {
 
   /**
    * n independent segments read from a typed array, LINE_STRIDE (6) floats each:
-   * x0, y0, x1, y1, width (px), colour (0xRRGGBB as a float — exact up to 2^24). width < 1.5 →
+   * x0, y0, x1, y1, width (px), colour (0xRRGGBB as a float - exact up to 2^24). width < 1.5 →
    * Bresenham-thin line, wider → capsule (round caps; honours the outline style). Pass `color`
    * to use one colour for all of them (the colour slot of each record is then ignored).
    * @param {Float32Array|Float64Array} buf @param {number} n number of segments
@@ -753,7 +753,7 @@ export class Batch {
     const occ = this._s[S_OCC], sw = this._s[S_SW], ow = this._s[S_OW];
     const thinSw = (sw & ~(F_OUTLINE | F_ASSIST)) >>> 0;
     // the colour is made an INTEGER in each arm: `color >= 0 ? color : buf[o + 5]` is "the argument or a float", a
-    // tagged value — free while the record's colour is a whole number, 16 B per segment when it is not (a record that
+    // tagged value - free while the record's colour is a whole number, 16 B per segment when it is not (a record that
     // carries NaN). NaN and fractions truncate as `>>` would.
     const one = color >= 0, cw1 = one ? pack(color | 0, occ) : 0;
     for (let k = 0; k < n; k++) {

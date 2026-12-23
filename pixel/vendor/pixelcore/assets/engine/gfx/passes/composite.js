@@ -5,10 +5,10 @@
 //
 // Inputs beyond the textures: the resolved environment E (renderer.js resolveEnv). The point-light term reads the
 // frame's light list and the scene texture through E.ctx (the PassContext; set by resolveEnv when the renderer passes
-// it) — without it the term is simply off.
+// it) - without it the term is simply off.
 //
 //   * DARKNESS MAP: E.darkMap = { on, cols, rows, data, x, y, tile, version } is filled by renderer.setDarkMap(). The
-//     R8 texture (LINEAR, clamped) lives HERE and is uploaded when `version` changed — so a context restore or a new
+//     R8 texture (LINEAR, clamped) lives HERE and is uploaded when `version` changed - so a context restore or a new
 //     pass instance needs no call from outside. While it is on the pass uploads the UN-dimmed play-plane colours
 //     (E.ambNear0 / ambFar0 / sunColor0) and the shader dims per pixel.
 //   * breath: the analytic term of a 'point' light swells by ± env.lights.breath (a few per cent) over
@@ -90,7 +90,7 @@ export function createCompositePass(gl, caps, size) {
   /**
    * How far the light at world (wx, wy) has come in. A light that stands still keeps its entry (within 2 px); one that
    * moves (a carried or swinging light) takes the nearest entry no other light has claimed this frame, within 24 px; a
-   * light the pass has not seen starts at 0. exactOnly: the first of two passes over the lights — the lights that stand
+   * light the pass has not seen starts at 0. exactOnly: the first of two passes over the lights - the lights that stand
    * claim their own entries before a new neighbour could take one.
    * @param {number} wx @param {number} wy @param {number} step share of the ramp this frame
    * @param {boolean} exactOnly @returns {number} 0..1, or −1 (exactOnly: no entry at this place)
@@ -206,7 +206,7 @@ export function createCompositePass(gl, caps, size) {
     const camX = E.camI[0], camY = E.camI[1];
     const pool = E.pool, tint = E.ptTint;
     const budget = pt[3] >= 1 ? Math.min(MAX_POINTS, pt[3]) : POINT_BUDGET;   // env.lights.budget
-    // arrival clock: TICKS (1/60 s) since the last rendered frame — not frames: a tool that steps 150 ticks and renders
+    // arrival clock: TICKS (1/60 s) since the last rendered frame - not frames: a tool that steps 150 ticks and renders
     // once must find the light fully there (0 for a second render of the same tick; time running backwards = afresh)
     const tNow = E.time[0], dtk = tNow > trTime ? (tNow - trTime) * 60 : tNow === trTime ? 0 : 1e6;
     const arriveN = E.ptArrive >= 0 ? E.ptArrive : POINT_ARRIVE, aStep = arriveN > 0 ? dtk / arriveN : 1;
@@ -389,7 +389,7 @@ export function createCompositePass(gl, caps, size) {
       } else skyA[3] = 0;
       gl.uniform4fv(L.u_skyA, skyA);
       gl.uniform2f(L.u_camera, E.camI[0], E.camI[1]);
-      // rigid background: scroll classes (gbuffer.js) — every term behind the play plane is evaluated in the
+      // rigid background: scroll classes (gbuffer.js) - every term behind the play plane is evaluated in the
       // pixel's own layer space / at its home view; absent → one world class, nothing frozen
       const cls = E.cls;
       if (cls) {

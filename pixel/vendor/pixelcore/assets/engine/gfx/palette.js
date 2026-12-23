@@ -14,10 +14,10 @@
 //
 // Pure data: runs in the browser and in Node. LUTs are cached per palette.
 //
-// MAKING A PALETTE: the engine ships none. Build one from ramps in your own code —
+// MAKING A PALETTE: the engine ships none. Build one from ramps in your own code -
 //   const pal = buildPalette({ ramps: [rampFrom([0x1a1c2c, 0x5d8a6e, 0xd8e6b0], 6), rampFrom([0x2b1a14, 0xc86a3a], 5)], grey: 8 });
-//   registerPalette('scene', pal);  env.palette = 'scene';   (or env.palette = pal — a STABLE array)
-// — or extract one from a reference image (scripts: refkit palette). A palette covers each material's hue band with
+//   registerPalette('scene', pal);  env.palette = 'scene';   (or env.palette = pal - a STABLE array)
+// - or extract one from a reference image (scripts: refkit palette). A palette covers each material's hue band with
 // a 4–6 step ramp, ΔL ≈ 0.10–0.15 per step (MAX_DITHER_DIST must exceed the step or neighbours stop dithering), and
 // holds the in-between tones light and glow need (a step above the darkest tone, a light step under the hottest).
 // env.palette null / absent = no snap (colours pass through the grade unquantised).
@@ -28,7 +28,7 @@ const srgbToLinear = (/** @type {number} */ c) => { const v = c / 255; return v 
 export const LUT_SIZE = 64;
 /** Max distance between dither partners, measured as sqrt(ΔL² + (CHROMA_WEIGHT·Δab)²) in Oklab.
  *  It must exceed the palette's ramp step (ΔL ≈ 0.10–0.15), otherwise ramp neighbours silently
- *  stop dithering; the chroma weight keeps partners inside one ramp — without it greys dither
+ *  stop dithering; the chroma weight keeps partners inside one ramp - without it greys dither
  *  into unrelated hues (a grey haze speckled with saturated accent colours). */
 export const MAX_DITHER_DIST = 0.25;
 export const DITHER_CHROMA_WEIGHT = 4;
@@ -84,7 +84,7 @@ function oklab(r, g, b) {
  * slices of the volume, at least one) and returns true once `lut` is complete. The result is
  * byte-identical to a single-pass build. The total work is the same (about 35 ms for 72
  * colours once the JIT is warm, about twice that on a cold first call: nearly all of it is the
- * nearest-colour search of cells far from every palette colour) — slicing only stops it from
+ * nearest-colour search of cells far from every palette colour) - slicing only stops it from
  * blocking one frame.
  * @param {ArrayLike<number>} colors   0xRRGGBB values (1..256)
  * @param {{ size?: number, maxDitherDist?: number, chromaWeight?: number, deadZone?: number }} [opts]
@@ -482,8 +482,8 @@ export function paletteBudget(spec, o = {}) {
 }
 
 /**
- * THE COLOURS THE ENGINE'S AIR MAKES over what it covers — god rays / haze (`env.shafts`, ADDED), depth fog
- * (`env.fog`, MIXED toward the fog colour at a plane's depth) and anything else additive you name — computed like the
+ * THE COLOURS THE ENGINE'S AIR MAKES over what it covers - god rays / haze (`env.shafts`, ADDED), depth fog
+ * (`env.fog`, MIXED toward the fog colour at a plane's depth) and anything else additive you name - computed like the
  * composite and graded like the renderer (gradeColor with env.grade), so a beam of cool haze over a deep warm sky or
  * a fogged far plane snaps to its own in-between colours instead of jumping to an unrelated hue (lilac, grey, mauve).
  * Add the result to the palette with the ramps it covers.

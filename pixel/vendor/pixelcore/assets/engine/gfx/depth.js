@@ -1,5 +1,5 @@
 // @ts-check
-// Depth model shared by baking, batching and lighting — DATA, not constants.
+// Depth model shared by baking, batching and lighting - DATA, not constants.
 //
 // z in (0, 1]: 0 = nearest the camera, 1 = the far sky. A pixel stores z as a byte (zToByte); byte 0 = empty,
 // byte 255 = sky (unlit backdrop). The model names a set of BANDS (nominal z + parallax) and derives every
@@ -60,7 +60,7 @@ const fl = (n) => (Number.isInteger(n) ? n.toFixed(1) : String(n));
 
 /**
  * z at or beyond which a PAINTED pixel is sky: PixelBuf.brush and the baker write byte 255 for it (unlit, unfogged, the
- * sky's scroll class) — the depth model's skyZ. Only byte 255 is sky in the composite, so without the snap a sky layer
+ * sky's scroll class) - the depth model's skyZ. Only byte 255 is sky in the composite, so without the snap a sky layer
  * at z 0.98 or 0.995 was lit and fogged like a far layer.
  */
 export const SKY_SNAP_Z = 0.97;

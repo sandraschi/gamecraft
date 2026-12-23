@@ -1,5 +1,5 @@
 // @ts-check
-// MATERIAL LIGHT PROPS — how a px answers light, as a row of a small table. Runs in the browser and in Node.
+// MATERIAL LIGHT PROPS - how a px answers light, as a row of a small table. Runs in the browser and in Node.
 //
 // A px of the G-buffer carries two more bytes (PixelBuf.mat, the gMat attachment): [id, ao].
 //   id  0..31  a row of MATERIAL_TABLE = { receive, gloss, transl, reflect, unlit }. Row 0 is plain shading: a scene

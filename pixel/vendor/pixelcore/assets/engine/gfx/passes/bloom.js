@@ -1,5 +1,5 @@
 // @ts-check
-// Bloom pass — tight glow + wide faint halo around emissive / very bright pixels.
+// Bloom pass - tight glow + wide faint halo around emissive / very bright pixels.
 // Light-pass contract (renderer.js LIGHT PASSES): render(ctx, hdrTex) → WebGLTexture to ADD in the grade pass.
 //
 //   const bloom = createBloomPass(gl, caps, { width: BUF_W, height: BUF_H });
@@ -22,7 +22,7 @@
 // LightEnv fields read (all optional):
 //   env.bloom.enabled    true
 //   env.bloom.threshold  0.95   linear luminance above which lit pixels start to bloom (emissive pixels
-//                               pass regardless — see `emissive`)
+//                               pass regardless - see `emissive`)
 //   env.bloom.knee       0.5    soft-knee width above the threshold
 //   env.bloom.intensity  1.6    overall gain
 //   env.bloom.radius     10     px, reach of the wide halo (≈ 2σ; 8 … 40)
@@ -32,12 +32,12 @@
 //   env.bloom.sky        0.1    weight of sky pixels (z byte 255)
 //   env.bloom.max        6      clamp on source radiance (fireflies)
 //   (env.bloom.land / landGain / landMax are read by the GRADE pass, lut.glsl.js: the share of this glow that lands on a
-//    lit surface px as light on its material instead of a flat veil — no grey "soap-bubble" discs over dark walls)
-//   env.bloom.quant      0.05   > 0: the glow is resolved to two flat levels of this size (linear) — here, with
+//    lit surface px as light on its material instead of a flat veil - no grey "soap-bubble" discs over dark walls)
+//   env.bloom.quant      0.05   > 0: the glow is resolved to two flat levels of this size (linear) - here, with
 //   env.bloom.hyst       0.2    hysteresis (share of a level), and ctx.bloomQuantized tells the grade pass it is done
 //   env.bloom.half       0      1: a third, outer flat level at half a quantum (a small emitter's glow is two rims and
 //                               a faint skirt, not a 3 px rim)
-//   env.bloom.glow       —      { gain: 1.8, radius: 8, window: 10, threshold: 0.02, knee: 0.04, points: true } — the
+//   env.bloom.glow       -      { gain: 1.8, radius: 8, window: 10, threshold: 0.02, knee: 0.04, points: true } - the
 //                               PRESENCE OF A LIGHT IN THE AIR. A second, wider halo built from the emitting pixels
 //                               round the 'point' lights only: the bloom source at quarter res (L2) inside a soft window
 //                               of `window` px (× radius / 96) round each light of kind 'point', blurred with a gaussian
@@ -194,7 +194,7 @@ const RESOLVE_FS = HEAD + /* glsl */`
 uniform sampler2D u_src;
 uniform vec2 u_srcTexel;
 uniform vec2 u_anchor;
-uniform float u_addGlow;     // 1: no quantise pass follows — the smooth glow is added here
+uniform float u_addGlow;     // 1: no quantise pass follows - the smooth glow is added here
 ${GLOW_AT}
 out vec4 o_color;
 void main() {

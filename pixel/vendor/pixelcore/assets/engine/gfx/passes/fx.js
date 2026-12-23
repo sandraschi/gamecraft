@@ -1,5 +1,5 @@
 // @ts-check
-// FX pass — `r.fx`: blended world-space primitives drawn into hdr after the
+// FX pass - `r.fx`: blended world-space primitives drawn into hdr after the
 // composite, before bloom and the palette snap: glows, particles, trails, water tints, weather.
 //
 //   fx.style({ blend: 'alpha'|'add'|'mix', lit: false, gain: 1, z: 0, on: null, absorb: 1 })   sticky, reset every
@@ -83,11 +83,11 @@
 //     to the layer of `parallax` and the shift fades to 0 at the rect's rim; `phase` (a number: time × speed, or
 //     k · t / T in a loop, whole k) moves it, period 1. Whole-px shifts keep every colour a palette colour. Always AIR
 //     (dropped by skipAir). With z > 0 only px farther than z move, and nothing nearer is pulled into them.
-//     Knobs: fx.shimmerStyle({ row: 1, cell: 32, edge: 0.3, parallax: 1, seed: 0 }) — row px per moving row, cell px
+//     Knobs: fx.shimmerStyle({ row: 1, cell: 32, edge: 0.3, parallax: 1, seed: 0 }) - row px per moving row, cell px
 //     along x after which the shift changes (0 = whole rows), edge = share of the smaller half size that fades.
 //   fx.mirror(x, y, w, h, srcY, tint = 0xffffff, alpha = 1, phase = 0)   A REFLECTION of what is drawn this frame:
-//     inside the rect, a px d rows under the waterline `srcY` shows the frame row srcY − 1 − floor(d · stretch) —
-//     actors, a bobbing raft, lamps and their glow, the layers behind — as the composite left it. Rows (`row` px)
+//     inside the rect, a px d rows under the waterline `srcY` shows the frame row srcY − 1 − floor(d · stretch) -
+//     actors, a bobbing raft, lamps and their glow, the layers behind - as the composite left it. Rows (`row` px)
 //     shift sideways by up to `jitter` px and a share of them drops out (growing to `gap` at the bottom), so it breaks
 //     like a rippled surface; a new whole `phase` re-rolls the rows (step it a few times a second). The copy is
 //     multiplied by `tint` × gain (0xffffff = as is; a darker water colour = a darker, tinted reflection) and blended
@@ -109,7 +109,7 @@
 //     never as dimmer ones, so it stays two flat levels (lines = alpha · 0.55, knots = alpha). Light: use blend 'add'.
 //     Layer-anchored (parallax): it stays rigid when the camera moves.
 //     Knobs: fx.causticStyle({ cell: 22 | [cx, cy], width: 1, grain: 0.3, edge: 0.25, fade: [1, 1], parallax: 1,
-//     seed: 0 }) — cell px of the net ([cx, cy] squashed for a floor seen at a slant), width of a line in px (1–2),
+//     seed: 0 }) - cell px of the net ([cx, cy] squashed for a floor seen at a slant), width of a line in px (1–2),
 //     grain = share broken, edge = rim fade share, fade = density at the top / bottom of the rect.
 //
 // Colours are 0xRRGGBB (sRGB) converted to linear and multiplied by `gain` (gain > 1 = HDR, feeds
@@ -555,8 +555,8 @@ export class FxBatch {
 
   /**
    * Many points in one call, from a typed array (a float handed to point() / circle() is a heap number
-   * per argument at the call site — four per particle; reading them out of a Float32Array allocates nothing).
-   * Records of FX_POINT_STRIDE (6) floats: x, y, size, colour (0xRRGGBB), alpha, kind — kind 0 = point(x, y, size),
+   * per argument at the call site - four per particle; reading them out of a Float32Array allocates nothing).
+   * Records of FX_POINT_STRIDE (6) floats: x, y, size, colour (0xRRGGBB), alpha, kind - kind 0 = point(x, y, size),
    * kind 1 = circle(x, y, size / 2). The current style applies to all of them. Same pixels as the single calls.
    * @param {ArrayLike<number>} buf @param {number} n records
    */

@@ -1,9 +1,9 @@
 // @ts-check
-// Thin WebGL2 helpers shared by every gfx module. No state caching beyond what is here —
+// Thin WebGL2 helpers shared by every gfx module. No state caching beyond what is here -
 // passes bind what they need.
 //
 // SHADER DEFINES: setShaderDefines(gl, text) registers a block of `#define`s (the renderer's depth model, view size)
-// that compileShader() inserts right after the `#version` line of every shader compiled for that context — so any
+// that compileShader() inserts right after the `#version` line of every shader compiled for that context - so any
 // pass, built-in or user-written, can use Z_FRONT, PLAY_Z_MIN, PARALLAX_OF(z), VIEW_W … (see depth.js, renderer.js).
 
 /**
@@ -56,7 +56,7 @@ export function createContext(canvas) {
 // ---- GPU memory bookkeeping -------------------------------------------------------------------
 // Every texture made by createTexture() and every depth renderbuffer of createTarget() is counted with its storage
 // size; gl.deleteTexture / gl.deleteRenderbuffer of this context are wrapped once so a delete from anywhere takes it
-// off again. gpuMemory(gl) is then the bytes of texture storage the engine holds — without hooking texImage2D from
+// off again. gpuMemory(gl) is then the bytes of texture storage the engine holds - without hooking texImage2D from
 // a test. Mip chains made with generateMipmap are not counted (about +33 % for the few targets that have one).
 // gpuMemoryList(gl) is the same storage as an inventory: one row per size and format.
 /** @type {WeakMap<object, { bytes: number, sizes: WeakMap<object, { b: number, k: string }>, kinds: Map<string, { n: number, bytes: number }> }>} */

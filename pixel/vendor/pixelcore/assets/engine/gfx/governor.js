@@ -1,20 +1,20 @@
 // @ts-check
-// AUTO light quality — the governor behind renderer.setAutoQuality().
+// AUTO light quality - the governor behind renderer.setAutoQuality().
 // No WebGL in here: the renderer hands in the clock and a way to switch tiers, so the rules can be run in Node
 // (tests feed it simulated frame times).
 //
 // While it is on, the tier follows the SUSTAINED frame time of the frames really displayed:
 //   * frames are judged in windows: `win` (120) frames or `winMs` (2000) ms of frame time, whichever comes first
 //     (never fewer than 3 frames). A window is SLOW when more than 10 % of its frames took longer than
-//     max(slowMs = 18.5 ms, 1.3 × the best window average seen ON THE FLOOR TIER) — the second term keeps a 50 Hz
+//     max(slowMs = 18.5 ms, 1.3 × the best window average seen ON THE FLOOR TIER) - the second term keeps a 50 Hz
 //     display, or a machine that cannot do better on any tier, from failing every probe;
-//   * `downWins` (2) slow windows in a row step one tier down — about 4 s of trouble: one busy second never does;
+//   * `downWins` (2) slow windows in a row step one tier down - about 4 s of trouble: one busy second never does;
 //   * EVERY frame counts, however long (treating long frames as "a hidden tab" would leave a machine at 870 ms a
 //     frame never judged at all). A long frame is a slow frame; its weight in the average is
 //     capped at LONG_MS. Only the gap of a page that really was hidden is skipped: hidden() says so
 //     (visibilitychange), and a gap over GAP_MS (20 s) is taken for one;
 //   * a machine that is hopelessly slow is not made to wait: when the first frames of a window (at least 3,
-//     spanning VERY_SPAN_MS = 1 s — or 2 spanning DIRE_SPAN_MS = 3 s) ALL took longer than VERY_SLOW_MS (66 ms:
+//     spanning VERY_SPAN_MS = 1 s - or 2 spanning DIRE_SPAN_MS = 3 s) ALL took longer than VERY_SLOW_MS (66 ms:
 //     under 15 fps) the tier drops at once, and STRAIGHT TO THE FLOOR: under 15 fps no middle tier
 //     reaches 60 (med costs about 0.6 of high), so stopping there would only double the wait. From 'high' at
 //     870 ms a frame that is 'low' after 2.6 s. One frame of DIRE_ONE_MS (2 s) is enough on a
@@ -22,12 +22,12 @@
 //     frame; a 3 s hitch in the middle of play is not such a frame);
 //   * a step down that buys nothing is taken back: when the first window on the lower tier is not at least 15 %
 //     faster than the window that caused the step, the tier was not the bottleneck (a 50 Hz display, a CPU-bound
-//     machine) — the governor returns to the tier it came from ('same') and accepts that frame time as this
+//     machine) - the governor returns to the tier it came from ('same') and accepts that frame time as this
 //     machine's best: from then on "hopeless" is measured against it too (otherwise a machine that is CPU-bound at
 //     100 ms a frame steps down, back, down, back … every few seconds);
 //   * a SOFTWARE rasteriser is not measured at all: the renderer starts AUTO on the floor there (renderer.js,
 //     gl.js caps.software);
-//   * never below `floor` — 'low' unless the caller says otherwise;
+//   * never below `floor` - 'low' unless the caller says otherwise;
 //   * a step UP is only tried at a scene load (a transition hides the change), after `upAfterMs` (20 s) of good
 //     windows; if the higher tier is then slow it is left again and the wait doubles (up to 16×);
 //   * the frames right after a scene load or a tier switch (45 frames or 0.75 s, whichever is over first) and
@@ -127,10 +127,10 @@ export function createGovernor(host) {
       if (s.hold > 0) { if (now < D[HOLD_END]) { s.hold--; return; } s.hold = 0; }
       s.n++; D[SPAN] += dt; D[SUM] += dt > LONG_MS ? LONG_MS : dt;
       if (dt > D[THR]) s.slow++;
-      // "not hopeless": under 15 fps is — unless that is what this machine does at its best (MIN_AVG is known from
+      // "not hopeless": under 15 fps is - unless that is what this machine does at its best (MIN_AVG is known from
       // the floor tier or from a step down that bought nothing)
       if (dt < (D[MIN_AVG] < Infinity ? Math.max(VERY_SLOW_MS, D[MIN_AVG] * 1.3) : VERY_SLOW_MS)) { s.fast++; s.everFast = true; }
-      // hopeless: every frame of the window so far is under 15 fps — do not wait for the window to fill, and do not
+      // hopeless: every frame of the window so far is under 15 fps - do not wait for the window to fill, and do not
       // stop at the tier in between
       if (s.fast === 0 && ((s.n >= 3 && D[SPAN] >= VERY_SPAN_MS) || (s.n >= 2 && D[SPAN] >= DIRE_SPAN_MS) || (!s.everFast && dt >= DIRE_ONE_MS))) {
         const real = D[SPAN] / s.n;
