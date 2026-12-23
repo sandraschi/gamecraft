@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// serve — static file server for a project folder (zero dependencies, Node built-ins only).
+// serve - static file server for a project folder (zero dependencies, Node built-ins only).
 //
 //   node <skill>/scripts/serve.mjs [--port 8080] [--root .] [--host 127.0.0.1] [--verbose] [--detach]
 //   node <skill>/scripts/serve.mjs --status | --stop        (query / stop the instance on that port)
@@ -216,7 +216,7 @@ async function main() {
     const a = argv[i];
     const val = () => (a.includes('=') ? a.slice(a.indexOf('=') + 1) : argv[++i]);
     if (a === '--help' || a === '-h') {
-      console.log(`serve — static file server (no caching, Range, MIME types, loopback by default)
+      console.log(`serve - static file server (no caching, Range, MIME types, loopback by default)
 
   node scripts/serve.mjs [--port ${DEFAULT_PORT}] [--root <dir>] [--host 127.0.0.1] [--verbose] [--detach]
   node scripts/serve.mjs --status | --stop

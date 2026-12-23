@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// shot — settled capture of a pixelcore page through the page contract (window.__px).
+// shot - settled capture of a pixelcore page through the page contract (window.__px).
 // See --help.
 
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ import { saveImage, crop, resizeNearest } from './lib/image.mjs';
 import { figureRead } from './lib/region.mjs';
 import { unitOfSize } from './lib/frame.mjs';
 
-const HELP = `shot — settled PNG capture(s) of a page that implements the pixelcore page contract
+const HELP = `shot - settled PNG capture(s) of a page that implements the pixelcore page contract
 
   node scripts/shot.mjs <url> --out shot.png [options]
 
@@ -120,7 +120,7 @@ export function writeBoxCrops(boxes, names, imageFile, out, o) {
   const margin = Number.isFinite(o.margin) ? /** @type {number} */ (o.margin) : Math.max(4, Math.round(12 * unitOfSize(img.width / o.scale, img.height / o.scale)));
   for (const name of names) {
     const b = (boxes || []).find((/** @type {any} */ x) => x.name === name);
-    if (!b) { console.error(`shot: --box ${name}: no such box${o.tag ? ` at ${o.tag}` : ''} (scene boxes(): ${(boxes || []).map((/** @type {any} */ x) => x.name).join(', ') || 'none — add a boxes(app) member to the scene'})`); missing++; continue; }
+    if (!b) { console.error(`shot: --box ${name}: no such box${o.tag ? ` at ${o.tag}` : ''} (scene boxes(): ${(boxes || []).map((/** @type {any} */ x) => x.name).join(', ') || 'none - add a boxes(app) member to the scene'})`); missing++; continue; }
     const r = boxRect(b, margin, o.scale, img.width, img.height);
     if (!r) { console.error(`shot: --box ${name} is outside the view${o.tag ? ` at ${o.tag}` : ''} (view px ${b.vx},${b.vy})`); missing++; continue; }
     let c = crop(img, r[0], r[1], r[2], r[3]);
@@ -206,8 +206,8 @@ export function figureSummary(rows) {
     const mine = rows.filter((r) => r.name === name && !r.off), bad = mine.filter((r) => !r.ok);
     if (!mine.length) { out.push(`figure ${name}: off screen at every moment (not judged)`); continue; }
     const from = mine[0].from, src = figureSource(from);
-    const tail = from === 'frame' ? ' — thin limbs and a patterned background mislead the cut in three: report the figure with actorBoxFrom and this check uses its exact masks (ref.mjs characters 0.6)'
-      : ' — a figure is judged in every state it shows (characters.md)';
+    const tail = from === 'frame' ? ' - thin limbs and a patterned background mislead the cut in three: report the figure with actorBoxFrom and this check uses its exact masks (ref.mjs characters 0.6)'
+      : ' - a figure is judged in every state it shows (characters.md)';
     out.push(bad.length ? `figure ${name}${src}: DOES NOT READ in ${bad.length} of ${mine.length} state(s): ${bad.map((r) => `${r.label} (${r.worst})`).join(', ')}${tail}`
       : `figure ${name}${src}: reads in all ${mine.length} state(s)`);
   }
@@ -294,7 +294,7 @@ async function main() {
   /** The error line of the run and its exit code: a thrown exception is 3; --strict makes every count 3. @param {number} code */
   const verdict = (code) => {
     const bad = anyProblem(seen);
-    console.log(`shot: ${countsLine(seen)}${opt.strict ? (bad ? ' — --strict: FAIL' : ' — --strict: OK') : ''}`);
+    console.log(`shot: ${countsLine(seen)}${opt.strict ? (bad ? ' - --strict: FAIL' : ' - --strict: OK') : ''}`);
     return seen.exceptions || (opt.strict && bad) ? 3 : code;
   };
   /** --at label=ticks, in tick order */
@@ -341,7 +341,7 @@ async function main() {
             : figuresAt(img, actors, opt.box, scale, a.label).map((r) => ({ ...r, from: 'frame' }));
           for (const r of rows) {
             figures.push({ ...r, label: a.label, tick: a.n });
-            console.log(`shot: figure ${r.name} [${a.label}]${figureSource(r.from)} ${r.off ? 'off screen (not judged)' : `${r.ok ? 'reads' : 'DOES NOT READ'} — ${r.text}`}`);
+            console.log(`shot: figure ${r.name} [${a.label}]${figureSource(r.from)} ${r.off ? 'off screen (not judged)' : `${r.ok ? 'reads' : 'DOES NOT READ'} - ${r.text}`}`);
           }
         }
       }
