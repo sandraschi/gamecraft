@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// build-single — inline a project's ES-module graph (and optional assets) into ONE self-contained HTML file that
+// build-single - inline a project's ES-module graph (and optional assets) into ONE self-contained HTML file that
 // works over http(s) and from file:// with no other files. See --help.
 
 import fs from 'node:fs';
@@ -11,7 +11,7 @@ import { parseArgs, runMain, UsageError, fmtBytes } from './lib/cli.mjs';
 import { ffmpegBin } from './lib/ffmpeg.mjs';
 import { gateLine } from './lib/clock.mjs';
 
-const HELP = `build-single — one self-contained HTML file from a project's index.html + ES modules
+const HELP = `build-single - one self-contained HTML file from a project's index.html + ES modules
 
   node scripts/build-single.mjs <index.html> --out dist/game.html [options]
 
@@ -258,7 +258,7 @@ async function main() {
   for (const w of r.warnings) console.log(`build-single: WARNING ${w}`);
   const budget = Number(opt.budget ?? 8) * 1e6;
   if (r.bytes > budget) console.log(`build-single: WARNING output is ${fmtBytes(r.bytes)}, over the ${fmtBytes(budget)} budget (large single files load slowly; drop or re-encode audio)`);
-  console.log(`build-single: OK ${opt.out} ${fmtBytes(r.bytes)} — ${r.modules.length} modules (${fmtBytes(r.moduleBytes)} source), ${r.assets.length} assets (${fmtBytes(r.assetBytes)})${r.warnings.length ? `, ${r.warnings.length} warning(s)` : ''}`);
+  console.log(`build-single: OK ${opt.out} ${fmtBytes(r.bytes)} - ${r.modules.length} modules (${fmtBytes(r.moduleBytes)} source), ${r.assets.length} assets (${fmtBytes(r.assetBytes)})${r.warnings.length ? `, ${r.warnings.length} warning(s)` : ''}`);
   return 0;
 }
 

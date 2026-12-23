@@ -1,5 +1,5 @@
 // @ts-check
-// world/blockout — a PLAN becomes a first render. A plan is plain JSON that says what a picture is made of, from any
+// world/blockout - a PLAN becomes a first render. A plan is plain JSON that says what a picture is made of, from any
 // source (a reference read by scripts/refkit.mjs plan, or a text brief filled in by hand): depth PLANES, the big
 // SHAPES on each plane as simple geometry with a FORM and a MATERIAL, the LIGHT (key, fill, haze, local sources,
 // mirrors) and where things MOVE. Nothing in a plan is px of one frame: places and boxes are fractions of the scene

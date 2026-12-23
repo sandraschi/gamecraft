@@ -1,5 +1,5 @@
 // @ts-check
-// pixelcore — the one import for projects. Re-exports the public API of every engine module.
+// pixelcore - the one import for projects. Re-exports the public API of every engine module.
 //
 //   import { createApp, bakeScene, createDepthModel, buildPalette, rampFrom, font } from './engine/pixelcore.js';
 //
@@ -20,7 +20,7 @@
 //               motion → a lit blockout) · form-likeness (regionSign, signLikeness: is this a copy of that)
 //   any size    core/scale (setFrame, scaleOf: px written as at 640 × 360 follow the frame)
 //
-// Modules (import a module directly when you want a smaller dependency graph — they work standalone):
+// Modules (import a module directly when you want a smaller dependency graph - they work standalone):
 //   core/    loop (fixed 1/60 s) · scale (the frame unit: createScale, setFrame, scaleOf, unitOf, scaleTable) · period
 //            (seamless-loop helpers) · rng (seeded, noise) · math (easing, colour, Oklab) · events · input (actions)
 //   gfx/     renderer (deferred lighting pipeline, light-pass registry) · depth (depth model) · palette (ramps,
@@ -50,7 +50,7 @@
 //   fxkit/   simulated effects: collide (one collider over tilemap, rects, heightfields, water) · emitters (particle
 //            presets, weather sheets, pour, jet, stepped pixel puffs) · water (spring surface, floatOn) · plane (a
 //            perspective plane of marks to the horizon; rigid mode) · cells (falling-sand cells on the play layer)
-//   paint/   the paint kit: content-free brushes for baked layers — whole-step ramp shading, quiet-zone / clump noise,
+//   paint/   the paint kit: content-free brushes for baked layers - whole-step ramp shading, quiet-zone / clump noise,
 //            edge treatments from surface fields, masonry / plank / panel patterns, hanging strands / cables / roots,
 //            min-distance scatter, tone-index plates (carve, beards, form shading), backdrop silhouettes, dither
 //            seams, sprites stamped with haze + outline / rim / weathering, emissive windows / signs / embers, relief
@@ -86,7 +86,7 @@
 //            headless (createNullRenderer for node-run.mjs; re-exported by app.js)
 //
 // Name clashes resolved here (every other name is exported once, from its own module):
-//   * font.js exports draw / measure / wrap / … — use `font.draw(...)`; FONT_UI / FONT_BOLD / FONT_TINY / SYM are
+//   * font.js exports draw / measure / wrap / … - use `font.draw(...)`; FONT_UI / FONT_BOLD / FONT_TINY / SYM are
 //     also exported directly. `wrap` (no namespace) is core/math.js's numeric wrap.
 //   * hexToLinear / hexToOklab / oklabToHex exist in core/math.js and gfx/palette.js (identical results);
 //     the core/math.js ones are exported.

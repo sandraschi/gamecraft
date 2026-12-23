@@ -2,7 +2,7 @@
 // Neutral UI kit on top of a UiBatch (renderer.ui or ui/uimock.js): theme object, tweens, procedural panels,
 // text, string-art icons, key caps, progress bars, buttons / menu lists with input handling, a dialogue box
 // with a typewriter, and toasts. Everything is styled by a THEME the project passes (createUiTheme); the
-// default theme is neutral greys — build yours from the scene's palette (few, flat, shared tones: a HUD that
+// default theme is neutral greys - build yours from the scene's palette (few, flat, shared tones: a HUD that
 // adds dozens of near-duplicate colours reads as noise).
 // Pure drawing/state: no DOM, no game logic, no per-frame allocations in draw calls.
 //
@@ -509,7 +509,7 @@ export function keyWidth(label, theme = DEFAULT_UI_THEME) {
 
 /**
  * Draw a key cap (pale cap, dark legend, 1 px lip). Height 11 px (10 when pressed). Returns its width.
- * @param {UiBatch} ui @param {string} label key legend ('Z', 'ESC', '↑'…) — or an action name from theme.keyLabels
+ * @param {UiBatch} ui @param {string} label key legend ('Z', 'ESC', '↑'…) - or an action name from theme.keyLabels
  * @param {number} x @param {number} y @param {boolean} [pressed] @param {number} [alpha] @param {UiTheme} [theme]
  */
 export function drawKey(ui, label, x, y, pressed = false, alpha = 1, theme = DEFAULT_UI_THEME) {
@@ -682,7 +682,7 @@ export function backPressed(input, theme = DEFAULT_UI_THEME) { return uiPressed(
 /**
  * Vertical menu list with a cursor, key repeat (0.36 s, then every 0.11 s) and value editing
  * (sliders/toggles/choices). Reads the theme's action names (up/down/left/right/confirm/cancel).
- * `update` returns one event per call at most (the object is reused — copy what you keep).
+ * `update` returns one event per call at most (the object is reused - copy what you keep).
  * A row of buttons is a menu too: draw it with `align: 'center'`.
  * @param {MenuItem[]} items @param {{ index?: number, wrap?: boolean, theme?: UiTheme }} [opts]
  * @returns {Menu}

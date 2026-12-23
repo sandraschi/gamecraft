@@ -15,14 +15,14 @@
 // are centred on that axis). cam.shakeX / shakeY = trauma (LINEAR) × (6, 4) px × noise in ±1, plus the
 // directional kicks: trauma 0.15 / 0.3 / 0.5 peaks at 0.9 / 1.8 / 3 px. Because the shake is a screen-space
 // shift applied AFTER the clamp it also works in scenes exactly one screen wide or tall (a shake that moves
-// the camera gets clamped to nothing there — and squared trauma makes small hits invisible).
+// the camera gets clamped to nothing there - and squared trauma makes small hits invisible).
 //
-//   * FRAME — whatever a zone's offset or vista asks, the target stays inside the view with FRAME_BOTTOM px
+//   * FRAME - whatever a zone's offset or vista asks, the target stays inside the view with FRAME_BOTTOM px
 //     under its feet, FRAME_TOP px over its head and FRAME_SIDE px beside it (the bounds and a lock still win).
-//   * ARRIVAL — snap(target, { dirX, dirY }) (or a `camArrive` field on the target, used up by snap()) frames an
+//   * ARRIVAL - snap(target, { dirX, dirY }) (or a `camArrive` field on the target, used up by snap()) frames an
 //     arrival with look-room in the direction of travel; ARRIVE_LOOK_Y > 0 (off by default) adds vertical room.
-//   * ARENA LOCK — setLock(x0, x1, { y0?, y1?, blend? }) confines the view to that span, eased in over
-//     LOCK_BLEND_TIME — or, when the view has further to go, over distance / LOCK_PAN_SPEED; clearLock() eases
+//   * ARENA LOCK - setLock(x0, x1, { y0?, y1?, blend? }) confines the view to that span, eased in over
+//     LOCK_BLEND_TIME - or, when the view has further to go, over distance / LOCK_PAN_SPEED; clearLock() eases
 //     it out the same way. setScene() drops it; snap() applies it at once.
 //
 // Look-ahead: the view only starts to scroll once the target has pushed the dead zone; the look direction
@@ -85,7 +85,7 @@ export const CAMERA_TUNING = {
   ARRIVE_LOOK_Y: 0,
   ARRIVE_HOLD: 0.5,
   ARRIVE_EASE: 40,
-  /** ARENA LOCK (setLock / clearLock): seconds to ease in / out — at least; a lock that has to carry the view
+  /** ARENA LOCK (setLock / clearLock): seconds to ease in / out - at least; a lock that has to carry the view
    *  further than LOCK_BLEND_TIME x LOCK_PAN_SPEED px takes distance / LOCK_PAN_SPEED seconds instead (a 250 px
    *  move in a fixed 0.6 s peaked at 9.5 px a tick and read as a jolt; by distance it is 1.25 s and 5 px). A
    *  `blend` given to setLock / clearLock is used as it is. */
@@ -118,7 +118,7 @@ export const CAMERA_LENGTHS = Object.freeze(['FOCUS_OFFSET_Y', 'LOOKAHEAD_X', 'L
  * @property {number} [vx]         px/s
  * @property {number} [vy]
  * @property {boolean} [onGround]
- * @property {boolean} [camAnchored]  grounded / climbing / swimming / wall-sliding / grappling — when true the
+ * @property {boolean} [camAnchored]  grounded / climbing / swimming / wall-sliding / grappling - when true the
  *                                    view re-centres vertically; defaults to onGround
  * @property {number} [camLook]       -1 look up / +1 look down request (held while idle), 0 none
  * @property {boolean} [camHoldLook]  true = this tick's travel must not move or flip the look-ahead (knockback)
@@ -441,7 +441,7 @@ export function createCamera(opts = {}) {
       const fy = t.y + t.h / 2 + T.FOCUS_OFFSET_Y;
       tL = t.x; tT = t.y; tR = t.x + t.w; tB = t.y + t.h;
 
-      // X: dead-zone window — the view does not scroll until the target pushes one of its edges
+      // X: dead-zone window - the view does not scroll until the target pushes one of its edges
       const half = T.DEADZONE_X / 2;
       if (fx > windowX + half) windowX = fx - half;
       else if (fx < windowX - half) windowX = fx + half;
@@ -458,7 +458,7 @@ export function createCamera(opts = {}) {
         runT += dt;
         if (runDir !== lookSide && (runPx >= T.DEADZONE_X || runT >= T.LOOKAHEAD_FLIP_TIME - 1e-6)) { lookSide = runDir; leadSpeed = 0; }
         if (d === lookSide) {
-          // goal: the view centre LOOKAHEAD_X px ahead of the target itself — the window trails the
+          // goal: the view centre LOOKAHEAD_X px ahead of the target itself - the window trails the
           // target by half the dead zone and the smoothing by speed × (1 - a) / a, so add both back.
           // The speed used is the fastest seen this way (not the current one: the goal must not
           // breathe with every acceleration, or quick turns would sway the view again)

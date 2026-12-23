@@ -1,5 +1,5 @@
 // @ts-check
-// pixelcore starter — ONE deliberately plain demo scene, composed from the engine's general PRIMITIVES.
+// pixelcore starter - ONE deliberately plain demo scene, composed from the engine's general PRIMITIVES.
 //
 // Everything marked "REPLACE ME" is placeholder content, neutral on purpose so it never becomes the look of your
 // project: take subject, palette, layout and light from your brief and references, then delete what you do not need.
@@ -48,7 +48,7 @@ const FRAME = { width: 640, height: 360, // px:size  (new-project --size rewrite
 };
 const S = setFrame(FRAME.width, FRAME.height), px = S.px;
 
-// ---- 1. Palette — REPLACE ME. Build yours from the user's references (ramps dark → light, hue-shifted, with the
+// ---- 1. Palette - REPLACE ME. Build yours from the user's references (ramps dark → light, hue-shifted, with the
 //    in-between steps the light needs). The renderer snaps the lit image to it with a layer-anchored dither.
 const STONE = rampFrom([0x0a0c11, 0x2b313c, 0x5f6878, 0xa9b3c2, 0xe6ebf2], 20);   // blue-grey: everything solid
 const WARM = rampFrom([0x8a5530, 0xe0a060, 0xffd9a6, 0xfff6e8], 5);                // the lamp's glow needs warm steps
@@ -58,7 +58,7 @@ const LAMP_COLOR = hexToLinear(0xffb36b), LAMP_POWER = 1.6, LAMP_EMIS = 110;   /
 const STONE_LIT = mixRamps([STONE.slice(4, 16)], [0.3, 0.65, 1].map((u) => LAMP_COLOR.map((c) => c * u * LAMP_POWER * 1.5)), { fill: [0.15, 0.16, 0.19], steps: 8 });
 registerPalette('starter', buildPalette({ ramps: [STONE, WARM, ...STONE_LIT] }));
 
-// ---- 2. Layout + stack — REPLACE ME. A collision grid (8 px tiles) gives the bake its surface fields. Places are shares
+// ---- 2. Layout + stack - REPLACE ME. A collision grid (8 px tiles) gives the bake its surface fields. Places are shares
 //    of the frame, sizes go through px(): the same scene at any size and aspect.
 
 /** Scene layout derived from the view size, so `new-project --size` works for any aspect. @param {number} W @param {number} H */
@@ -103,7 +103,7 @@ const STACK = layerStack({
   haze: { color: [0.12, 0.135, 0.17], near: [0.06, 0.07, 0.095], to: 0.62 },
 });
 
-// ---- 3. Surfaces — REPLACE ME. A thing is a list of surfaces; a surface is a SHAPE (which px), a FORM (which way they
+// ---- 3. Surfaces - REPLACE ME. A thing is a list of surfaces; a surface is a SHAPE (which px), a FORM (which way they
 //    face, their own u, v) and a MATERIAL (ramp, a pattern laid in u, v, wear, what it casts, how it answers light).
 
 /** One material of the scene's ramp: body = the ramp step, kind + cell = its pattern in surface px (form-material.js).
@@ -247,7 +247,7 @@ function bake(L, seed, view) {
   return { baked, art: { arm, tag, drape } };
 }
 
-// ---- 4. Light — REPLACE ME. Colours are LINEAR rgb. keyLight turns WHERE THE KEY STANDS (two angles) into the env fields
+// ---- 4. Light - REPLACE ME. Colours are LINEAR rgb. keyLight turns WHERE THE KEY STANDS (two angles) into the env fields
 //    that must agree: sun.dir, how much a face-on px takes, shadow length, cast distance (and, behind the scene, the
 //    rim). The rest: fill, fog per plane (the stack's haze steps), frozen haze behind the play plane, bloom for the
 //    warm lamps, cloud shadows that slide over the play plane. See LIGHT_ENV_FIELDS.
@@ -277,7 +277,7 @@ Object.assign(ENV.sun.cookie, { scale: S.len(ENV.sun.cookie.scale), speed: S.len
 /** @param {number} wellX the light well, anchored in far-layer px (the env object stays the same: life.areas writes it) */
 const makeEnv = (wellX) => Object.assign(ENV, { well: { x: wellX, parallax: STACK.depth.PARALLAX.FAR } });
 
-// ---- 5. Motion + the living scene — REPLACE ME. Everything that moves is a kit under ONE life manager (life.md): it
+// ---- 5. Motion + the living scene - REPLACE ME. Everything that moves is a kit under ONE life manager (life.md): it
 //    sways in one wind, gives way to the actor and answers events. All simulation lives in step(dt) so `time(t)` can
 //    replay it deterministically.
 // The actor is the one-call game hero (createHero = createBiped + game states + a cloth tail: characters.md §3.1): it

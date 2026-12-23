@@ -31,7 +31,7 @@
 //   in layer space; everything behind the play plane must be a function of the layer pixel only (rigid
 //   background light: never compute anything there from the screen or the camera).
 // - Albedo is unlit material colour from your ramps; relief comes from depth steps, normals and the engine's
-//   light — never paint light or shadow into albedo.
+//   light - never paint light or shadow into albedo.
 // - Finishing (per layer, `finish: true | { join, normals, joinNormals, despeckle }`): the join pass turns
 //   lone px / 1 px slivers into their neighbours' colour (a 1 px mark does not survive light + palette snap),
 //   bevel normals give silhouettes and depth steps a rounded read (thin marks stay flat), the normal join
@@ -86,10 +86,10 @@ export const worldToLayer1 = (p, X, viewSize) => X * p + (viewSize / 2) * (1 - p
 
 /**
  * @typedef {Object} FinishOptions
- * @property {boolean} [join]          join pass (lone px, short 1 px slivers) — default true
- * @property {boolean} [normals]       bevel normals on silhouettes / depth steps — default true
- * @property {boolean} [joinNormals]   normal join after the bevel — default true
- * @property {boolean} [thinFlat]      thin marks keep the painter's normal — default true
+ * @property {boolean} [join]          join pass (lone px, short 1 px slivers) - default true
+ * @property {boolean} [normals]       bevel normals on silhouettes / depth steps - default true
+ * @property {boolean} [joinNormals]   normal join after the bevel - default true
+ * @property {boolean} [thinFlat]      thin marks keep the painter's normal - default true
  * @property {boolean | { zMin?: number, zMax?: number }} [despeckle]   orphan colour fix inside the grid's solid mask (default false)
  * @property {number} [bevelRadius]    default 2
  * @property {number} [bevelDepthGap]  depth bytes that count as a step, default 10
@@ -101,8 +101,8 @@ export const worldToLayer1 = (p, X, viewSize) => X * p + (viewSize / 2) * (1 - p
  * @property {[number, number]} [size]           override the buffer size
  * @property {boolean | FinishOptions} [finish]  run the finishing passes on this layer after all stages
  * @property {{ z?: number, occ?: number, emis?: number, nx?: number, ny?: number }} [brush]  initial brush
- *           (default: the layer's z, occ 255 on parallax-1 layers in the play band and in front of it, else 0 — behind the
- *           play plane the occ byte is KEY SHADE once env.sun.farShadow is set (paint/surface.js paintKeyShade) — emis 0,
+ *           (default: the layer's z, occ 255 on parallax-1 layers in the play band and in front of it, else 0 - behind the
+ *           play plane the occ byte is KEY SHADE once env.sun.farShadow is set (paint/surface.js paintKeyShade) - emis 0,
  *           flat normal)
  *
  * @typedef {Object} StageDef
@@ -153,7 +153,7 @@ export const worldToLayer1 = (p, X, viewSize) => X * p + (viewSize / 2) * (1 - p
  * @property {Record<string, number>} hidden       px each stage painted UNDER nearer paint (rejected by the PixelBuf z-test):
  *                                                 a detail that vanished behind its own fixture shows up here
  * @property {Record<string, number>} wallOcc      per parallax-1 layer: share of its px at back-wall depth with occ 255
- *                                                 (backWallOccShare); ≥ WALL_OCC_WARN warns — back walls take occ 0
+ *                                                 (backWallOccShare); ≥ WALL_OCC_WARN warns - back walls take occ 0
  *
  * @typedef {Object} BakeResult
  * @property {import('../gfx/pixelbuf.js').BakedLayer[]} layers   back → front (non-empty unless keepEmpty)
@@ -312,7 +312,7 @@ export function* bakeSceneSteps(opts) {
     out.push(pb.toLayer(L.name, L.z, [d.px, d.py]));
   }
   // BACK WALLS THAT BLOCK LIGHT: a parallax-1 layer starts at occ 255, so a back wall painted on it without
-  // brush({ occ: 0 }) becomes one big occluder — every light in front of it shows a hard core and lights nothing
+  // brush({ occ: 0 }) becomes one big occluder - every light in front of it shows a hard core and lights nothing
   /** @type {Record<string, number>} */
   const wallOcc = {};
   for (const L of opts.layers) {
@@ -321,7 +321,7 @@ export function* bakeSceneSteps(opts) {
     const share = backWallOccShare(layers[L.name]);
     if (share > 0) wallOcc[L.name] = share;
     if (share >= WALL_OCC_WARN) {
-      const msg = `layer "${L.name}": ${Math.round(share * 100)} % of its px are back-wall depth (z ≥ ${BACK_WALL_Z.toFixed(2)}) with occ 255 — ` +
+      const msg = `layer "${L.name}": ${Math.round(share * 100)} % of its px are back-wall depth (z ≥ ${BACK_WALL_Z.toFixed(2)}) with occ 255 - ` +
         `an occluder the size of a wall. Lights in front of it show hard star-shaped cores and the wall stays dark. Back walls, ` +
         `panels and fixtures behind the actors take occ 0: brush({ z: Z.WALL, occ: 0 }) (a parallax-1 layer starts at occ 255).`;
       warnings.push(msg);
@@ -450,7 +450,7 @@ export function* forEachMaterialSteps(ctx, fn) {
 
 /**
  * Block-out painter: fills every solid / slope / one-way px of the grid into a layer with a flat colour per
- * material (neutral greys by default) and back cells at `backZ`. For layout passes and tests only — real
+ * material (neutral greys by default) and back cells at `backZ`. For layout passes and tests only - real
  * scenes paint material, edges and relief from the surface fields.
  * @param {BakeContext} ctx @param {string} [layer] @param {(mat: number) => number} [colorOf]
  * @param {{ z?: number, backZ?: number }} [o]
@@ -473,7 +473,7 @@ export function paintBlockout(ctx, layer = 'play', colorOf = (m) => [0x6e6e6e, 0
 }
 
 /**
- * Which way a hazard tile points, from its solid neighbours — the same rule as tilemap.hazardDir, so art and
+ * Which way a hazard tile points, from its solid neighbours - the same rule as tilemap.hazardDir, so art and
  * damage agree: 'up' = grows from the floor below, 'down' = from the ceiling, 'right' / 'left' = from the
  * wall on its left / right, 'full' = free-standing.
  * @param {import('./grid.js').Grid} grid @param {number} tx @param {number} ty
@@ -716,7 +716,7 @@ export function* buildSurfaceSteps(grid, due) {
 
   // ---- sky exposure per tile: three rays up (straight, and leaning 1:2 either way)
   // roofTile: how many of the three rays hit terrain at ANY distance before leaving the grid
-  // (0 = open sky, 3 = fully roofed) — interiors can use it to turn their back walls away from a key light.
+  // (0 = open sky, 3 = fully roofed) - interiors can use it to turn their back walls away from a key light.
   const skyTile = new Float32Array(tw * th), roofTile = new Uint8Array(tw * th);
   const REACH = 18;
   for (let ty = 0; ty < th; ty++) {
@@ -851,7 +851,7 @@ export function* buildSurfaceSteps(grid, due) {
 }
 
 /**
- * SURFACE FIELDS FROM A PIXEL MASK — for organic masses with no tile grid: a painted rock, a hill on a background
+ * SURFACE FIELDS FROM A PIXEL MASK - for organic masses with no tile grid: a painted rock, a hill on a background
  * layer, a trunk, a hull, a cloud bank. Same fields as buildSurface (solid, dist, distOut, up / dn / lf / rt, sky,
  * roofed, run lists), so every edge brush of paint/surface.js (erodeEdge, edgeStep, depthFalloff, reliefZ,
  * reliefNormals) works on any shape you painted, at any layer's own size.
@@ -863,7 +863,7 @@ export function* buildSurfaceSteps(grid, due) {
  *
  * Differences from a grid surface: sky exposure is traced on cells of `cell` px (default 4) instead of 8 px tiles
  * (S.tw / S.th count cells; pass `cell` as the tile of skySmooth); tops / undersides are row runs of surface px and
- * walls are column runs (organic outlines give many short runs — fine for scatterRuns); there are no slopes, ladders,
+ * walls are column runs (organic outlines give many short runs - fine for scatterRuns); there are no slopes, ladders,
  * back structures or corners (cornerChips finds nothing: an organic outline needs no chips).
  * `edgeSolid` (default false): what lies outside the buffer is AIR, so a mass touching the border gets an edge there;
  * true = deep solid (a mass that continues past the layer: the bottom of a ridge, the side of a wall).
@@ -993,12 +993,12 @@ export function layerMask(pb, o = {}) {
  * orphan → it takes the most common neighbour colour. Deliberately narrow so it removes noise, not drawing:
  *   - only px inside `solid` (a mask; null = everywhere), with a z byte in [zMin, zMax], non-emissive,
  *     not flagged in `keep` (declared sparkle: rivets, glints, stipple);
- *   - only px lying in a co-planar patch (≥ 3 of 4 neighbours at the same depth) — a strand or
+ *   - only px lying in a co-planar patch (≥ 3 of 4 neighbours at the same depth) - a strand or
  *     rivet standing proud of the surface is a feature, not speckle;
  *   - a px with the same colour on two opposite diagonals is part of a 45° line and stays.
  * @param {PixelBuf} pb @param {Uint8Array | null} solid @param {Uint8Array | null} keep
  * @param {number} [zMin] lowest z byte touched (default 1) @param {number} [zMax] highest (default 255)
- * @param {number} [yFrom] first row (default 1) @param {number} [yTo] one past the last row —
+ * @param {number} [yFrom] first row (default 1) @param {number} [yTo] one past the last row -
  *   bands processed top to bottom give exactly the result of one full pass
  * @returns {{ orphans: number, tested: number }}
  */
@@ -1165,7 +1165,7 @@ export function bevelNormals(pb, radius = 2, depthGap = 10, yFrom = 0, yTo = pb.
       }
       if (thinFlat && yIn && x >= radius && x < W - radius) {
         // THIN MARKS STAY FLAT: a rung, rail, strand, tooth or blade that is 1–2 px thick has no room for a
-        // lit and a shaded side — a bevel gives its two rows opposite normals, the light splits them and the
+        // lit and a shaded side - a bevel gives its two rows opposite normals, the light splits them and the
         // palette cuts each row into lone px (measured: a fifth of all ladder px). Such a px
         // keeps the normal its painter wrote, so the whole mark takes ONE tone from the light.
         let n = u[k - 4], run = 1;
@@ -1206,13 +1206,13 @@ export function bevelNormals(pb, radius = 2, depthGap = 10, yFrom = 0, yTo = pb.
  * NORMAL JOIN. Runs after bevelNormals on a whole layer.
  *
  * Why: the bevel gives every px of a ragged edge its own normal (the kernel sum changes with every
- * tooth), so the light steps on every px and the palette turns each step into a lone px — measured, half a
+ * tooth), so the light steps on every px and the palette turns each step into a lone px - measured, half a
  * point of isolated pixels came from the bevel alone (2.79 % with it, 2.29 % without). The rim
  * itself is wanted, so it stays; what goes is the px that is shaded ALONE: a px none of whose
  * equal-coloured 4-neighbours (same plane, JOIN_ZGAP) shares its normal takes the normal of one of them
  * (the one two of them agree on; else left / right alternating, then above / below). A tone patch is
  * then lit in strokes of 2 px and more, like a hand-shaded edge. Albedo, depth and outline are untouched.
- * In place, top to bottom, reading the row below unjoined: bands in order give exactly one full pass —
+ * In place, top to bottom, reading the row below unjoined: bands in order give exactly one full pass -
  * call it only when bevelNormals has finished the row below the band.
  * @param {PixelBuf} pb
  * @param {number} [yFrom] first row (default 1) @param {number} [yTo] one past the last row

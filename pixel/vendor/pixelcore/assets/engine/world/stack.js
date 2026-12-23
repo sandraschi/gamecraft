@@ -1,5 +1,5 @@
 // @ts-check
-// world/stack — a LAYER STACK from a few numbers: the depth model, the LayerDefs for bakeScene and the haze of every
+// world/stack - a LAYER STACK from a few numbers: the depth model, the LayerDefs for bakeScene and the haze of every
 // background plane, kept in step with each other.
 //
 //   const stack = layerStack({ planes: 4, near: 1, haze: { color: 0x9aa4b0, to: 0.7 } });
@@ -16,7 +16,7 @@
 //          way). The renderer's three background slots (bg1, bg2, bg3 = the first, second and every further plane) get
 //          their own `fog.layers` entry {density, color} and, with `ambient: {from, to}`, their own `ambient.bg1..3`.
 // VALUE FLOOR. A plane with haze share f shows nothing darker than f × the haze colour: its black is LIFTED to that
-//          value (StackPlane.floor, sRGB 0..1). Under a bright daylight haze the lift is what washes a scene out — the
+//          value (StackPlane.floor, sRGB 0..1). Under a bright daylight haze the lift is what washes a scene out - the
 //          default shares (24 … 70 %) are a dusk / interior fog. So:
 //            haze: 'day' (or { preset: 'day', color })   the shares are fitted to a floor instead: black stays under
 //              0.10 on the nearest plane and reaches 0.42 on the farthest (HAZE_DAY), fog.hue / fog.form 0.5 keep the
@@ -25,15 +25,15 @@
 //            a WARNING when a plane's floor passes haze.limit ({ near: 0.14, far: 0.5 }, stepped per plane): at once
 //              with haze.daylight: true, else when apply(env) meets a bright sky (haze.daylight: false = never).
 // light    'day' (or { cookie, shafts, shadows }): the key as a low sun needs it, as an env patch that apply() lays
-//          UNDER the env's own sun / shafts fields — depth and cast shadows on, slow CLOUD SHADOW over the play plane
-//          (cookie.kind 'cloud': large flat masses that slide by whole px, contrast 0.34 — a key that is seen to
+//          UNDER the env's own sun / shafts fields - depth and cast shadows on, slow CLOUD SHADOW over the play plane
+//          (cookie.kind 'cloud': large flat masses that slide by whole px, contrast 0.34 - a key that is seen to
 //          move), and shafts strong enough to show, between the nearest plane and the third. Pass your own numbers in
 //          the object; cookie: false / shafts: false leave that block alone. THE PLANES BEHIND take the cloud shadow
 //          too with light: { cookie: { far: 0.6 } }: it lies in each plane's own px (smaller and slower with depth,
 //          squashed by cookie.farAspect on a sea or a plain) and moves in time only, so the background stays rigid.
 //          A dapple cookie (kind 'dapple') is held at far 0: it would boil there.
 //          EXPLICIT WINS: a field the env already sets (sun.shadowLength, shafts.intensity, cookie.contrast …) is
-//          KEPT by apply(), and one warning names every field where the env and the stack differ — so say the number
+//          KEPT by apply(), and one warning names every field where the env and the stack differ - so say the number
 //          once, in the env or in layerStack({ light }). WHAT CASTS: sun.js shades play-band
 //          receivers only, from px nearer than the receiver (depth shadows, ~shadowLength × the z gap long) and from
 //          play-band SOLIDS (occ ≥ 128; the cast march, ≤ 192 px toward the light). An object drawn with occ 0 behind
@@ -87,7 +87,7 @@ export const LIGHT_DAY = Object.freeze({
  *   color?: number | ArrayLike<number>, detail?: number }} PlaneDef
  *   depth 0..1 (or z itself) · parallax (default from z: .75 at .68 … .25 at .92, in 1/16 steps) · haze 0..1 and
  *   color: this plane's own haze share / colour (needs one of the first three slots to itself) · floor: its VALUE
- *   FLOOR instead of a share — the sRGB value 0..1 its black may be lifted to (share = floor / its haze colour; needs
+ *   FLOOR instead of a share - the sRGB value 0..1 its black may be lifted to (share = floor / its haze colour; needs
  *   its own slot too; `haze` wins when both are given) · detail 0..1 hint
  * @typedef {{ name: string, band: string, z: number, parallax: number, haze: number, color: number[], hex: number,
  *   slot: 'bg1'|'bg2'|'bg3', detail: number, floor: number }} StackPlane
@@ -357,7 +357,7 @@ export function layerStack(o = {}) {
      * Merge the patch into a LightEnv. The haze is the stack's (its fog / ambient fields win; the env's others are
      * kept). With `light` the stack's sun / shafts fields are DEFAULTS laid UNDER the env's own (sun.cookie, sun.cast
      * and shafts.streak field by field): a field the env sets explicitly is kept, and where the two differ ONE warning
-     * names every such field with both values (returned in `warnings`, on the console unless quiet) — the stack never
+     * names every such field with both values (returned in `warnings`, on the console unless quiet) - the stack never
      * silently replaces a number you wrote. To take the stack's value, drop the field from the env; to change the
      * stack's, pass it to layerStack({ light: { shadows, cookie, shafts } }).
      * A bright sky in the env (DAYLIGHT_SKY) makes it check the planes' value floors once (see the header).

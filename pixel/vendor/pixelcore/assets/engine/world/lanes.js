@@ -1,5 +1,5 @@
 // @ts-check
-// world/lanes — DEPTH LANES: per-frame actors that live at more than one depth (a walker on a far road, a cart that
+// world/lanes - DEPTH LANES: per-frame actors that live at more than one depth (a walker on a far road, a cart that
 // passes behind a prop, a figure that steps from the play plane onto a background ledge). A lane is a depth (z), the
 // parallax it scrolls with and a size step; laneAt gives the WORLD px to draw at this frame so the actor sits on its
 // lane px at any camera (world/camera.js liveFromLayer), and the z byte for batch.styleZ(style, pos.zb).

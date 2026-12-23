@@ -71,7 +71,7 @@ export class Entity {
 
   /**
    * Take a hit. Return true if the hit landed, false if it was ignored (armoured, invulnerable). Games may
-   * return their own strings for special reactions (e.g. 'deflect') — the list never interprets the value.
+   * return their own strings for special reactions (e.g. 'deflect') - the list never interprets the value.
    * @param {number} dmg
    * @param {{ x?: number, y?: number, dir?: string, dirX?: number, dirY?: number, attacker?: any }} [_source]
    * @returns {boolean | string}
@@ -99,7 +99,7 @@ export const boxOverlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < 
  * Uniform-grid spatial hash over integer cell keys. Rebuilt every tick (clear + insert), queried
  * many times. A bucket keeps its storage between rebuilds: clear() only resets its count (and drops the
  * references), so steady-state use allocates nothing. (Setting `length = 0` instead hands the backing store
- * back to the heap: every occupied cell then allocates again on the next insert — measured at ~1.6 KB per tick
+ * back to the heap: every occupied cell then allocates again on the next insert - measured at ~1.6 KB per tick
  * in a crowded scene.)
  * @template T
  */
@@ -152,7 +152,7 @@ export class SpatialHash {
 
   /**
    * Append every item in the cells a rect touches to `out`. An item that spans several cells can
-   * appear more than once — callers de-duplicate (EntityList.query does).
+   * appear more than once - callers de-duplicate (EntityList.query does).
    * @param {number} x @param {number} y @param {number} w @param {number} h @param {T[]} out
    */
   collect(x, y, w, h, out) {
@@ -180,7 +180,7 @@ export class SpatialHash {
 
 export class EntityList {
   constructor() {
-    /** live entities in insertion order — iteration order is deterministic */
+    /** live entities in insertion order - iteration order is deterministic */
     /** @type {Entity[]} */
     this.items = [];
     /** @type {Entity[]} */
@@ -315,7 +315,7 @@ export class EntityList {
   }
 
   /**
-   * First entity (lowest id) whose HITBOX (damaging box) overlaps `box` — "what is hurting this
+   * First entity (lowest id) whose HITBOX (damaging box) overlaps `box` - "what is hurting this
    * body right now". Linear scan: only entities that define a hitbox pay for it.
    * @param {Box} box @returns {Entity | null}
    */
