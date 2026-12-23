@@ -6,12 +6,12 @@ image-to-3D model (`github.com/microsoft/TRELLIS.2`, paper
 `huggingface.co/spaces/microsoft/TRELLIS.2`); it cannot live in a
 Pure-Rust workspace and is not vendored here.
 
-Roadmap status 2026-11-07: complete — paper, image-to-3D inference,
+Roadmap status 2026-11-07: complete - paper, image-to-3D inference,
 4B checkpoints, Spaces demo, shape-conditioned texture generation
 (`example_texturing.py`, `app_texturing.py`), and training code are
 all released upstream.
 
-## Is it good for props from photos? Yes — that is the core use case
+## Is it good for props from photos? Yes - that is the core use case
 
 The upstream minimal example is exactly this pipe: one input photo goes
 into `Trellis2ImageTo3DPipeline`, a mesh comes out, `to_glb(...)` writes a
@@ -25,8 +25,8 @@ Honest limits (all from the upstream README, re-verified 2026-11-07):
   background clutter: great. Assets the player orbits closely: inspect
   the back before accepting.
 - **Topology still needs cleanup.** The paper's headline result is
-  arbitrary topology (open, non-manifold, enclosed) with sharp features —
-  a real step past iso-surface methods — but the fleet's standing rule
+  arbitrary topology (open, non-manifold, enclosed) with sharp features -
+  a real step past iso-surface methods - but the fleet's standing rule
   from `LLM_AS_GAME_DESIGNER.md` §5.2 holds: poly budget, UVs, pivots and
   a cohesion pass against the style bible before anything enters `web/`.
 - **Default output is enormous.** Upstream's GLB export defaults to
@@ -47,14 +47,14 @@ Honest limits (all from the upstream README, re-verified 2026-11-07):
 | Inputs | text **or** image | **image only** (+ shape-conditioned PBR texturing as a separate path) |
 | Representation | SLAT (iso-surface field limits) | O-Voxel: field-free, open / non-manifold / enclosed |
 | Materials | texture colour | full PBR: base colour, roughness, metallic, **opacity** |
-| Compression | — | sparse VAE, 16x spatial downsampling |
-| Resolution | — | up to 1536 cube |
-| Speed (H100) | — | ~3 s @512, ~17 s @1024, ~60 s @1536 (shape+material) |
+| Compression | - | sparse VAE, 16x spatial downsampling |
+| Resolution | - | up to 1536 cube |
+| Speed (H100) | - | ~3 s @512, ~17 s @1024, ~60 s @1536 (shape+material) |
 | Training data | 500K curated objects | diverse public 3D sets, unlisted |
 
-So "much better" is fair for geometry, materials and topology — the
+So "much better" is fair for geometry, materials and topology - the
 paper's claim ("far exceed those of existing models") is about exactly
-that — but direct **text-to-3D is gone** in v2. Text goes text-to-image
+that - but direct **text-to-3D is gone** in v2. Text goes text-to-image
 first (an image model), then this pipe. `prompt_ref` stays ledger
 context only, never a generation input, for exactly this reason.
 
@@ -91,16 +91,16 @@ with **24+ GB VRAM**. Env default is Python 3.8+ with torch 2.6.0 /
 CUDA 12.4 and the `flash-attn` backend; GPUs without flash-attn
 support (e.g. V100, not our 4090) fall back via `ATTN_BACKEND=xformers`
 plus a manual xformers install. Upstream also ships `app.py` (image
-to 3D) and `app_texturing.py` (shape-conditioned PBR) web demos —
+to 3D) and `app_texturing.py` (shape-conditioned PBR) web demos -
 handy for eyeballing a prop before wiring the pipe.
 Goliath's 4090 clears the VRAM bar but runs
-Windows 11 — the sidecar belongs in **WSL2** (or a Linux box), with
+Windows 11 - the sidecar belongs in **WSL2** (or a Linux box), with
 `GAMECRAFT_TRELLIS_REPO` / `GAMECRAFT_TRELLIS_PYTHON` pointing at it.
 H100 timings above are upstream's; a 4090 will be slower per step, and
-1536-cube on 24 GB is the tightest fit — start at 1024.
+1536-cube on 24 GB is the tightest fit - start at 1024.
 
 ```powershell
-# plan only: clone, conda env, weights (~8 GB), driver — prints every step, runs nothing
+# plan only: clone, conda env, weights (~8 GB), driver - prints every step, runs nothing
 cargo run -p gamecraft-cli -- trellis-setup
 # env + driver only, skip the weight download
 cargo run -p gamecraft-cli -- trellis-setup --skip-weights
@@ -112,7 +112,7 @@ cargo run -p gamecraft-cli -- trellis-setup --execute
 env with upstream's own `setup.sh` flags, pulls `microsoft/TRELLIS.2-4B`,
 and writes the driver below as `<repo>/trellis_driver.py` from the
 embedded `gamecraft_trellis::DRIVER_SOURCE` const (single source of
-truth — the copy in this doc is reference only). Steps whose markers
+truth - the copy in this doc is reference only). Steps whose markers
 exist are skipped; `--force` re-runs them.
 
 Manual fallback (same steps by hand):
@@ -129,7 +129,7 @@ $env:GAMECRAFT_TRELLIS_PYTHON = "D:/Tools/TRELLIS.2/.venv/Scripts/python.exe"
 ```python
 """trellis_driver.py: image -> GLB, game-budget defaults. Adapted from
 upstream example.py (MIT). Reference copy of gamecraft_trellis::DRIVER_SOURCE;
-trellis setup writes the live one — edit the const, not this block."""
+trellis setup writes the live one - edit the const, not this block."""
 import argparse
 import os
 
@@ -174,7 +174,7 @@ textures) so the GLB arrives near the import gates instead of at
 upstream's 1M/4K showcase defaults. Parity notes vs the upstream
 example (checked 2026-11-07, behaviour unchanged): upstream calls
 `mesh.simplify(16777216)` (nvdiffrast cap) for its turntable-render
-path and exports with `extension_webp=True` — the game driver skips
+path and exports with `extension_webp=True` - the game driver skips
 both (no turntable render; webp left to the importer).
 `remesh_band=1` / `remesh_project=0` match upstream.
 

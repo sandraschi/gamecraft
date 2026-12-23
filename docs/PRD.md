@@ -1,4 +1,4 @@
-# GameCraft — Product Requirements Document (PRD)
+# GameCraft - Product Requirements Document (PRD)
 
 **Document Identifier:** `CRAFT-PRD-2026-GAME-001`  
 **Version:** 1.0.0  

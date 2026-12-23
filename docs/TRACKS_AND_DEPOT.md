@@ -1,4 +1,4 @@
-# GameCraft — Game Tracks, Depot & Verification
+# GameCraft - Game Tracks, Depot & Verification
 
 Back to [README.md](../README.md).
 

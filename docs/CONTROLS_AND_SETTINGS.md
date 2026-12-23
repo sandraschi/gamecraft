@@ -1,4 +1,4 @@
-# GameCraft — Controls & Settings
+# GameCraft - Controls & Settings
 
 Back to [README.md](../README.md).
 

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>GameCraft v0.14.0 — Technical Brochure &amp; Operator Handbook</title>
+  <title>GameCraft v0.14.0 - Technical Brochure &amp; Operator Handbook</title>
   <meta name="author" content="Sandra Schipal" />
   <style>
     @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
@@ -593,16 +593,16 @@ just web-verify    # headless boot, zero console errors, self-play must win
 <ul>
 <li><code>KIBITZ.md</code> / <code>KIBITZ_BACKTALK.md</code> - the review dialogue, kept as an audit trail.</li>
 </ul>
-<h2 class="section-title">Status — does today / next week / non-goals</h2>
+<h2 class="section-title">Status - does today / next week / non-goals</h2>
 <p><strong>Does today:</strong> v0.14.0, 10 crates + CLI + desktop + web arcade; 246 test</p>
 <p>fns; 14 docs files; 16 Godot + 19 web + 3 Bevy games; sentence → verified playable</p>
 <p>Godot (<code>new</code> → <code>verify</code> → <code>report</code>/<code>export</code>).</p>
 <p><strong>Next week:</strong> <code>serve</code> decision (persistent session + snapshot polling);</p>
 <p>canonical-engine note (Godot-first?); 3 recipes stay green.</p>
-<p><strong>Non-goals:</strong> not Bevy-and-Godot forever — canonical note pending; no LLM</p>
+<p><strong>Non-goals:</strong> not Bevy-and-Godot forever - canonical note pending; no LLM</p>
 <p>in the verify path.</p>
-<h2 class="section-title">Lineage — the Storytold craft-app pattern</h2>
-<p>Storytold ArtCraft (storytold/artcraft — &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
+<h2 class="section-title">Lineage - the Storytold craft-app pattern</h2>
+<p>Storytold ArtCraft (storytold/artcraft - &quot;the IDE for artists&quot;) was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with <code>run.json</code> + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.</p>
 
   
   

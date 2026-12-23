@@ -1,7 +1,7 @@
 # GetSomeTaste: The GameCraft Taste, Feel & Aesthetics Cookbook
 
 > *"Spatial compiler now, world compiler as horizon. When someone can `scene_lint` for boredom and `trace_record` for meaning, then we can talk about godhood. Until then, exocortex builds arenas."*  
-> — Sandra Schipal, *On MetaCraft* (October 2026)
+> - Sandra Schipal, *On MetaCraft* (October 2026)
 
 This document is the formal recipe for graduating GameCraft from a pure spatial verifier (0 errors, grounded colliders, connected signals) into an engine capable of compiling **tactile sensation, juice, visual harmony, and taste** into games in an afternoon.
 
@@ -9,16 +9,16 @@ This document is the formal recipe for graduating GameCraft from a pure spatial 
 
 ## 1. Canonical Foundations (The Four Pillars)
 
-1. **Steve Swink — *Game Feel: A Game Designer’s Guide to Virtual Sensation* (2008)**  
+1. **Steve Swink - *Game Feel: A Game Designer’s Guide to Virtual Sensation* (2008)**  
    Formalizes tactile sensation into three computable tiers:
    - **Real-time control:** Sub-100ms feedback, high input responsiveness, velocity damping.
    - **Spatial simulation:** Viscosity, inertia, gravity curves, and tactile friction.
    - **Sensory reinforcement:** Sound, visual distortion, and haptics confirming physical contact.
-2. **Martin Jonasson & Petri Purho — *Juice It or Lose It* (Nordic Game 2012)**  
+2. **Martin Jonasson & Petri Purho - *Juice It or Lose It* (Nordic Game 2012)**  
    Proved that a sterile, mechanically dry game (e.g. basic Breakout) transforms into an addictive experience purely through non-functional perceptual amplification (tweens, particle bursts, screen shake, hit-stop).
-3. **Maddy Thorson — *Celeste Game Feel Heuristics***  
+3. **Maddy Thorson - *Celeste Game Feel Heuristics***  
    Codified the subtle mathematical lies game engines must tell to feel "fair": coyote time, jump buffering, corner correction, and apex gravity dampening.
-4. **Robin Hunicke, Marc LeBlanc, Robert Zubek — *MDA Framework* (2004)**  
+4. **Robin Hunicke, Marc LeBlanc, Robert Zubek - *MDA Framework* (2004)**  
    Formal bridge from **Mechanics** (rules, variables) $\to$ **Dynamics** (runtime systems) $\to$ **Aesthetics** (targeted emotional responses: Sensation, Fantasy, Narrative, Challenge, Discovery, Expression).
 
 ---
@@ -65,7 +65,7 @@ Indie gems achieve artistic distinction through **deliberate constraint**, not r
 
 ### Pass D: Dynamic Audio Aesthetics
 - **Pentatonic Pitch Quantization:**  
-  Quantize procedurally triggered sound frequencies to a minor or major pentatonic scale—ensuring any sequence of collision tones or chimes remains harmonically pleasing.
+  Quantize procedurally triggered sound frequencies to a minor or major pentatonic scale - ensuring any sequence of collision tones or chimes remains harmonically pleasing.
 - **Micro-Pitch Jitter:**  
   Modulate every repeating sound effect (footsteps, ball bounces, laser fire) by $\pm 5\%$ random pitch jitter to banish the machine-gun effect.
 

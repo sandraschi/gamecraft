@@ -1,4 +1,4 @@
-# GameCraft — Architecture, Spatial Compiler & Crates
+# GameCraft - Architecture, Spatial Compiler & Crates
 
 Back to [README.md](../README.md).
 
