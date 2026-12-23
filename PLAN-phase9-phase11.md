@@ -1,4 +1,4 @@
-# PLAN Phases 9–11: The AAA Horizon — Asset Foundry, Soul Engine, and Mass Simulation
+# PLAN Phases 9–11: The AAA Horizon - Asset Foundry, Soul Engine, and Mass Simulation
 
 **Status:** HORIZON SPEC (2026-10-29).  
 **Fence:** **Do NOT start until Phases 5 through 8 are `[STATUS: SUCCESS]`.**  
@@ -11,7 +11,7 @@
 Traditional AAA production is an organizational brute-force equation:
 $$\text{AAA} = \$200\,\text{Million} + 500\,\text{Engineers \& Artists} + 6\,\text{Years of Slog}$$
 
-Because GameCraft already solved deterministic spatial compilation (`gamecraft-core`) and verifiable physics/mechanics (`gamecraft-forge`), the remaining barrier to AAA fidelity is not code logic—it is **volumetric density**: high-fidelity 3D assets, dynamic character behavior/voice, and massive world simulations.
+Because GameCraft already solved deterministic spatial compilation (`gamecraft-core`) and verifiable physics/mechanics (`gamecraft-forge`), the remaining barrier to AAA fidelity is not code logic - it is **volumetric density**: high-fidelity 3D assets, dynamic character behavior/voice, and massive world simulations.
 
 Phases 9 through 11 solve these three volumetric bottlenecks as deterministic pipeline stages.
 
@@ -57,7 +57,7 @@ Phases 9 through 11 solve these three volumetric bottlenecks as deterministic pi
 - **Multi-Threaded Spatial Partitioning:** SIMD-accelerated bounding-volume hierarchies (BVH) updating 10,000 transforms and AABBs in $< 2\,\text{ms}$ per frame.
 
 ### 2. Destructible Environments & Ecosystem Cycles
-- **Voxel/Convex Decomposition:** Dynamic destruction—walls and pillars fracture along Voronoi shatter planes when subjected to impulse forces exceeding shear thresholds.
+- **Voxel/Convex Decomposition:** Dynamic destruction - walls and pillars fracture along Voronoi shatter planes when subjected to impulse forces exceeding shear thresholds.
 - **Closed-Loop Micro-Economies & Food Webs:** Wildlife, merchants, and factions run headless state loops balancing predator/prey and commodity supply/demand.
 
 ---

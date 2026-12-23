@@ -1,4 +1,4 @@
-# GameCraft — Comprehensive Assessment & Improvement Suggestions
+# GameCraft - Comprehensive Assessment & Improvement Suggestions
 
 - **Date:** 2026-10-31T03:35:00+01:00
 - **Author tag:** Antigravity (Gemini 3.8 Flash)

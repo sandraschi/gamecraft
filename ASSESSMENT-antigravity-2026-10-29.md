@@ -1,4 +1,4 @@
-# GameCraft — Architectural & Strategic Assessment
+# GameCraft - Architectural & Strategic Assessment
 
 - **Date:** 2026-10-29T12:05:00+01:00
 - **Evaluator:** Antigravity (Gemini 3.8 Flash)
@@ -12,7 +12,7 @@
 
 The core premise of GameCraft originated in an iPad Gemini brainstorming session: **game making as a craft has reached its inflection point because AI already possesses the encyclopedic knowledge, but previously lacked the "hands" and the "verifier".**
 
-As articulated in `on-metacraft` (*Side: October 2026, Red-Letter Month — Reversing and Games Fall as Crafts*, [`side-red-letter-october-2026.md`](file:///d:/Dev/repos/on-metacraft/chapters/side-red-letter-october-2026.md)):
+As articulated in `on-metacraft` (*Side: October 2026, Red-Letter Month - Reversing and Games Fall as Crafts*, [`side-red-letter-october-2026.md`](file:///d:/Dev/repos/on-metacraft/chapters/side-red-letter-october-2026.md)):
 1. **The Weights Already Had It:** Frontier LLMs understand game history, game design patterns, GDScript mechanics, shader pipelines, and level theory.
 2. **The Failure Mode:** When frontier models attempt to write raw Godot 4 `.tscn` text, scenes fail on multi-file spatial coordination: ungrounded meshes falling through floors, mismatched collision layer bitmasks, broken `res://` relative paths, hallucinated `uid://` bindings, and unlinked signals across deeply nested trees.
 3. **The Solution:** Decouple spatial and structural correctness from the engine runtime. Insert a pure-Rust headless spatial compiler and verifier (`scene_lint`, `spatial_query`, `trace_record`) exposed as an MCP server. Before Godot ever boots, the scene is mathematically verified to be coherent.

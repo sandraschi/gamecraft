@@ -24,7 +24,7 @@
 
 ## 3. Usage (GUI, CLI & MCP)
 
-- **Desktop Viewer**: `cargo run -p gamecraft-desktop` — browse the library, inspect verification status, and launch games with one click.
+- **Desktop Viewer**: `cargo run -p gamecraft-desktop` - browse the library, inspect verification status, and launch games with one click.
 - **CLI**:
   ```powershell
   gamecraft-cli doctor
@@ -33,7 +33,7 @@
   gamecraft-cli new --prompt "night forest, hard jumps" --provider local
   gamecraft-cli new --from-spec depot/games/snowy-mountain-pass/spec.json
   ```
-- **MCP (`stdio`)**: `cargo run -p gamecraft-mcp` — exposes scene inspection/lint/export and game catalog/help/verify tools over pure JSON-RPC `stdio`.
+- **MCP (`stdio`)**: `cargo run -p gamecraft-mcp` - exposes scene inspection/lint/export and game catalog/help/verify tools over pure JSON-RPC `stdio`.
 
 ## 4. Tips & Tricks
 
@@ -47,7 +47,7 @@
 ## 5. Common Pitfalls & Safety
 
 - **Zero-Unwrap & `unsafe_code = "forbid"`**: Workspace enforces `#![forbid(unsafe_code)]`, `clippy::pedantic = "deny"`, and denies `unwrap_used`, `expect_used`, `panic`, `todo`, and `unimplemented`.
-- **Honest Verification Gates**: `just verify-depot` keeps unproven depot games visibly red (4 of 15 long-standing games — `breakout`, `flappy`, `topdown-shooter`, `tower-place` — boot cleanly but do not prove an in-engine win yet).
+- **Honest Verification Gates**: `just verify-depot` keeps unproven depot games visibly red (4 of 15 long-standing games - `breakout`, `flappy`, `topdown-shooter`, `tower-place` - boot cleanly but do not prove an in-engine win yet).
 - **Cloud LLM Providers**: OpenAI/Anthropic paths are wired and stub-tested only; local Ollama is the live-verified path.
 
 ## 6. Crate & App Documentation

@@ -79,7 +79,7 @@ cargo run -p gamecraft-mcp           # stdio
 
 - **Eight archetypes on the prompt path** (`platformer`, `runner`, `pong`, `maze`, `flight`, `driving`, `chess`, `talk`); unsupported genres are rejected explicitly rather than silently falling back. The remaining depot genres (`breakout`, `flappy`, `sokoban`, `sokoban-vault`, `shooter`, `tower-place`) are hand-built; `flappy` stays unwired until it proves an in-engine win.
 - **No auto-generated thumbnails/replays on `new`:** hand-built depot games carry `lint.json`, `trace.json`, `commands.jsonl`, `thumb.png`, `play.gif`, and `README.md`; the prompt path does not emit those yet.
-- **Model caveats:** `gemma4:12b` works locally; `qwen3.8:27b` crashes Ollama (socket reset, 420 s timeout — do not use). Cloud providers are wired but only tested against a stub.
+- **Model caveats:** `gemma4:12b` works locally; `qwen3.8:27b` crashes Ollama (socket reset, 420 s timeout - do not use). Cloud providers are wired but only tested against a stub.
 
 ## Documentation & Sub-READMEs
 
@@ -96,12 +96,12 @@ cargo run -p gamecraft-mcp           # stdio
 | [pixel/README.md](pixel/README.md) & [pixel/VENDOR.md](pixel/VENDOR.md) | Vendored `pixelcore` track and Windows findings |
 | [HELP.md](HELP.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md) | Operator guide, repo rules/gates, release history, `KIBITZ.md` audit trail |
 
-## Status — does today / next week / non-goals
+## Status - does today / next week / non-goals
 
 - **Does today:** v0.14.0, 10 crates + CLI + desktop + web arcade; 246 test fns; 17+ docs files; 16 Godot + 19 web + 3 Bevy + 1 pixelcore games; sentence -> verified playable Godot (`new` -> `verify` -> `report`/`export`).
 - **Next week:** `serve` decision (persistent session + snapshot polling); canonical-engine note (Godot-first?); 3 recipes stay green.
-- **Non-goals:** not Bevy-and-Godot forever — canonical note pending; no LLM in the verify path.
+- **Non-goals:** not Bevy-and-Godot forever - canonical note pending; no LLM in the verify path.
 
-## Lineage — the Storytold craft-app pattern
+## Lineage - the Storytold craft-app pattern
 
-Storytold ArtCraft ([storytold/artcraft](https://github.com/storytold/artcraft) — "the IDE for artists") was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with `run.json` + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.
+Storytold ArtCraft ([storytold/artcraft](https://github.com/storytold/artcraft) - "the IDE for artists") was the starting point. The 16 craft apps in the Storytold stable each ship one binary that is both the human CLI and the agent MCP server (stdio), headless-first, with `run.json` + report artifacts. That modus operandi and harness is what this repo implements; the code here is independent, the pattern is shared.
