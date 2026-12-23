@@ -19,7 +19,7 @@
 // - Point lights beyond env.lights.budget (default 12) per view are not shown in full: count the samples.
 // - Bake the emitter's frame / bars with occ 0 where they must not soak their own light.
 // - Samples are SOFT lights by default (renderer addLight `soft`): no core round each sample (a flat-topped bell), no
-//   bloom.glow halo, a wide GI disc that fades to its rim — on a bare wall a core reads as a bright dot at every sample.
+//   bloom.glow halo, a wide GI disc that fades to its rim - on a bare wall a core reads as a bright dot at every sample.
 //   `soft: false` = plain point lights. Leave `samples` out: autoSamples() spaces them so their flat tops overlap.
 // - `gi` (1) scales each sample's GI share like addLight's (lower it when the bounce under the opening is too hot).
 // - Called per frame between begin() and end(); allocates nothing.
@@ -42,7 +42,7 @@ import { unitOf, scaleOf } from '../core/scale.js';
  * @property {number} [w]                rect width
  * @property {number} [h]                rect height
  * @property {string} [edges]            rect: which edges carry samples, any of 't' 'b' 'l' 'r' (default 'tblr')
- * @property {number} [samples]          number of point lights (default: autoSamples — one per radius × 0.3 px of lit outline, 3–12)
+ * @property {number} [samples]          number of point lights (default: autoSamples - one per radius × 0.3 px of lit outline, 3–12)
  * @property {number} [offset]           px outside the outline (default 4)
  * @property {ArrayLike<number>} [color] linear rgb
  * @property {number} [intensity]        per sample (default 1)
@@ -148,7 +148,7 @@ export function addAreaLight(r, a) {
  * BAKED EMITTERS THAT SWITCH: lit windows coming on one by one at dusk, a sign that flickers on, a row of lamps lit in
  * turn, a screen that wakes up. Bake each emitter at its FULL emissive value as usual, then hand the rects (layer
  * texels) to this switch: it remembers every px's baked emissive byte, and `set(i, level)` rewrites that rect's
- * emissive bytes to baked × level and re-uploads just that rect (renderer.updateLayerRect — no re-freeze). The GI,
+ * emissive bytes to baked × level and re-uploads just that rect (renderer.updateLayerRect - no re-freeze). The GI,
  * bloom and the emitter's own glow follow on the next frame. Optional `off` colour: while a rect is at level 0 its
  * emitting px show that albedo instead (a dark pane rather than pale glass lit by the fill).
  * Levels are quantised to `steps` (default 4) and a rect is re-uploaded only when its step changes, so a slow ramp
@@ -163,7 +163,7 @@ export function addAreaLight(r, a) {
  *   (the SAME arrays handed to setLayers)
  * @param {ReadonlyArray<{ x: number, y: number, w: number, h: number }>} rects layer texels
  * @param {{ steps?: number, off?: number, start?: number }} [o] steps of a level (4) · off colour 0xRRGGBB for level 0
- *   (none: the baked albedo) · start level of every rect (0: the scene starts dark — call set/setAll before the
+ *   (none: the baked albedo) · start level of every rect (0: the scene starts dark - call set/setAll before the
  *   first frame)
  * @returns {EmitterSwitch}
  */
@@ -228,7 +228,7 @@ export function createEmitterSwitch(r, layer, rects, o = {}) {
 /**
  * BLEND TWO LIGHT ENVIRONMENTS into `out` (in place, no allocation after the first call): every number and every
  * numeric array of `a` and `b` mixes by `t` (0 = a, 1 = b), nested blocks too; anything else (strings, booleans, the
- * palette name) comes from `t < 0.5 ? a : b`. Keep `out` as the renderer's env (setEnvironment(out) once — the renderer
+ * palette name) comes from `t < 0.5 ? a : b`. Keep `out` as the renderer's env (setEnvironment(out) once - the renderer
  * reads it every frame) and call this per frame from scene time: day → dusk → night, a storm rolling in, a room whose
  * lamps take over from the window.
  *

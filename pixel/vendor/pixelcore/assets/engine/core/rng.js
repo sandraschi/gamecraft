@@ -74,7 +74,7 @@ export function valueNoise(x, y, seed = 0) {
   const xi = Math.floor(x), yi = Math.floor(y);
   let xf = x - xi, yf = y - yi;
   xf = xf * xf * (3 - 2 * xf); yf = yf * yf * (3 - 2 * yf);
-  // the four corner hashes are hash2() written out in place — the same arithmetic, bit for bit, as valueNoiseRef
+  // the four corner hashes are hash2() written out in place - the same arithmetic, bit for bit, as valueNoiseRef
   // below. Four non-inlined calls each return a boxed float: written as calls, this function is the top
   // allocation site of a scene bake.
   const hs = Math.imul(seed | 0, 0x9E3779B1);
@@ -128,7 +128,7 @@ export function fbm(x, y, octaves = 4, seed = 0, lacunarity = 2, gain = 0.5) {
 export const noise1 = (t, seed = 0) => valueNoise(t, 0.5, seed);
 
 /**
- * Cellular (Worley) noise: returns [F1, F2, cellId] distances in cell units. Allocates a tuple — in hot loops
+ * Cellular (Worley) noise: returns [F1, F2, cellId] distances in cell units. Allocates a tuple - in hot loops
  * use worleyInto().
  * @param {number} x @param {number} y @param {number} [seed]
  * @returns {[number, number, number]}

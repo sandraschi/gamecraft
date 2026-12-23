@@ -1,6 +1,6 @@
 // @ts-check
 // Procedural sounds (oscillators + filtered noise). audio.js uses these whenever a requested sfx id has no
-// asset (missing from the manifest, file failed to load, or not decoded yet), so a project is never silent —
+// asset (missing from the manifest, file failed to load, or not decoded yet), so a project is never silent -
 // and a project with no audio files at all gets placeholder sound by NAMING CONVENTION: an id is matched to a
 // recipe exactly, then by alias, then by keyword ('door_slam' → hit, 'coin_get' → pickup, 'ui_tick' → ui_move),
 // else a generic blip pitched from the id's hash (different unknown sounds stay distinguishable).

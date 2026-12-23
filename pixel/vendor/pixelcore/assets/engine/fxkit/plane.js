@@ -1,5 +1,5 @@
 // @ts-check
-// fxkit/plane — a PERSPECTIVE PLANE: a flat ground seen at a glancing angle (sea to the horizon, a floor of heaps, a
+// fxkit/plane - a PERSPECTIVE PLANE: a flat ground seen at a glancing angle (sea to the horizon, a floor of heaps, a
 // plain) that gains depth when the camera moves. The plane itself is a BAKED plate on one background layer (paint/calm.js
 // softField / streakField); this kit only adds a few hundred small marks over it, in rows from the horizon to the
 // base. Row v (0 at the horizon … 1 at the base) scrolls with parallax mix(pFar, pNear, v) and its marks are
@@ -61,7 +61,7 @@ const TAU = Math.PI * 2;
  * @typedef {{ kind?: 'crest'|'tuft'|'streak', count?: number, colors?: ArrayLike<number>, len?: [number, number],
  *   alpha?: number, period?: [number, number], drift?: number, rowColors?: ArrayLike<number>, thick?: boolean }} PlaneMarks
  *   count: marks in one span (default 10 per row for crests, 6 for tufts and streaks, at most 2000) · thick: crests of
- *   6 px and more on the nearer half of the plane are 2 px tall (false) — with a tone one step off the plate, the
+ *   6 px and more on the nearer half of the plane are 2 px tall (false) - with a tone one step off the plate, the
  *   default crests (3–12 px, 10 a row) are what shows at 640 × 360; 2 px dashes in the plate's own tone do not · colors: 0xRRGGBB from your ramp (tuft: body tones,
  *   the top row takes the next entry) · len [far, near] px · period s [min, max] of a crest's cycle / a tuft's sway ·
  *   rowColors: ONE colour per row, far → near (instead of `colors`): the tone that row's crest is painted in

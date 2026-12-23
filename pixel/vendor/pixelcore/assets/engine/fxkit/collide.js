@@ -1,5 +1,5 @@
 // @ts-check
-// fxkit/collide — ONE Collider over everything solid or wet in a scene, for particles, weather, pours and kits.
+// fxkit/collide - ONE Collider over everything solid or wet in a scene, for particles, weather, pours and kits.
 //
 //   const col = createCollider({ tilemap, heightfields: [hills], rects: [[x, y, w, h], ...], water: [[x, y, w, h]],
 //                                mask: (x, y) => boolean });

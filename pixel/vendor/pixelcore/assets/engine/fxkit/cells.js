@@ -1,5 +1,5 @@
 // @ts-check
-// fxkit/cells — a small cellular material grid on the PLAY layer: sand piles, water levels, smoke rises, fire burns
+// fxkit/cells - a small cellular material grid on the PLAY layer: sand piles, water levels, smoke rises, fire burns
 // out. It writes the baked layer's own pixels and re-uploads ONE rectangle per tick (r.updateLayerRect), so the
 // engine lights, shadows and occludes the material like any baked art.
 //

@@ -1,5 +1,5 @@
 // @ts-check
-// fxkit/emitters — particle presets and three simulated effects built on them: weather, a pour and a jet.
+// fxkit/emitters - particle presets and three simulated effects built on them: weather, a pour and a jet.
 //
 //   const EM = defineEmitters(ps, { dust: {}, sparks: { colors: HOT }, mist: { preset: 'steam', rate: 4 } });
 //   ps.burst(EM.sparks, x, y);                                  // ids by YOUR names; defined once per particle system

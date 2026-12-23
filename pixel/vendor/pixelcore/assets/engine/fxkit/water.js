@@ -1,5 +1,5 @@
 // @ts-check
-// fxkit/water — a water surface on the PLAY plane: a row of neighbour-coupled springs that ripples under bodies,
+// fxkit/water - a water surface on the PLAY plane: a row of neighbour-coupled springs that ripples under bodies,
 // impacts and particle hits, drawn as a body band with crest pixels and (optionally) the frame's reflection.
 //
 //   const sea = life.add(createWaterSurface({ x: 0, y: 320, w: 960, colors: SEA, mirror: true }));
@@ -74,7 +74,7 @@ export function createWaterSurface(o) {
   const seed = instSeed(x0, y0, o.seed ?? 0);
   const h = new Float32Array(n), v = new Float32Array(n);
   const top = new Int16Array(n);                  // drawn height per column, whole px (springs + swell)
-  // the swell: wave numbers per column, rates rad/s, phases — [k1, w1, p1, k2, w2, p2, loop T they were snapped for]
+  // the swell: wave numbers per column, rates rad/s, phases - [k1, w1, p1, k2, w2, p2, loop T they were snapped for]
   const SW = new Float64Array(7);
   SW[0] = TAU / 23 * (cw / 4); SW[1] = TAU / 3.1; SW[2] = (seed & 255) / 255 * TAU;
   SW[3] = TAU / 9 * (cw / 4); SW[4] = TAU / 1.9; SW[5] = ((seed >>> 8) & 255) / 255 * TAU; SW[6] = 0;

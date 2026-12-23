@@ -1,5 +1,5 @@
 // @ts-check
-// Frame scale — the ONE convention for sizes that depend on the internal resolution. The engine runs at any view
+// Frame scale - the ONE convention for sizes that depend on the internal resolution. The engine runs at any view
 // size and aspect; a px default that suits one frame is a bug at every other one.
 //
 //   const S = scaleOf(src);          // src: [w, h] · a Scale · a number k · anything with .view / .width+.height /

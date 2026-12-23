@@ -14,7 +14,7 @@
 //   loopParticles({ count, life, T, seed }) → { each(t, fn) }  closed-form particles: particle i is at age
 //                                    frac(t / life + phase_i); `life` snaps to a divisor of T; each cycle of a particle
 //                                    gets its own stable random numbers (r1, r2), so spawn points vary yet repeat
-//                                    every loop. fn(i, age 0..1, r1, r2, cycleIndex) — no allocation per call.
+//                                    every loop. fn(i, age 0..1, r1, r2, cycleIndex) - no allocation per call.
 //   periodicEnv(env, T)              env.loop = T: the renderer snaps every time-driven LightEnv period to a divisor of T
 //                                    and stops every drift (see gfx/lightenv.js 'loop'); this helper just sets it.
 //
