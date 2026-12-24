@@ -183,6 +183,7 @@ const KEY_RECENT: &str = "gamecraft.recent";
 const RECENT_CAP: usize = 8;
 
 pub(crate) use gamecraft_mcp::catalog::GameKind;
+use gamecraft_mcp::catalog::ENGINE_TESTS;
 
 /// One playable project. This is the shared catalog entry, so the app, the CLI
 /// (`gamecraft-cli list`) and the MCP server (`game_list`) agree on titles,
@@ -340,7 +341,7 @@ impl DesktopState {
 
     /// Sidebar categories in display order: each runtime's known groups, then any
     /// new ones, each name once (Godot and Bevy both have "Puzzles"), only those
-    /// that hold at least one game.
+    /// that hold at least one game. The engine tests stand after everything playable.
     #[must_use]
     pub(crate) fn categories(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
@@ -358,6 +359,8 @@ impl DesktopState {
                 }
             }
         }
+        // stable: every other category keeps its place
+        out.sort_by_key(|name| name == ENGINE_TESTS);
         out
     }
 
@@ -438,7 +441,7 @@ impl DesktopState {
             light: false,
             verify_job: None,
             sidebar_open: true,
-            collapsed: HashSet::new(),
+            collapsed: HashSet::from([ENGINE_TESTS.to_string()]),
             recent: Vec::new(),
             help: crate::help::Help::default(),
             sheet: None,
@@ -1360,6 +1363,24 @@ mod tests {
             "hoshi",
             "filtered-out selection jumps to the first match"
         );
+    }
+
+    #[test]
+    fn engine_tests_are_last_and_folded_at_first() {
+        let mut state = DesktopState::from_text(TINY, "uid://fallback");
+        state.depot_games = vec![
+            entry(GameKind::Godot, "pong", ENGINE_TESTS),
+            entry(GameKind::Godot, "sokoban", "Puzzles"),
+            entry(GameKind::Pixel, "lantern-jetty", "Pixel art"),
+        ];
+        assert_eq!(
+            state.categories(),
+            vec!["Puzzles", "Pixel art", ENGINE_TESTS]
+        );
+        assert!(state.is_folded(ENGINE_TESTS));
+        assert!(!state.is_folded("Puzzles"));
+        state.depot_filter = "pong".to_string();
+        assert!(!state.is_folded(ENGINE_TESTS), "a search still finds them");
     }
 
     #[test]

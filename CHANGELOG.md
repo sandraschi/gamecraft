@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **An "Engine tests" shelf.** Twelve forge projects (breakout, chessboard-move, driving, flappy, maze, night-forest,
+  platformer, pong, runner, snowy-mountain-pass, topdown-shooter, tower-place) start, run and mostly win, but are
+  flat boxes. They now stand in their own category, last in the list and folded at first. Nothing was deleted, and
+  search, `play` and the gates find them as before.
+
 - **Sound for the silent games.** Uhrwerk ticks and tocks, clunks its clutches, rattles when it unwinds and
   rings a bell per floor. Kodama has a bed per season (river, crickets, wind, blizzard), a singing bowl per shrine
   and a plucked string per charm. Nachtzug and the toy railway whistle on departure and ring the station gong on

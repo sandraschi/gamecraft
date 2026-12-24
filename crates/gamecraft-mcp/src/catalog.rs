@@ -70,7 +70,19 @@ impl GameKind {
 }
 
 /// Sidebar groups for Godot games, in display order.
-pub const GODOT_GROUPS: [&str; 5] = ["Arcade", "Action", "Jump and run", "Puzzles", "Worlds"];
+pub const GODOT_GROUPS: [&str; 6] = [
+    "Arcade",
+    "Action",
+    "Jump and run",
+    "Puzzles",
+    "Worlds",
+    ENGINE_TESTS,
+];
+/// The shelf for forge projects that prove the engine works (they start, run and win) but
+/// are not worth playing: flat boxes, no title, no explanation. Always listed last and
+/// folded at first. A game leaves the shelf by being rebuilt, not by being renamed.
+pub const ENGINE_TESTS: &str = "Engine tests";
+
 /// Sidebar groups for web games, in display order (from `category` in `game.json`).
 pub const WEB_GROUPS: [&str; 3] = ["Seek and find", "Calm puzzles", "Worlds and sims"];
 
@@ -119,13 +131,23 @@ pub struct GameEntry {
 #[must_use]
 pub fn godot_group(slug: &str) -> &'static str {
     match slug {
-        "breakout" | "flappy" | "pong" | "runner" | "topdown-shooter" => "Arcade",
-        "platformer" | "driving" | "flight" => "Action",
+        "breakout"
+        | "chessboard-move"
+        | "driving"
+        | "flappy"
+        | "maze"
+        | "night-forest"
+        | "platformer"
+        | "pong"
+        | "runner"
+        | "snowy-mountain-pass"
+        | "topdown-shooter"
+        | "tower-place" => ENGINE_TESTS,
+        "flight" => "Action",
         "meadow-run" | "desert-dash" | "moonwood-run" | "frost-ridge" | "castle-keep" => {
             "Jump and run"
         }
-        "maze" | "sokoban" | "chessboard-move" | "tower-place" => "Puzzles",
-        "night-forest" | "snowy-mountain-pass" => "Worlds",
+        "sokoban" => "Puzzles",
         _ => "Other",
     }
 }
@@ -1067,7 +1089,7 @@ mod tests {
                 .as_ref()
                 .is_some_and(|v| v.pass && v.progress == "2 checkpoints")));
         let m = find(&games, "maze", Some(GameKind::Godot));
-        assert!(m.is_some_and(|m| m.group == "Puzzles"));
+        assert!(m.is_some_and(|m| m.group == ENGINE_TESTS));
         assert!(find(&games, "godot/maze", None).is_some());
         assert!(find(&games, "web/maze", None).is_none());
         assert!(find(&games, "nonsense/maze", None).is_none());
@@ -1119,6 +1141,17 @@ mod tests {
         assert!(std::fs::write(cache.join("a.png-1234.ctex"), "x").is_ok());
         assert!(!godot_needs_import(root.as_path()));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_engine_test_shelf_comes_last_and_holds_no_real_game() {
+        assert_eq!(GODOT_GROUPS.last(), Some(&ENGINE_TESTS));
+        for test in ["pong", "maze", "night-forest", "tower-place"] {
+            assert_eq!(godot_group(test), ENGINE_TESTS, "{test}");
+        }
+        for game in ["sokoban", "flight", "castle-keep"] {
+            assert_ne!(godot_group(game), ENGINE_TESTS, "{game}");
+        }
     }
 
     #[test]

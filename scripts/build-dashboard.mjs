@@ -19,15 +19,17 @@ const TEMPLATE = join(HERE, "dashboard.template.html");
 // Same display groups as the desktop sidebar (crates/gamecraft-mcp/src/catalog.rs),
 // merged into one taxonomy so the three tracks can share columns and sections.
 const GODOT_GROUP = {
-  breakout: "Arcade", flappy: "Arcade", pong: "Arcade", runner: "Arcade", "topdown-shooter": "Arcade",
-  platformer: "Action", driving: "Action", flight: "Action",
-  maze: "Puzzles", sokoban: "Puzzles", "chessboard-move": "Puzzles", "tower-place": "Puzzles",
-  "night-forest": "Worlds and sims", "snowy-mountain-pass": "Worlds and sims", "talk-inventory": "Worlds and sims",
+  flight: "Action", sokoban: "Puzzles", "talk-inventory": "Worlds and sims",
+  // forge projects that prove the engine but are not worth playing (ENGINE_TESTS in catalog.rs)
+  breakout: "Engine tests", "chessboard-move": "Engine tests", driving: "Engine tests", flappy: "Engine tests",
+  maze: "Engine tests", "night-forest": "Engine tests", platformer: "Engine tests", pong: "Engine tests",
+  runner: "Engine tests", "snowy-mountain-pass": "Engine tests", "topdown-shooter": "Engine tests",
+  "tower-place": "Engine tests",
 };
 const GROUP_ALIAS = { Worlds: "Worlds and sims", Puzzle: "Puzzles", Detective: "Mystery" };
 const GROUP_ORDER = [
   "Worlds and sims", "Calm puzzles", "Puzzles", "Board classics", "Seek and find",
-  "Mystery", "Arcade", "Action", "Physics",
+  "Mystery", "Arcade", "Action", "Physics", "Engine tests",
 ];
 
 const readJson = (p) => {
