@@ -3,7 +3,7 @@
 //! under par, green cleared, blue open, grey locked. Arrows (or the d-pad) move,
 //! Enter plays the level, Esc or M closes; Shift+Enter also opens a locked level.
 //! While the map is open it takes the keyboard and mouse, so the game under it
-//! does not react to the same presses.
+//! does not react to the same presses, and the game's clock stands still.
 
 use bevy::input::InputSystems;
 use bevy::prelude::*;
@@ -45,6 +45,7 @@ impl Plugin for MapPlugin {
                 PreUpdate,
                 input.after(InputSystems).after(crate::pad::PadSet),
             )
+            .add_systems(PreUpdate, hold_the_clock.after(input))
             .add_systems(Update, draw);
     }
 }
@@ -61,7 +62,8 @@ struct MapShot {
 
 fn map_shot(
     mut commands: Commands,
-    time: Res<Time>,
+    // the game's clock stands still under the map
+    time: Res<Time<Real>>,
     mut shot: ResMut<MapShot>,
     mut exit: MessageWriter<AppExit>,
 ) {
@@ -121,6 +123,38 @@ pub fn step(campaign: &Campaign, cursor: usize, dx: i32, dy: i32) -> usize {
     row_levels[k.min(row_levels.len() - 1)]
 }
 
+/// Nothing happens in the game while the player looks at the map.
+#[allow(clippy::needless_pass_by_value)]
+fn hold_the_clock(state: Res<MapState>, mut time: ResMut<Time<Virtual>>) {
+    if state.open && !time.is_paused() {
+        time.pause();
+    } else if !state.open && time.is_paused() {
+        time.unpause();
+    }
+}
+
+const STEER: [KeyCode; 8] = [
+    KeyCode::ArrowUp,
+    KeyCode::ArrowDown,
+    KeyCode::ArrowLeft,
+    KeyCode::ArrowRight,
+    KeyCode::KeyW,
+    KeyCode::KeyS,
+    KeyCode::KeyA,
+    KeyCode::KeyD,
+];
+
+/// Keep this frame's presses from the game. Keys still held stay held, or the system's key
+/// repeat would count as a new press: M would flicker the map, and the Enter that picks a
+/// level would play its first move. Only the arrows may repeat, to run along the tiles.
+fn swallow(keys: &mut ButtonInput<KeyCode>, mouse: &mut ButtonInput<MouseButton>) {
+    for k in STEER {
+        keys.release(k);
+    }
+    keys.clear();
+    mouse.reset_all();
+}
+
 #[allow(clippy::needless_pass_by_value)]
 fn input(
     mut keys: ResMut<ButtonInput<KeyCode>>,
@@ -135,8 +169,7 @@ fn input(
         if state.open {
             state.cursor = c.current;
         }
-        keys.reset_all();
-        mouse.reset_all();
+        swallow(&mut keys, &mut mouse);
         return;
     }
     if !state.open {
@@ -172,8 +205,7 @@ fn input(
     if pressed(&[KeyCode::Escape, KeyCode::Backspace, KeyCode::KeyX]) {
         state.open = false;
     }
-    keys.reset_all();
-    mouse.reset_all();
+    swallow(&mut keys, &mut mouse);
 }
 
 fn text(s: impl Into<String>, size: f32, color: Color) -> impl Bundle {
@@ -304,6 +336,53 @@ mod tests {
                 })
                 .collect(),
         )
+    }
+
+    /// The map alone, with the key repeats a held key sends.
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .add_plugins(bevy::input::InputPlugin)
+            .insert_resource(campaign())
+            .add_plugins(MapPlugin);
+        app.update();
+        app
+    }
+
+    fn press(app: &mut App, key: KeyCode) {
+        // as Bevy's own system does for a press and for every repeat of it
+        app.add_systems(
+            PreUpdate,
+            (move |mut keys: ResMut<ButtonInput<KeyCode>>| keys.press(key))
+                .after(InputSystems)
+                .before(input),
+        );
+    }
+
+    #[test]
+    fn holding_m_opens_the_map_once_and_stops_the_clock() {
+        let mut app = app();
+        press(&mut app, KeyCode::KeyM);
+        for _ in 0..30 {
+            app.update();
+            assert!(app.world().resource::<MapState>().open);
+        }
+        assert!(app.world().resource::<Time<Virtual>>().is_paused());
+    }
+
+    #[test]
+    fn the_enter_that_picks_a_level_does_not_reach_the_game() {
+        let mut app = app();
+        app.world_mut().resource_mut::<MapState>().open = true;
+        press(&mut app, KeyCode::Enter);
+        for _ in 0..30 {
+            app.update();
+            let keys = app.world().resource::<ButtonInput<KeyCode>>();
+            assert!(!keys.just_pressed(KeyCode::Enter));
+        }
+        assert_eq!(app.world().resource::<Jump>().0, Some(0));
+        assert!(!app.world().resource::<MapState>().open);
+        assert!(!app.world().resource::<Time<Virtual>>().is_paused());
     }
 
     #[test]
