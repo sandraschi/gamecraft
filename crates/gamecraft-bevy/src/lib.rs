@@ -28,6 +28,11 @@
 #[cfg(feature = "vrm")]
 use bevy_vrm as _;
 
+/// Systems that turn keys into orders. Each game's rules run after them, so a key pressed
+/// in a frame acts in that frame and a recorded run replays the same way every time.
+#[derive(bevy::prelude::SystemSet, Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Controls;
+
 pub mod analysis;
 #[cfg(feature = "audio")]
 pub mod audio;
@@ -35,6 +40,8 @@ pub mod campaign;
 pub mod cues;
 #[cfg(feature = "render")]
 pub mod hud;
+#[cfg(feature = "render")]
+pub mod klabautermann;
 pub mod kodama;
 #[cfg(feature = "render")]
 pub mod map;

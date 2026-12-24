@@ -87,6 +87,7 @@ cargo run -p gamecraft-mcp           # stdio
 |---|---|
 | [docs/ARCHITECTURE_AND_CRATES.md](docs/ARCHITECTURE_AND_CRATES.md) | Why "spatial compiler", AI dials, all 12 workspace crates, Monetisation (Phase 8) |
 | [docs/TRACKS_AND_DEPOT.md](docs/TRACKS_AND_DEPOT.md) | Output layout, Godot depot & win verification (11/15 green, 4 unproven), three.js web arcade, pixelcore track |
+| [docs/KLABAUTERMANN.md](docs/KLABAUTERMANN.md) | The clumsy playtester: plays the Bevy campaigns badly on purpose and reports what breaks |
 | [docs/CONTROLS_AND_SETTINGS.md](docs/CONTROLS_AND_SETTINGS.md) | Keyboard/gamepad/viewer controls, `~/.gamecraft/config.json`, per-game `settings.json` |
 | [docs/NEW_GAME.md](docs/NEW_GAME.md) | Spec format, providers, measured model limits |
 | [docs/MCP_CLIENTS.md](docs/MCP_CLIENTS.md) | Wiring `gamecraft-mcp` into Claude, Cursor, Antigravity, OpenCode |

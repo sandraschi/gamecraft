@@ -8,6 +8,8 @@
 //!     --speed S        sim steps per 60th of a second (default 1; gates use more)
 //!     --count N        creatures per valley (default: the season's full number)
 //!     --tour DIR       save a picture of every valley as its last shrine wakes
+//!     --clumsy P:SEED  watch Klabautermann play badly (masher, leaner, impatient, dreamer)
+//!     --clumsy-seconds N  how long before a sober player takes over (default 60)
 //! ```
 //!
 //! You are the kodama, a small forest spirit. Arrows or WASD move it; 1 sets a lantern,
@@ -22,6 +24,7 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use gamecraft_bevy::audio::{self, KodamaAudioPlugin};
 use gamecraft_bevy::hud::HudPlugin;
+use gamecraft_bevy::klabautermann::{Game, KlabautermannPlugin};
 use gamecraft_bevy::kodama::{KodamaLogicPlugin, Valley};
 use gamecraft_bevy::map::MapPlugin;
 use gamecraft_bevy::pad::{PadMap, PadPlugin};
@@ -83,6 +86,16 @@ fn main() {
         ],
         false,
     )));
+    match KlabautermannPlugin::from_args(&args, Game::Kodama, start) {
+        Ok(Some(clumsy)) if !autoplay => {
+            app.add_plugins(clumsy);
+        }
+        Ok(_) => {}
+        Err(why) => {
+            eprintln!("{why}");
+            std::process::exit(2);
+        }
+    }
     if let Some(dir) = arg_value(&args, "--tour") {
         if let Err(e) = std::fs::create_dir_all(&dir) {
             eprintln!("cannot create {dir}: {e}");

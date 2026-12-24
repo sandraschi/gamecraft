@@ -7,6 +7,8 @@
 //!     --floor N        start on floor N (1-20)
 //!     --pace S         seconds per tick of the tower clock (default 0.5)
 //!     --tour DIR       with --autoplay: save a picture of every fourth floor into DIR
+//!     --clumsy P:SEED  watch Klabautermann play badly (masher, leaner, impatient, dreamer)
+//!     --clumsy-seconds N  how long before a sober player takes over (default 60)
 //! ```
 //!
 //! The clock ticks on its own; the last key decides the apprentice's next tick.
@@ -22,6 +24,7 @@ use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
 use gamecraft_bevy::audio::{self, UhrwerkAudioPlugin};
 use gamecraft_bevy::hud::HudPlugin;
+use gamecraft_bevy::klabautermann::{Game, KlabautermannPlugin};
 use gamecraft_bevy::map::MapPlugin;
 use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::render_uhrwerk::UhrwerkRenderPlugin;
@@ -83,6 +86,16 @@ fn main() {
         ],
         true,
     )));
+    match KlabautermannPlugin::from_args(&args, Game::Uhrwerk, start_floor) {
+        Ok(Some(clumsy)) if !autoplay => {
+            app.add_plugins(clumsy);
+        }
+        Ok(_) => {}
+        Err(why) => {
+            eprintln!("{why}");
+            std::process::exit(2);
+        }
+    }
     if let Some(dir) = arg_value(&args, "--tour") {
         if let Err(e) = std::fs::create_dir_all(&dir) {
             eprintln!("cannot create {dir}: {e}");

@@ -33,7 +33,8 @@ pub struct NachtzugRenderPlugin;
 
 impl Plugin for NachtzugRenderPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(ClearColor(Color::srgb(0.01, 0.012, 0.03)))
+        app.add_plugins(NachtzugKeysPlugin)
+            .insert_resource(ClearColor(Color::srgb(0.01, 0.012, 0.03)))
             .insert_resource(GlobalAmbientLight {
                 color: Color::srgb(0.6, 0.7, 1.0),
                 brightness: 120.0,
@@ -44,7 +45,6 @@ impl Plugin for NachtzugRenderPlugin {
             .add_systems(
                 Update,
                 (
-                    keyboard,
                     build_night,
                     sync_sites,
                     sync_trains,
@@ -54,8 +54,20 @@ impl Plugin for NachtzugRenderPlugin {
                     hud,
                     click,
                 )
-                    .chain(),
+                    .chain()
+                    .after(keyboard),
             );
+    }
+}
+
+/// The keyboard controls alone, without a picture (part of [`NachtzugRenderPlugin`]; the
+/// playtester uses it headless).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct NachtzugKeysPlugin;
+
+impl Plugin for NachtzugKeysPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Update, keyboard.in_set(crate::Controls));
     }
 }
 

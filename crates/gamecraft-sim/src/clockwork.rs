@@ -326,7 +326,12 @@ impl Default for Rules {
 /// Fewest-tick answer: the actions, or `None` if there is none within the budget.
 #[must_use]
 pub fn solve(floor: &Floor, rules: Rules) -> Option<Vec<Action>> {
-    let start = floor.initial();
+    solve_from(floor, floor.initial(), rules)
+}
+
+/// Fewest-tick answer from any state, for a hint or to tell whether a player is at a dead end.
+#[must_use]
+pub fn solve_from(floor: &Floor, start: State, rules: Rules) -> Option<Vec<Action>> {
     if floor.won(&start) {
         return Some(Vec::new());
     }

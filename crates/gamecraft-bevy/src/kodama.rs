@@ -139,7 +139,12 @@ impl Plugin for KodamaLogicPlugin {
             .init_resource::<Jump>()
             .insert_resource(spirit)
             .add_systems(FixedUpdate, step_valley)
-            .add_systems(Update, (next_valley, follow_campaign).chain());
+            .add_systems(
+                Update,
+                (next_valley, follow_campaign)
+                    .chain()
+                    .after(crate::Controls),
+            );
         if self.autoplay {
             app.insert_resource(KodamaAutoplay);
         }

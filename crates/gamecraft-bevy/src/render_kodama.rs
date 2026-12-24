@@ -31,19 +31,18 @@ pub struct KodamaRenderPlugin;
 
 impl Plugin for KodamaRenderPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(ClearColor(Color::srgb(0.5, 0.6, 0.7)))
+        app.add_plugins(KodamaKeysPlugin)
+            .insert_resource(ClearColor(Color::srgb(0.5, 0.6, 0.7)))
             .insert_resource(GlobalAmbientLight {
                 color: Color::WHITE,
                 brightness: 400.0,
                 ..default()
             })
             .init_resource::<Built>()
-            .insert_resource(CamMode { overview: false })
             .add_systems(Startup, (setup_kit, spawn_camera).chain())
             .add_systems(
                 Update,
                 (
-                    keyboard,
                     build_valley,
                     sync_creatures,
                     sync_fireflies,
@@ -57,8 +56,21 @@ impl Plugin for KodamaRenderPlugin {
                     hud,
                     click,
                 )
-                    .chain(),
+                    .chain()
+                    .after(keyboard),
             );
+    }
+}
+
+/// The keyboard controls alone, without a picture (part of [`KodamaRenderPlugin`]; the
+/// playtester uses it headless).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct KodamaKeysPlugin;
+
+impl Plugin for KodamaKeysPlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(CamMode { overview: false })
+            .add_systems(Update, keyboard.in_set(crate::Controls));
     }
 }
 
@@ -68,8 +80,8 @@ struct Built(Option<(usize, u32)>);
 
 /// Camera: following the creatures, or the whole valley.
 #[derive(Resource, Debug, Clone, Copy)]
-struct CamMode {
-    overview: bool,
+pub(crate) struct CamMode {
+    pub(crate) overview: bool,
 }
 
 #[derive(Component, Debug)]

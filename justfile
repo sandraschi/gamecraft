@@ -141,6 +141,11 @@ railway-gate:
 
 bevy-gates: bevy-gate murmuration-gate railway-gate
 
+# The clumsy playtester plays every level of Uhrwerk, Kodama and Nachtzug badly, without a window,
+# and writes target/bevy/klabautermann.md (docs/KLABAUTERMANN.md). More runs: just klabautermann --seeds 5
+klabautermann *ARGS:
+    $env:Path = "$env:USERPROFILE\.cargo\bin;$env:Path"; New-Item -ItemType Directory -Force target/bevy | Out-Null; cargo run -q --profile play -p gamecraft-bevy --features render --bin gamecraft-klabautermann -- --report target/bevy/klabautermann.md {{ARGS}}
+
 # Re-record the committed example replays in docs/replays (after an intended rules change).
 replays:
     powershell -NoProfile -File scripts/replays.ps1

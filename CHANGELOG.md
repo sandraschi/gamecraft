@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Klabautermann, the clumsy playtester.** `just klabautermann` plays every level of Uhrwerk, Kodama and
+  Nachtzug badly, without a window: hammering keys, leaning on one, leaving the map open. Then a sober player must
+  still be able to finish the level. The report names what broke, the keys that did nothing, and the command that
+  shows the same run in the game (`--clumsy masher:7`). See `docs/KLABAUTERMANN.md`.
+
+- **The level map stops the game's clock.** Uhrwerk, Kodama and Nachtzug ran on behind the open map, so night
+  could fall while you picked a valley. Holding M also made the map flicker, and the Enter that picked a level could
+  play its first move. Klabautermann found the first two.
+
+- **Uhrwerk shows the par while you climb.** It said "par 0" until the floor was finished, because only the
+  autoplay had worked it out.
+
 - **An "Engine tests" shelf.** Twelve forge projects (breakout, chessboard-move, driving, flappy, maze, night-forest,
   platformer, pong, runner, snowy-mountain-pass, topdown-shooter, tower-place) start, run and mostly win, but are
   flat boxes. They now stand in their own category, last in the list and folded at first. Nothing was deleted, and

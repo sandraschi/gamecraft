@@ -191,7 +191,9 @@ impl Plugin for NachtzugLogicPlugin {
             .init_resource::<Jump>()
             .add_systems(
                 Update,
-                (autoplay, run_night, after_night, follow_campaign).chain(),
+                (autoplay, run_night, after_night, follow_campaign)
+                    .chain()
+                    .after(crate::Controls),
             );
         if self.autoplay {
             app.insert_resource(NachtzugAutoplay);

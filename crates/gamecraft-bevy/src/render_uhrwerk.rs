@@ -28,7 +28,8 @@ pub struct UhrwerkRenderPlugin;
 
 impl Plugin for UhrwerkRenderPlugin {
     fn build(&self, app: &mut App) {
-        app.insert_resource(ClearColor(Color::srgb(0.02, 0.018, 0.03)))
+        app.add_plugins(UhrwerkKeysPlugin)
+            .insert_resource(ClearColor(Color::srgb(0.02, 0.018, 0.03)))
             .insert_resource(GlobalAmbientLight {
                 color: Color::srgb(1.0, 0.86, 0.7),
                 brightness: 420.0,
@@ -40,7 +41,6 @@ impl Plugin for UhrwerkRenderPlugin {
             .add_systems(
                 Update,
                 (
-                    keyboard,
                     build_floor,
                     animate,
                     apprentice,
@@ -49,8 +49,20 @@ impl Plugin for UhrwerkRenderPlugin {
                     title,
                     hud,
                 )
-                    .chain(),
+                    .chain()
+                    .after(keyboard),
             );
+    }
+}
+
+/// The keyboard controls alone, without a picture (part of [`UhrwerkRenderPlugin`]; the
+/// playtester uses it headless).
+#[derive(Debug, Clone, Copy, Default)]
+pub struct UhrwerkKeysPlugin;
+
+impl Plugin for UhrwerkKeysPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Update, keyboard.in_set(crate::Controls));
     }
 }
 

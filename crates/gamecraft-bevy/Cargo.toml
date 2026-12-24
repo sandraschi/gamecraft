@@ -84,6 +84,11 @@ name = "gamecraft-bevy-nachtzug"
 path = "src/bin/nachtzug.rs"
 required-features = ["render"]
 
+[[bin]]
+name = "gamecraft-klabautermann"
+path = "src/bin/klabautermann.rs"
+required-features = ["render"]
+
 [dev-dependencies]
 # Parity tests: the real Bevy schedule must land on the same result as a replay.
 gamecraft-replay = { workspace = true }

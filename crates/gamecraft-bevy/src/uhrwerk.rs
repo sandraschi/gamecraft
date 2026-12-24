@@ -163,6 +163,8 @@ impl Plugin for UhrwerkLogicPlugin {
     fn build(&self, app: &mut App) {
         let mut tower = Tower::standard();
         let start = self.start_floor.min(tower.floors.len().saturating_sub(1));
+        // the panel shows the par while the floor is being climbed
+        tower.answer(start);
         let climb = Climb::new(&tower, start);
         let campaign = campaign(&tower, self.autoplay);
         if self.autoplay {
@@ -180,7 +182,12 @@ impl Plugin for UhrwerkLogicPlugin {
             .insert_resource(Pace(self.tick_seconds.max(0.05)))
             .init_resource::<NextAction>()
             .init_resource::<Happened>()
-            .add_systems(Update, (advance_clock, next_floor, follow_campaign).chain());
+            .add_systems(
+                Update,
+                (advance_clock, next_floor, follow_campaign)
+                    .chain()
+                    .after(crate::Controls),
+            );
     }
 }
 
@@ -324,6 +331,7 @@ fn next_floor(
         );
         return;
     }
+    tower.answer(nf);
     let results = std::mem::take(&mut climb.results);
     let selected = 0;
     *climb = Climb {
@@ -381,6 +389,7 @@ fn follow_campaign(
     }
     if let Some(floor) = jump.0.take() {
         if floor < tower.floors.len() {
+            tower.answer(floor);
             let results = std::mem::take(&mut climb.results);
             *climb = Climb {
                 results,
@@ -456,6 +465,17 @@ mod tests {
         assert!(climb.won, "stuck on floor {}", climb.floor + 1);
         assert_eq!(app.world().resource::<UhrwerkAutoplay>().at_par, 20);
         assert_eq!(climb.unwound, 0);
+    }
+
+    #[test]
+    fn the_par_is_known_while_a_person_climbs() {
+        let mut app = app(false);
+        app.update();
+        assert!(app.world().resource::<Tower>().answers[0].is_some());
+        app.world_mut().resource_mut::<Jump>().0 = Some(6);
+        app.update();
+        assert_eq!(app.world().resource::<Climb>().floor, 6);
+        assert!(app.world().resource::<Tower>().answers[6].is_some());
     }
 
     #[test]
