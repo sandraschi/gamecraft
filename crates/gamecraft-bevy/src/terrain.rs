@@ -4,9 +4,11 @@
 //! carries Bergblick, and flat pads for the village and the station buildings. The
 //! track then reshapes it: where the rails sit close to the natural ground the land is
 //! pulled up or cut down to the track bed (embankments and cuttings); where they fly
-//! high above it the land is kept well below, so the viaduct piers show. No renderer
-//! here, so the rules are tested headless.
+//! high above it the land is kept well below, so the viaduct piers show. The road does
+//! the same on a smaller scale, embankments up to its bridge included. No renderer here,
+//! so the rules are tested headless.
 
+use crate::road::{Road, ROAD_LIFT};
 use gamecraft_sim::rail::{Layout, LEVEL_UP};
 
 /// Half the table in x and z.
@@ -27,6 +29,10 @@ const VIADUCT_ABOVE: f32 = 3.0;
 const VIADUCT_CLEAR: f32 = 2.5;
 /// Samples either side that must agree before a stretch counts as embankment.
 const BED_RUN: usize = 6;
+/// Within this distance of the road's centre line the ground follows the road.
+const ROAD_CORE: f32 = 6.2;
+/// Over this further distance it returns to the natural ground.
+const ROAD_BLEND: f32 = 7.0;
 
 /// A flattened rectangle: (x0, x1, z0, z1, height, falloff).
 type Pad = (f32, f32, f32, f32, f32, f32);
@@ -83,6 +89,8 @@ type Hit = Option<(f32, f32)>;
 pub struct Terrain {
     /// Track centre line every couple of metres.
     pub track: Vec<TrackPoint>,
+    /// The road across the table.
+    pub road: Road,
 }
 
 fn smooth(t: f32) -> f32 {
@@ -168,7 +176,10 @@ impl Terrain {
                 });
             }
         }
-        Self { track }
+        Self {
+            track,
+            road: Road::new(),
+        }
     }
 
     /// Nearest bed sample and nearest viaduct sample: (distance, rail height).
@@ -193,6 +204,11 @@ impl Terrain {
     pub fn height(&self, x: f32, z: f32) -> f32 {
         let mut h = natural(x, z);
         let (bed, via) = self.nearest(x, z);
+        if let Some((d, y)) = self.road.nearest(x, z, true) {
+            let w = 1.0 - smooth((d - ROAD_CORE) / ROAD_BLEND);
+            h += (y - ROAD_LIFT - h) * w;
+        }
+        // The railway comes after the road, so the bed always wins.
         if let Some((d, y)) = bed {
             let w = 1.0 - smooth((d - BED_CORE) / BED_BLEND);
             h += (y - BED_DROP - h) * w;

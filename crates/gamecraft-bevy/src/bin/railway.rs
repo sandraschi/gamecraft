@@ -6,6 +6,7 @@
 //!     --exit-on-win   with --gate: stop after the verdict, open no window
 //!     --tour DIR      scripted camera tour: save PNGs into DIR, then close
 //!     --speed N       start N times faster than real time (default 1)
+//!     --uncapped      no vsync; with --tour, hold each shot longer and print its frame time
 //! ```
 //!
 //! Sparky, a steam tank engine, stops in the passing loops at Talheim (below) and
@@ -14,13 +15,14 @@
 //!
 //! Keys: Up/Down (or W/S) zoom from the whole table to a platform, Left/Right orbit or
 //! look around, Tab next platform, F follow the next train in, +/- speed, Space pause,
-//! N day/night, Home whole table.
+//! N day/night, V scenic views, Home whole table.
 
 #![allow(clippy::needless_pass_by_value)]
 
 use bevy::input::gamepad::GamepadButton as Pad;
 use bevy::prelude::*;
 use bevy::render::view::screenshot::{save_to_disk, Screenshot};
+use bevy::window::PresentMode;
 use gamecraft_bevy::audio::{self, RailwayAudioPlugin};
 use gamecraft_bevy::pad::{PadMap, PadPlugin};
 use gamecraft_bevy::railway::{
@@ -38,16 +40,44 @@ struct Shot {
     zoom: f32,
     platform: usize,
     yaw: f32,
+    /// Stand at this scenic view instead.
+    view: Option<usize>,
 }
 
-/// The tour: the whole table, above Talheim, the bullet coming in (day and night).
-const SHOTS: [Shot; 5] = [
+/// The tour, in order of railway time: the scenic views in morning light, the whole table,
+/// above Talheim, the bullet coming in, the village street, and then the night.
+const SHOTS: [Shot; 11] = [
+    Shot {
+        name: "7-stone-bridge",
+        at: 20,
+        zoom: 0.0,
+        platform: 0,
+        yaw: 0.35,
+        view: Some(1),
+    },
+    Shot {
+        name: "8-village-roofs",
+        at: 24,
+        zoom: 0.0,
+        platform: 0,
+        yaw: 0.35,
+        view: Some(2),
+    },
+    Shot {
+        name: "9-castle-hill",
+        at: 30,
+        zoom: 0.0,
+        platform: 0,
+        yaw: 0.35,
+        view: Some(3),
+    },
     Shot {
         name: "1-table",
         at: 60,
         zoom: 1.0,
         platform: 0,
         yaw: 0.35,
+        view: None,
     },
     Shot {
         name: "2-above-talheim",
@@ -55,6 +85,7 @@ const SHOTS: [Shot; 5] = [
         zoom: 0.5,
         platform: 0,
         yaw: 0.35,
+        view: None,
     },
     Shot {
         name: "3-platform-day",
@@ -62,6 +93,15 @@ const SHOTS: [Shot; 5] = [
         zoom: 0.0,
         platform: 0,
         yaw: 0.35,
+        view: None,
+    },
+    Shot {
+        name: "6-village-street",
+        at: 218,
+        zoom: 0.0,
+        platform: 0,
+        yaw: 0.35,
+        view: Some(0),
     },
     Shot {
         name: "4-platform-night",
@@ -69,6 +109,7 @@ const SHOTS: [Shot; 5] = [
         zoom: 0.0,
         platform: 0,
         yaw: 0.35,
+        view: None,
     },
     Shot {
         name: "5-table-night",
@@ -76,6 +117,23 @@ const SHOTS: [Shot; 5] = [
         zoom: 1.0,
         platform: 0,
         yaw: -0.5,
+        view: None,
+    },
+    Shot {
+        name: "10-village-night",
+        at: 502,
+        zoom: 0.0,
+        platform: 0,
+        yaw: 0.35,
+        view: Some(0),
+    },
+    Shot {
+        name: "11-roofs-night",
+        at: 504,
+        zoom: 0.0,
+        platform: 0,
+        yaw: 0.35,
+        view: Some(2),
     },
 ];
 
@@ -87,6 +145,11 @@ struct Tour {
     /// Rendered frames and seconds while holding still for shots, for the fps line.
     held_frames: u32,
     held_secs: f32,
+    /// Frames to hold each shot; longer when measuring without vsync.
+    hold: u32,
+    /// Frame times of the current shot in seconds, kept only without vsync.
+    times: Vec<f32>,
+    uncapped: bool,
 }
 
 fn arg_value(args: &[String], name: &str) -> Option<String> {
@@ -120,10 +183,16 @@ fn main() {
     let speed = arg_value(&args, "--speed")
         .and_then(|v| v.parse::<u32>().ok())
         .unwrap_or(1);
+    let uncapped = args.iter().any(|a| a == "--uncapped");
     let mut app = App::new();
     app.add_plugins(DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
             title: "Toy railway (Bevy)".into(),
+            present_mode: if uncapped {
+                PresentMode::AutoNoVsync
+            } else {
+                PresentMode::default()
+            },
             ..default()
         }),
         ..default()
@@ -153,6 +222,9 @@ fn main() {
             frames: 0,
             held_frames: 0,
             held_secs: 0.0,
+            hold: if uncapped { 600 } else { 55 },
+            times: Vec::new(),
+            uncapped,
         })
         .add_systems(Update, tour);
     }
@@ -164,6 +236,7 @@ fn main() {
 
 /// Fast-forward to each shot, freeze the railway, put the camera there, let the
 /// post-processing settle, save the picture, move on; close after the last one.
+#[allow(clippy::too_many_arguments)]
 fn tour(
     mut commands: Commands,
     time: Res<Time>,
@@ -172,6 +245,8 @@ fn tour(
     mut clock: ResMut<Clockwork>,
     mut rig: ResMut<CamRig>,
     mut exit: MessageWriter<AppExit>,
+    drawn: Query<(), With<Mesh3d>>,
+    meshes: Res<Assets<Mesh>>,
 ) {
     let Some(shot) = SHOTS.get(tour.next).copied() else {
         tour.frames += 1;
@@ -179,6 +254,11 @@ fn tour(
             let fps = f32::from(u16::try_from(tour.held_frames).unwrap_or(u16::MAX))
                 / tour.held_secs.max(1e-3);
             println!("tour: {fps:.0} fps average while holding for shots");
+            println!(
+                "tour: {} mesh entities, {} different meshes",
+                drawn.iter().count(),
+                meshes.len()
+            );
             exit.write(AppExit::Success);
         }
         return;
@@ -195,11 +275,15 @@ fn tour(
     rig.platform = shot.platform;
     rig.yaw = shot.yaw;
     rig.look = 0.0;
+    rig.view = shot.view;
     rig.snap = true;
     tour.frames += 1;
     if tour.frames > 10 {
         tour.held_frames += 1;
         tour.held_secs += time.delta_secs();
+    }
+    if tour.uncapped && tour.frames > 100 {
+        tour.times.push(time.delta_secs());
     }
     if tour.frames == 40 {
         let path = format!("{}/{}.png", tour.dir, shot.name);
@@ -208,8 +292,24 @@ fn tour(
             .spawn(Screenshot::primary_window())
             .observe(save_to_disk(path));
     }
-    if tour.frames >= 55 {
+    if tour.frames >= tour.hold {
+        if tour.uncapped {
+            print_frame_times(shot.name, &mut tour.times);
+        }
         tour.frames = 0;
         tour.next += 1;
     }
+}
+
+/// Median and slowest-percent frame time of one shot; empties the list.
+fn print_frame_times(name: &str, times: &mut Vec<f32>) {
+    times.sort_by(f32::total_cmp);
+    let n = times.len();
+    let ms = |i: usize| times.get(i).copied().unwrap_or(0.0) * 1000.0;
+    println!(
+        "tour: {name} frame time median {:.2} ms, 99th percentile {:.2} ms",
+        ms(n / 2),
+        ms(n * 99 / 100)
+    );
+    times.clear();
 }

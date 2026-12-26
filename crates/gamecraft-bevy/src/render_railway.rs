@@ -13,6 +13,7 @@
 use crate::railway::{Clockwork, RailWorld};
 use crate::scenery;
 use crate::terrain::Terrain;
+use bevy::light::{CascadeShadowConfig, CascadeShadowConfigBuilder};
 use bevy::pbr::{DistanceFog, FogFalloff};
 use bevy::post_process::bloom::Bloom;
 use bevy::post_process::dof::{DepthOfField, DepthOfFieldMode};
@@ -57,7 +58,7 @@ impl Plugin for RailwayRenderPlugin {
                     signals,
                     boards,
                     daylight,
-                    camera_rig.after(keyboard),
+                    (camera_rig, shadow_range).chain().after(keyboard),
                     scenery::drive_cars,
                     hud,
                 ),
@@ -80,7 +81,45 @@ pub struct CamRig {
     pub platform: usize,
     /// Jump straight to the target this frame (for scripted shots).
     pub snap: bool,
+    /// Standing at one of the `VIEWS` instead of the zoom line.
+    pub view: Option<usize>,
 }
+
+/// A fixed place to look at the scenery from (V walks through them).
+#[derive(Debug, Clone, Copy)]
+pub struct View {
+    /// Camera position.
+    pub eye: Vec3,
+    /// What it looks at.
+    pub look: Vec3,
+    /// Vertical field of view, radians.
+    pub fov: f32,
+}
+
+/// The village street, the stone bridge, the village roofs, the castle hill behind the
+/// viaduct.
+pub const VIEWS: [View; 4] = [
+    View {
+        eye: Vec3::new(-50.0, 5.2, 97.2),
+        look: Vec3::new(10.0, 2.6, 95.0),
+        fov: 0.72,
+    },
+    View {
+        eye: Vec3::new(112.0, 7.5, 110.0),
+        look: Vec3::new(90.0, 0.8, 85.5),
+        fov: 0.62,
+    },
+    View {
+        eye: Vec3::new(-62.0, 17.0, 126.0),
+        look: Vec3::new(0.0, 2.0, 90.0),
+        fov: 0.62,
+    },
+    View {
+        eye: Vec3::new(62.0, 8.0, 20.0),
+        look: Vec3::new(20.0, 7.0, -8.0),
+        fov: 0.75,
+    },
+];
 
 impl Default for CamRig {
     fn default() -> Self {
@@ -91,6 +130,7 @@ impl Default for CamRig {
             look: 0.0,
             platform: 0,
             snap: false,
+            view: None,
         }
     }
 }
@@ -251,6 +291,7 @@ fn build_table(
 ) {
     let rail = &world.0;
     let terrain = Terrain::new(&rail.layout);
+    let plan = scenery::Plan::new(&terrain);
     let lamps = Lamps {
         red: materials.add(glow(Color::srgb(1.0, 0.08, 0.05), 8.0)),
         green: materials.add(glow(Color::srgb(0.1, 1.0, 0.35), 8.0)),
@@ -299,19 +340,26 @@ fn build_table(
     }
     // The landscape, shaped around the track.
     commands.spawn((
-        Mesh3d(meshes.add(scenery::terrain_mesh(&terrain))),
+        Mesh3d(meshes.add(scenery::terrain_mesh(&terrain, &plan))),
         MeshMaterial3d(materials.add(mat(Color::WHITE, 0.95))),
         Transform::default(),
     ));
     spawn_track(&mut commands, &mut meshes, &mut materials, rail, &terrain);
-    spawn_stations(&mut commands, &mut meshes, &mut materials, rail);
+    spawn_stations(&mut commands, &mut meshes, &mut materials, rail, &lamps);
     spawn_signals(&mut commands, &mut meshes, &mut materials, rail, &lamps);
     let kit = scenery::Kit {
         windows: lamps.windows.clone(),
         lamps: lamps.street.clone(),
         tail: materials.add(glow(Color::srgb(0.9, 0.05, 0.04), 3.0)),
     };
-    scenery::spawn_scenery(&mut commands, &mut meshes, &mut materials, &terrain, &kit);
+    scenery::spawn_scenery(
+        &mut commands,
+        &mut meshes,
+        &mut materials,
+        &terrain,
+        &plan,
+        &kit,
+    );
     commands.insert_resource(lamps);
 }
 
@@ -394,12 +442,11 @@ fn spawn_stations(
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     rail: &Rail,
+    lamps: &Lamps,
 ) {
     let concrete = materials.add(mat(Color::srgb(0.78, 0.76, 0.72), 0.9));
     let edge_line = materials.add(glow(Color::srgb(0.95, 0.80, 0.15), 0.2));
     let canopy = materials.add(mat(Color::srgb(0.20, 0.32, 0.30), 0.6));
-    let walls = materials.add(mat(Color::srgb(0.93, 0.86, 0.70), 0.8));
-    let roof = materials.add(mat(Color::srgb(0.62, 0.22, 0.16), 0.7));
     let board = materials.add(mat(Color::srgb(0.06, 0.07, 0.10), 0.5));
     let amber = materials.add(glow(Color::srgb(1.0, 0.62, 0.10), 6.0));
     let post = meshes.add(Cylinder::new(0.12, 1.0));
@@ -465,16 +512,13 @@ fn spawn_stations(
         // Station building on the outer side.
         let bz = side * (LINE_Z + LOOP_OFFSET + 10.0);
         let bz = if si == 0 { side * (LINE_Z - 10.0) } else { bz };
-        commands.spawn((
-            Mesh3d(meshes.add(Cuboid::new(34.0, 6.0, 8.0))),
-            MeshMaterial3d(walls.clone()),
-            Transform::from_xyz(0.0, level + 3.0, bz),
-        ));
-        commands.spawn((
-            Mesh3d(meshes.add(Cuboid::new(36.0, 0.8, 9.5))),
-            MeshMaterial3d(roof.clone()),
-            Transform::from_xyz(0.0, level + 6.4, bz),
-        ));
+        scenery::spawn_station_house(
+            commands,
+            meshes,
+            materials,
+            &lamps.windows,
+            Vec3::new(0.0, level, bz),
+        );
         // Departure boards, one per track, facing the arrival end.
         for (slot_track, &platform) in st.platforms.iter().enumerate() {
             let dir = side;
@@ -935,7 +979,8 @@ fn spawn_camera(mut commands: Commands) {
 }
 
 /// Arrows zoom and orbit, Tab picks a platform, F follows the next train in, +/- speed,
-/// Space pauses, N flips day and night, Home goes back to the whole table.
+/// Space pauses, N flips day and night, V walks through the scenic views, Home goes back
+/// to the whole table.
 fn keyboard(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
@@ -946,6 +991,24 @@ fn keyboard(
 ) {
     let dt = time.delta_secs();
     let held = |a: KeyCode, b: KeyCode| keys.pressed(a) || keys.pressed(b);
+    let walks = [
+        KeyCode::ArrowUp,
+        KeyCode::ArrowDown,
+        KeyCode::KeyW,
+        KeyCode::KeyS,
+        KeyCode::Tab,
+        KeyCode::KeyF,
+        KeyCode::Home,
+    ];
+    if keys.just_pressed(KeyCode::KeyV) {
+        rig.view = match rig.view {
+            None => Some(0),
+            Some(k) if k + 1 < VIEWS.len() => Some(k + 1),
+            Some(_) => None,
+        };
+    } else if keys.any_just_pressed(walks) {
+        rig.view = None;
+    }
     if held(KeyCode::ArrowUp, KeyCode::KeyW) {
         rig.zoom_target = (rig.zoom_target - 0.35 * dt).clamp(0.0, 1.0);
     }
@@ -1079,6 +1142,7 @@ fn daylight(
     mut lights: ParamSet<(
         Query<&mut PointLight, With<StationLamp>>,
         Query<&mut SpotLight, With<Headlamp>>,
+        Query<&mut PointLight, With<scenery::StreetGlow>>,
     )>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
@@ -1117,6 +1181,9 @@ fn daylight(
     }
     for mut l in &mut lights.p1() {
         l.intensity = 900_000.0 * night;
+    }
+    for mut l in &mut lights.p2() {
+        l.intensity = 150_000.0 * night;
     }
     if let Some(h) = lamps.as_ref().map(|l| l.windows.clone()) {
         if let Some(mut m) = materials.get_mut(&h) {
@@ -1168,7 +1235,10 @@ fn camera_rig(
         (over, over_look, 0.34, 6.0, 1.0),
     ];
     let zoom = rig.zoom.clamp(0.0, 1.0);
-    let (from, to, blend) = if zoom < 0.5 {
+    let (from, to, blend) = if let Some(v) = rig.view.and_then(|k| VIEWS.get(k)) {
+        let pose = (v.eye, v.look, v.fov, 0.10, 2.8);
+        (pose, pose, 0.0)
+    } else if zoom < 0.5 {
         (poses[0], poses[1], smooth(zoom * 2.0))
     } else {
         (poses[1], poses[2], smooth((zoom - 0.5) * 2.0))
@@ -1183,6 +1253,44 @@ fn camera_rig(
         dof.sensor_height = lerp(from.3, to.3, blend);
         dof.aperture_f_stops = lerp(from.4, to.4, blend);
         dof.focal_distance = pos.distance(look).max(5.0);
+    }
+}
+
+/// Stretch the sun's shadow cascades over what the camera sees. Bevy's default ends at
+/// 150 m, which leaves the whole-table view, 430 m away, without any shadows.
+fn shadow_range(
+    rig: Res<CamRig>,
+    mut suns: Query<&mut CascadeShadowConfig, With<Sun>>,
+    mut last: Local<Option<f32>>,
+) {
+    let zoom = if rig.view.is_some() {
+        0.0
+    } else {
+        rig.zoom.clamp(0.0, 1.0)
+    };
+    if last.is_some_and(|z| (z - zoom).abs() < 1e-3) {
+        return;
+    }
+    *last = Some(zoom);
+    // (nearest, first cascade, farthest) at eye height, above a station, whole table.
+    let ranges = [
+        (0.1_f32, 14.0_f32, 230.0_f32),
+        (25.0, 90.0, 380.0),
+        (290.0, 390.0, 640.0),
+    ];
+    let (from, to, blend) = if zoom < 0.5 {
+        (ranges[0], ranges[1], smooth(zoom * 2.0))
+    } else {
+        (ranges[1], ranges[2], smooth((zoom - 0.5) * 2.0))
+    };
+    for mut config in &mut suns {
+        *config = CascadeShadowConfigBuilder {
+            minimum_distance: lerp(from.0, to.0, blend),
+            first_cascade_far_bound: lerp(from.1, to.1, blend),
+            maximum_distance: lerp(from.2, to.2, blend),
+            ..default()
+        }
+        .build();
     }
 }
 

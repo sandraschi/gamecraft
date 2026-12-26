@@ -63,8 +63,11 @@ pub mod render_nachtzug;
 pub mod render_railway;
 #[cfg(feature = "render")]
 pub mod render_uhrwerk;
+pub mod road;
 #[cfg(feature = "render")]
 pub mod scenery;
+pub mod scenery_mesh;
+pub mod scenery_plan;
 pub mod synth;
 pub mod terrain;
 pub mod uhrwerk;

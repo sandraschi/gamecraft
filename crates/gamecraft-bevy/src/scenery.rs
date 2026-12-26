@@ -1,54 +1,32 @@
 //! Scenery for the toy railway (feature `render`): the landscape mesh, trees, a
-//! village with a church, a vineyard on the hill, fields, and cars on the main street.
+//! village with a church, the road and its stone bridge, a vineyard on the hill, fields,
+//! and cars on the road.
 //!
 //! Everything is generated from the layout and a fixed seed, so every run builds the
-//! same table. Shapes are deliberately low-poly, the way model scenery is: the camera's
-//! depth of field and the light do the rest.
+//! same table. The shapes of trees, houses and the bridge are made in `scenery_mesh.rs`
+//! and their places in `scenery_plan.rs`, both without a renderer; this file turns them
+//! into Bevy meshes and adds the simpler props.
 
 use crate::railway::Clockwork;
+use crate::road::{ROAD_HALF, SHOULDER, STREET_Z};
+use crate::scenery_mesh::{
+    church, fi, house, road_surface, stone_bridge, tree, vine, HouseMesh, HouseSpec, Lcg, MeshData,
+    Species,
+};
+use crate::scenery_plan::{
+    lots, road_sections, side_street_sections, trees, Lot, TreeSite, CASTLE, CHURCH, PASTURE, TINTS,
+};
 use crate::terrain::{
-    natural, roll, water_distance, Terrain, BRIDGE_X, LINE_Z_LOWER, TABLE_X, TABLE_Z, VILLAGE,
-    WATER_Y,
+    roll, water_distance, Terrain, BRIDGE_X, LINE_Z_LOWER, TABLE_X, TABLE_Z, VILLAGE, WATER_Y,
 };
 use bevy::asset::RenderAssetUsages;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
-use std::f32::consts::FRAC_PI_2;
 
 /// Grid spacing of the landscape mesh, metres.
 const STEP: f32 = 2.0;
-/// Main street centre line (z) and its ends (x).
-const STREET_Z: f32 = 96.0;
-const STREET_END: f32 = 82.0;
-
-/// Deterministic scatter.
-pub struct Lcg(pub u32);
-
-impl Lcg {
-    /// Next value in [0, 1).
-    pub fn unit(&mut self) -> f32 {
-        self.0 = self.0.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
-        f32::from(u16::try_from(self.0 >> 16).unwrap_or(0)) / 65_536.0
-    }
-
-    /// Next index below `n`.
-    pub fn pick(&mut self, n: usize) -> usize {
-        self.unit();
-        usize::try_from(self.0 >> 16).unwrap_or(0) % n.max(1)
-    }
-
-    fn range(&mut self, a: f32, b: f32) -> f32 {
-        a + (b - a) * self.unit()
-    }
-
-    fn next_bool(&mut self) -> bool {
-        self.unit() < 0.5
-    }
-}
-
-fn fi(n: usize) -> f32 {
-    f32::from(u16::try_from(n).unwrap_or(u16::MAX))
-}
+/// Picks yellow plaster and a red-brown roof from the house palette.
+const STATION_SEED: u32 = 19;
 
 fn mat(color: Color, rough: f32) -> StandardMaterial {
     StandardMaterial {
@@ -63,11 +41,65 @@ fn lin(c: Vec3) -> [f32; 4] {
     [l.red, l.green, l.blue, 1.0]
 }
 
+/// Hand plain vertex data to the renderer.
+fn to_mesh(data: MeshData) -> Mesh {
+    Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    )
+    .with_inserted_attribute(Mesh::ATTRIBUTE_POSITION, data.positions)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, data.normals)
+    .with_inserted_attribute(Mesh::ATTRIBUTE_COLOR, data.colors)
+    .with_inserted_indices(Indices::U32(data.indices))
+}
+
+/// What grows and stands where; made once, used by the ground colours and the spawners.
+pub struct Plan {
+    lots: Vec<Lot>,
+    trees: Vec<TreeSite>,
+}
+
+impl Plan {
+    /// Lay out houses and trees on the shaped landscape.
+    #[must_use]
+    pub fn new(terrain: &Terrain) -> Self {
+        let lots = lots(terrain);
+        let trees = trees(terrain, &lots);
+        Self { lots, trees }
+    }
+}
+
+/// How deep in the woods each grid point lies, 0 to 1: forest floor is darker than
+/// meadow, and a crown shades the grass around its trunk.
+fn forest_floor(trees: &[TreeSite], nx: usize, nz: usize) -> Vec<f32> {
+    let mut shade = vec![0.0_f32; nx * nz];
+    for t in trees {
+        let reach = t.reach() * 1.7 + 0.8;
+        for iz in 0..nz {
+            let dz = -TABLE_Z + STEP * fi(iz) - t.at.z;
+            if dz.abs() > reach {
+                continue;
+            }
+            for ix in 0..nx {
+                let d = (-TABLE_X + STEP * fi(ix) - t.at.x).hypot(dz);
+                if let Some(s) = shade.get_mut(iz * nx + ix) {
+                    *s = (*s + 0.75 * (1.0 - d / reach).max(0.0)).min(1.0);
+                }
+            }
+        }
+    }
+    shade
+}
+
 /// Colour of the ground: meadow tones, patchwork fields away from the line, rock on
 /// steep slopes.
-fn ground_color(x: f32, z: f32, height: f32, steep: f32) -> [f32; 4] {
+fn ground_color(x: f32, z: f32, height: f32, steep: f32, floor: f32) -> [f32; 4] {
     let wave = roll(x * 1.7 + 13.0, z * 1.3 - 7.0);
-    let mut col = Vec3::new(0.30, 0.47, 0.21) + Vec3::new(0.035, 0.045, 0.01) * wave;
+    // Fine mottling, so a meadow is not one flat green.
+    let grain = 0.5 * (x * 1.9 + (z * 1.3).sin() * 2.0).sin() * (z * 2.3 + x * 0.6).cos();
+    let mut col = Vec3::new(0.30, 0.44, 0.20)
+        + Vec3::new(0.04, 0.045, 0.01) * wave
+        + Vec3::new(0.035, 0.03, 0.012) * grain;
     if height > 5.5 {
         col = col.lerp(Vec3::new(0.36, 0.48, 0.22), 0.5);
     }
@@ -88,13 +120,17 @@ fn ground_color(x: f32, z: f32, height: f32, steep: f32) -> [f32; 4] {
     if in_village {
         col = col.lerp(Vec3::new(0.38, 0.52, 0.27), 0.5);
     }
+    // Reeds and wet earth along the banks, forest floor under the crowns.
+    let bank = (1.0 - (water_distance(x, z) - 1.5).max(0.0) / 3.0).clamp(0.0, 1.0);
+    col = col.lerp(Vec3::new(0.36, 0.36, 0.22), bank * 0.75);
+    col = col.lerp(Vec3::new(0.17, 0.23, 0.11), floor * 0.72);
     let rock = ((steep - 0.45) / 0.35).clamp(0.0, 1.0);
     lin(col.lerp(Vec3::new(0.47, 0.44, 0.40), rock))
 }
 
 /// The landscape as one mesh with per-vertex colour.
 #[must_use]
-pub fn terrain_mesh(t: &Terrain) -> Mesh {
+pub fn terrain_mesh(t: &Terrain, plan: &Plan) -> Mesh {
     let mut nx = 0_usize;
     while -TABLE_X + STEP * fi(nx) <= TABLE_X + 1e-3 {
         nx += 1;
@@ -117,6 +153,7 @@ pub fn terrain_mesh(t: &Terrain) -> Mesh {
             .copied()
             .unwrap_or(0.0)
     };
+    let floor = forest_floor(&plan.trees, nx, nz);
     let mut positions = Vec::with_capacity(nx * nz);
     let mut normals = Vec::with_capacity(nx * nz);
     let mut colors = Vec::with_capacity(nx * nz);
@@ -129,7 +166,8 @@ pub fn terrain_mesh(t: &Terrain) -> Mesh {
             let normal = Vec3::new(-dx, 2.0 * STEP, -dz).normalize_or_zero();
             positions.push([x, height, z]);
             normals.push(normal.to_array());
-            colors.push(ground_color(x, z, height, 1.0 - normal.y));
+            let floor = floor.get(iz * nx + ix).copied().unwrap_or(0.0);
+            colors.push(ground_color(x, z, height, 1.0 - normal.y, floor));
         }
     }
     let mut indices = Vec::with_capacity((nx - 1) * (nz - 1) * 6);
@@ -199,6 +237,10 @@ pub fn gable_mesh() -> Mesh {
     .with_inserted_attribute(Mesh::ATTRIBUTE_NORMAL, nor)
 }
 
+/// The light a street lamp throws on the road; dark by day.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct StreetGlow;
+
 /// Shared handles for the scenery.
 pub struct Kit {
     /// Lit at night.
@@ -209,34 +251,25 @@ pub struct Kit {
     pub tail: Handle<StandardMaterial>,
 }
 
-/// Trees, village, vineyard and cars.
+/// Trees, village, road, bridges, vineyard and cars.
 pub fn spawn_scenery(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     terrain: &Terrain,
+    plan: &Plan,
     kit: &Kit,
 ) {
-    spawn_trees(commands, meshes, materials, terrain);
+    spawn_trees(commands, meshes, materials, &plan.trees);
+    spawn_houses(commands, meshes, materials, terrain, &plan.lots, kit);
     spawn_village(commands, meshes, materials, terrain, kit);
+    spawn_road(commands, meshes, materials, terrain);
     spawn_vineyard(commands, meshes, materials, terrain);
-    spawn_cars(commands, meshes, materials, kit);
+    spawn_cars(commands, meshes, materials, terrain, kit);
     spawn_water(commands, meshes, materials);
     spawn_bridge(commands, meshes, materials);
     spawn_castle(commands, meshes, materials, terrain);
     spawn_pasture(commands, meshes, materials, terrain);
-}
-
-/// The castle ruin on the hilltop.
-const CASTLE: (f32, f32) = (0.0, -6.0);
-/// The cow pasture inside the west helix: x0, x1, z0, z1.
-const PASTURE: (f32, f32, f32, f32) = (-126.0, -80.0, -20.0, 22.0);
-
-fn in_pasture(x: f32, z: f32, margin: f32) -> bool {
-    x > PASTURE.0 - margin
-        && x < PASTURE.1 + margin
-        && z > PASTURE.2 - margin
-        && z < PASTURE.3 + margin
 }
 
 /// One water plane under the whole table: the land hides it except where the river
@@ -544,247 +577,151 @@ fn spawn_pasture(
     }
 }
 
-fn forest(x: f32, z: f32) -> bool {
-    roll(x * 0.6 + 31.0, z * 0.6 - 17.0) > 0.45 || natural(x, z) > 3.5
+/// One entity per tree. A species has a few meshes and all share a few materials, so
+/// Bevy draws the forest in batches.
+fn spawn_trees(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+    sites: &[TreeSite],
+) {
+    let tints: [(f32, f32, f32); TINTS] = [
+        (1.0, 1.0, 1.0),
+        (1.10, 1.02, 0.86),
+        (0.84, 0.92, 0.92),
+        (1.0, 1.10, 0.92),
+    ];
+    let bark_and_leaf = tints.map(|(r, g, b)| {
+        materials.add(StandardMaterial {
+            base_color: Color::linear_rgb(r, g, b),
+            perceptual_roughness: 0.92,
+            reflectance: 0.18,
+            ..default()
+        })
+    });
+    let mut variants = Species::ALL.map(|species| {
+        let all: Vec<Handle<Mesh>> = (0..species.variants())
+            .map(|k| meshes.add(to_mesh(tree(species, u32::try_from(k).unwrap_or(0)))))
+            .collect();
+        (species, all)
+    });
+    for site in sites {
+        let Some(mesh) = variants
+            .iter_mut()
+            .find(|(s, _)| *s == site.species)
+            .and_then(|(_, all)| all.get(site.variant))
+        else {
+            continue;
+        };
+        let Some(material) = bark_and_leaf.get(site.tint) else {
+            continue;
+        };
+        commands.spawn((
+            Mesh3d(mesh.clone()),
+            MeshMaterial3d(material.clone()),
+            Transform::from_translation(site.at)
+                .with_rotation(
+                    Quat::from_rotation_x(site.lean.0)
+                        * Quat::from_rotation_z(site.lean.1)
+                        * Quat::from_rotation_y(site.yaw),
+                )
+                .with_scale(Vec3::splat(site.scale)),
+        ));
+    }
 }
 
-#[allow(clippy::too_many_lines)]
-fn spawn_trees(
+/// Every house is its own mesh; the panes of lit rooms share the material that glows at
+/// night.
+fn spawn_houses(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+    terrain: &Terrain,
+    lots: &[Lot],
+    kit: &Kit,
+) {
+    for lot in lots {
+        let at = Transform::from_xyz(lot.x, terrain.height(lot.x, lot.z), lot.z)
+            .with_rotation(Quat::from_rotation_y(lot.yaw));
+        spawn_building(commands, meshes, materials, house(&lot.spec), at, kit);
+    }
+}
+
+/// Walls, lit panes and dark panes of one building.
+fn spawn_building(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+    built: HouseMesh,
+    at: Transform,
+    kit: &Kit,
+) {
+    let painted = materials.add(mat(Color::WHITE, 0.85));
+    let dark = materials.add(mat(Color::srgb(0.10, 0.12, 0.15), 0.15));
+    for (data, material) in [
+        (built.body, &painted),
+        (built.lit, &kit.windows),
+        (built.dark, &dark),
+    ] {
+        if data.triangles() > 0 {
+            commands.spawn((
+                Mesh3d(meshes.add(to_mesh(data))),
+                MeshMaterial3d(material.clone()),
+                at,
+            ));
+        }
+    }
+}
+
+/// A station building: a long two-storey house in imperial yellow, its door towards
+/// the platforms. `at` is the middle of its footprint, 34 m by 8 m.
+pub fn spawn_station_house(
+    commands: &mut Commands,
+    meshes: &mut Assets<Mesh>,
+    materials: &mut Assets<StandardMaterial>,
+    windows: &Handle<StandardMaterial>,
+    at: Vec3,
+) {
+    let kit = Kit {
+        windows: windows.clone(),
+        lamps: Handle::default(),
+        tail: Handle::default(),
+    };
+    let spec = HouseSpec {
+        width: 34.0,
+        depth: 8.0,
+        floors: 2,
+        gable_front: false,
+        seed: STATION_SEED,
+    };
+    let turned =
+        Transform::from_translation(at).with_rotation(Quat::from_rotation_y(std::f32::consts::PI));
+    spawn_building(commands, meshes, materials, house(&spec), turned, &kit);
+}
+
+/// The road across the table, the side street, and the stone bridge.
+fn spawn_road(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
     terrain: &Terrain,
 ) {
-    let bark = materials.add(mat(Color::srgb(0.30, 0.21, 0.14), 0.95));
-    let birch = materials.add(mat(Color::srgb(0.85, 0.83, 0.78), 0.9));
-    let leaves: Vec<Handle<StandardMaterial>> = [
-        (0.20, 0.38, 0.15),
-        (0.26, 0.44, 0.17),
-        (0.32, 0.47, 0.18),
-        (0.22, 0.34, 0.13),
-        (0.36, 0.42, 0.16),
-        (0.30, 0.50, 0.22),
-    ]
-    .iter()
-    .map(|&(r, g, b)| materials.add(mat(Color::srgb(r, g, b), 0.85)))
-    .collect();
-    let needles: Vec<Handle<StandardMaterial>> =
-        [(0.10, 0.25, 0.15), (0.13, 0.29, 0.16), (0.09, 0.22, 0.13)]
-            .iter()
-            .map(|&(r, g, b)| materials.add(mat(Color::srgb(r, g, b), 0.9)))
-            .collect();
-    let trunk = meshes.add(Cylinder::new(0.22, 1.0));
-    let blob_mesh = Sphere::new(1.0)
-        .mesh()
-        .ico(1)
-        .unwrap_or_else(|_| Mesh::from(Sphere::new(1.0)));
-    let blob = meshes.add(blob_mesh);
-    let cone = meshes.add(Cone {
-        radius: 1.0,
-        height: 1.0,
-    });
-    let mut rng = Lcg(2026);
-    let mut placed = 0_u32;
-    for _ in 0..9000 {
-        if placed >= 1500 {
-            break;
-        }
-        let x = rng.range(-TABLE_X + 6.0, TABLE_X - 6.0);
-        let z = rng.range(-TABLE_Z + 6.0, TABLE_Z - 6.0);
-        let keep = if forest(x, z) { 0.85 } else { 0.07 };
-        if rng.unit() > keep {
-            continue;
-        }
-        let village = x > VILLAGE.0 - 4.0
-            && x < VILLAGE.1 + 4.0
-            && z > VILLAGE.2 - 4.0
-            && z < VILLAGE.3 + 4.0;
-        let station = x.abs() < 76.0 && (z.abs() - 56.0).abs() < 20.0;
-        let fields = x.abs() > 152.0 || z < -98.0;
-        let vineyard = x.abs() < 34.0 && z > 4.0 && z < 23.0;
-        let castle = (x - CASTLE.0).powi(2) + (z - CASTLE.1).powi(2) < 17.0 * 17.0;
-        let wet = water_distance(x, z) < 3.0;
-        if village
-            || station
-            || vineyard
-            || castle
-            || wet
-            || in_pasture(x, z, 3.0)
-            || (fields && rng.unit() > 0.15)
-        {
-            continue;
-        }
-        if terrain.track_distance(x, z) < 9.0 {
-            continue;
-        }
-        let ground = terrain.height(x, z);
-        let s = rng.range(0.75, 1.35);
-        let tilt = Quat::from_rotation_z(rng.range(-0.06, 0.06))
-            * Quat::from_rotation_x(rng.range(-0.06, 0.06));
-        let parent = commands
-            .spawn((
-                Transform::from_xyz(x, ground, z).with_rotation(tilt),
-                Visibility::default(),
-            ))
-            .id();
-        let conifer = rng.unit() < if ground > 3.5 { 0.7 } else { 0.3 };
-        if conifer {
-            let tone = needles
-                .get(rng.pick(needles.len()))
-                .cloned()
-                .unwrap_or_default();
-            commands.spawn((
-                Mesh3d(trunk.clone()),
-                MeshMaterial3d(bark.clone()),
-                Transform::from_xyz(0.0, 0.8 * s, 0.0).with_scale(Vec3::new(s, 1.6 * s, s)),
-                ChildOf(parent),
-            ));
-            for (k, (r, h)) in [(2.1_f32, 3.4_f32), (1.6, 3.0), (1.05, 2.6)]
-                .iter()
-                .enumerate()
-            {
-                let y = (1.4 + 1.55 * fi(k) + h / 2.0) * s;
-                commands.spawn((
-                    Mesh3d(cone.clone()),
-                    MeshMaterial3d(tone.clone()),
-                    Transform::from_xyz(0.0, y, 0.0).with_scale(Vec3::new(r * s, h * s, r * s)),
-                    ChildOf(parent),
-                ));
-            }
-        } else {
-            let is_birch = rng.unit() < 0.15;
-            let trunk_h = rng.range(2.0, 3.0) * s;
-            commands.spawn((
-                Mesh3d(trunk.clone()),
-                MeshMaterial3d(if is_birch {
-                    birch.clone()
-                } else {
-                    bark.clone()
-                }),
-                Transform::from_xyz(0.0, trunk_h / 2.0, 0.0).with_scale(Vec3::new(
-                    s,
-                    trunk_h + 1.0,
-                    s,
-                )),
-                ChildOf(parent),
-            ));
-            let tone = leaves
-                .get(rng.pick(leaves.len()))
-                .cloned()
-                .unwrap_or_default();
-            let crown_y = trunk_h + 1.4 * s;
-            let blobs = 3 + rng.pick(3);
-            for _ in 0..blobs {
-                let r = rng.range(1.2, 1.9) * s;
-                let offset = Vec3::new(
-                    rng.range(-1.0, 1.0) * s,
-                    rng.range(-0.4, 0.9) * s,
-                    rng.range(-1.0, 1.0) * s,
-                );
-                commands.spawn((
-                    Mesh3d(blob.clone()),
-                    MeshMaterial3d(tone.clone()),
-                    Transform::from_translation(Vec3::new(0.0, crown_y, 0.0) + offset)
-                        .with_scale(Vec3::new(r, r * 0.9, r)),
-                    ChildOf(parent),
-                ));
-            }
-        }
-        placed += 1;
-    }
-}
-
-/// One house: `at` is the footprint centre on the ground, `facing` the street side.
-struct House {
-    at: Vec3,
-    facing: Vec3,
-    width: f32,
-    depth: f32,
-    floors: u8,
-}
-
-struct VillageKit {
-    walls: Vec<Handle<StandardMaterial>>,
-    roofs: Vec<Handle<StandardMaterial>>,
-    door: Handle<StandardMaterial>,
-    cube: Handle<Mesh>,
-    gable: Handle<Mesh>,
-}
-
-fn spawn_house(commands: &mut Commands, vk: &VillageKit, kit: &Kit, house: &House, rng: &mut Lcg) {
-    let yaw = (-house.facing.x).atan2(-house.facing.z);
-    let parent = commands
-        .spawn((
-            Transform::from_translation(house.at).with_rotation(Quat::from_rotation_y(yaw)),
-            Visibility::default(),
-        ))
-        .id();
-    let (width, depth) = (house.width, house.depth);
-    let height = 3.2 * f32::from(house.floors) + 0.5;
-    let wall = vk
-        .walls
-        .get(rng.pick(vk.walls.len()))
-        .cloned()
-        .unwrap_or_default();
-    let roof = vk
-        .roofs
-        .get(rng.pick(vk.roofs.len()))
-        .cloned()
-        .unwrap_or_default();
-    let mut part = |m: &Handle<Mesh>, material: &Handle<StandardMaterial>, t: Transform| {
+    let painted = materials.add(mat(Color::WHITE, 0.95));
+    let [north, south] = side_street_sections(terrain);
+    for (sections, seed) in [(road_sections(terrain), 5), (north, 6), (south, 7)] {
         commands.spawn((
-            Mesh3d(m.clone()),
-            MeshMaterial3d(material.clone()),
-            t,
-            ChildOf(parent),
+            Mesh3d(meshes.add(to_mesh(road_surface(&sections, seed)))),
+            MeshMaterial3d(painted.clone()),
+            Transform::default(),
         ));
-    };
-    part(
-        &vk.cube,
-        &wall,
-        Transform::from_xyz(0.0, height / 2.0 - 0.3, 0.0).with_scale(Vec3::new(
-            width,
-            height + 0.6,
-            depth,
-        )),
-    );
-    part(
-        &vk.gable,
-        &roof,
-        Transform::from_xyz(0.0, height - 0.3, 0.0).with_scale(Vec3::new(
-            width + 0.8,
-            rng.range(2.4, 3.6),
-            depth + 0.9,
-        )),
-    );
-    // Windows on the street side and the back, a door at the street.
-    let mut n = 1_usize;
-    while fi(n + 1) * 2.6 < width {
-        n += 1;
     }
-    for floor in 0..house.floors {
-        let y = 3.2 * f32::from(floor) + 1.9;
-        for k in 0..n {
-            let x = -width / 2.0 + width * (fi(k) + 0.5) / fi(n);
-            if floor == 0 && k == n / 2 {
-                part(
-                    &vk.cube,
-                    &vk.door,
-                    Transform::from_xyz(x, 1.1, -depth / 2.0 - 0.04)
-                        .with_scale(Vec3::new(1.1, 2.2, 0.08)),
-                );
-                continue;
-            }
-            for side in [-1.0_f32, 1.0] {
-                part(
-                    &vk.cube,
-                    &kit.windows,
-                    Transform::from_xyz(x, y, side * (depth / 2.0 + 0.04))
-                        .with_scale(Vec3::new(0.95, 1.15, 0.08)),
-                );
-            }
-        }
-    }
+    let (at, dir) = terrain.road.bridge_pose();
+    commands.spawn((
+        Mesh3d(meshes.add(to_mesh(stone_bridge(&terrain.road.bridge())))),
+        MeshMaterial3d(painted),
+        Transform::from_xyz(at.x, 0.0, at.z)
+            .with_rotation(Quat::from_rotation_y((-dir.z).atan2(dir.x))),
+    ));
 }
 
 #[allow(clippy::too_many_lines)]
@@ -795,160 +732,18 @@ fn spawn_village(
     terrain: &Terrain,
     kit: &Kit,
 ) {
-    let vk = VillageKit {
-        walls: [
-            (0.93, 0.86, 0.66),
-            (0.95, 0.92, 0.84),
-            (0.92, 0.78, 0.72),
-            (0.88, 0.80, 0.55),
-            (0.82, 0.86, 0.78),
-            (0.96, 0.95, 0.93),
-        ]
-        .iter()
-        .map(|&(r, g, b)| materials.add(mat(Color::srgb(r, g, b), 0.85)))
-        .collect(),
-        roofs: [
-            (0.58, 0.20, 0.14),
-            (0.45, 0.17, 0.12),
-            (0.30, 0.30, 0.33),
-            (0.52, 0.30, 0.18),
-        ]
-        .iter()
-        .map(|&(r, g, b)| materials.add(mat(Color::srgb(r, g, b), 0.7)))
-        .collect(),
-        door: materials.add(mat(Color::srgb(0.30, 0.18, 0.10), 0.6)),
-        cube: meshes.add(Cuboid::new(1.0, 1.0, 1.0)),
-        gable: meshes.add(gable_mesh()),
-    };
-    let ground = terrain.height(0.0, STREET_Z);
-    let asphalt = materials.add(mat(Color::srgb(0.22, 0.22, 0.24), 0.95));
-    commands.spawn((
-        Mesh3d(vk.cube.clone()),
-        MeshMaterial3d(asphalt.clone()),
-        Transform::from_xyz(0.0, ground + 0.06, STREET_Z).with_scale(Vec3::new(
-            2.0 * STREET_END,
-            0.12,
-            6.5,
-        )),
-    ));
-    commands.spawn((
-        Mesh3d(vk.cube.clone()),
-        MeshMaterial3d(asphalt.clone()),
-        Transform::from_xyz(0.0, ground + 0.07, STREET_Z).with_scale(Vec3::new(6.5, 0.12, 52.0)),
-    ));
-    let mut rng = Lcg(1683);
-    // Along the main street, both sides; the church plaza is north-east of the crossing.
-    for side in [-1.0_f32, 1.0] {
-        let mut x = -76.0_f32;
-        while x < 74.0 {
-            let w = rng.range(6.0, 10.0);
-            let d = rng.range(7.0, 9.0);
-            let cx = x + w / 2.0;
-            let plaza = side > 0.0 && cx > 22.0 && cx < 60.0;
-            if cx.abs() < 8.0 + w / 2.0 || plaza {
-                x += w + 1.5;
-                continue;
-            }
-            let z = STREET_Z + side * (3.25 + 1.4 + d / 2.0);
-            let house = House {
-                at: Vec3::new(cx, terrain.height(cx, z), z),
-                facing: Vec3::new(0.0, 0.0, -side),
-                width: w,
-                depth: d,
-                floors: if rng.unit() < 0.45 { 2 } else { 1 },
-            };
-            spawn_house(commands, &vk, kit, &house, &mut rng);
-            x += w + rng.range(1.0, 3.0);
-        }
-    }
-    // Along the cross street.
-    for side in [-1.0_f32, 1.0] {
-        let mut z = 72.0_f32;
-        while z < 120.0 {
-            let w = rng.range(6.0, 9.0);
-            let d = rng.range(7.0, 8.5);
-            let cz = z + w / 2.0;
-            if (cz - STREET_Z).abs() < 8.0 + d / 2.0 + w / 2.0 {
-                z += w + 1.5;
-                continue;
-            }
-            let x = side * (3.25 + 1.4 + d / 2.0);
-            let house = House {
-                at: Vec3::new(x, terrain.height(x, cz), cz),
-                facing: Vec3::new(-side, 0.0, 0.0),
-                width: w,
-                depth: d,
-                floors: if rng.unit() < 0.5 { 2 } else { 1 },
-            };
-            spawn_house(commands, &vk, kit, &house, &mut rng);
-            z += w + rng.range(1.0, 2.5);
-        }
-    }
-    // The church: white nave, red roof, tower with a green onion dome.
-    let white = materials.add(mat(Color::srgb(0.96, 0.95, 0.92), 0.8));
-    let copper = materials.add(mat(Color::srgb(0.32, 0.56, 0.46), 0.5));
-    let church_roof = materials.add(mat(Color::srgb(0.50, 0.18, 0.13), 0.7));
-    let (cx, cz) = (41.0_f32, 112.0_f32);
-    let cg = terrain.height(cx, cz);
-    let piece = |commands: &mut Commands,
-                 m: Handle<Mesh>,
-                 material: &Handle<StandardMaterial>,
-                 t: Transform| {
-        commands.spawn((Mesh3d(m), MeshMaterial3d(material.clone()), t));
-    };
-    piece(
-        commands,
-        vk.cube.clone(),
-        &white,
-        Transform::from_xyz(cx, cg + 4.5, cz).with_scale(Vec3::new(10.0, 9.0, 20.0)),
-    );
-    piece(
-        commands,
-        vk.gable.clone(),
-        &church_roof,
-        Transform::from_xyz(cx, cg + 9.0, cz)
-            .with_rotation(Quat::from_rotation_y(FRAC_PI_2))
-            .with_scale(Vec3::new(21.0, 5.0, 11.0)),
-    );
-    let tower_z = cz - 12.0;
-    piece(
-        commands,
-        vk.cube.clone(),
-        &white,
-        Transform::from_xyz(cx, cg + 10.0, tower_z).with_scale(Vec3::new(5.0, 20.0, 5.0)),
-    );
-    piece(
-        commands,
-        meshes.add(Sphere::new(1.0)),
-        &copper,
-        Transform::from_xyz(cx, cg + 21.6, tower_z).with_scale(Vec3::new(2.8, 3.2, 2.8)),
-    );
-    piece(
-        commands,
-        meshes.add(Cone {
-            radius: 1.0,
-            height: 1.0,
-        }),
-        &copper,
-        Transform::from_xyz(cx, cg + 25.5, tower_z).with_scale(Vec3::new(1.0, 3.6, 1.0)),
-    );
-    for side in [-1.0_f32, 1.0] {
-        piece(
-            commands,
-            vk.cube.clone(),
-            &kit.windows,
-            Transform::from_xyz(cx + side * 5.05, cg + 5.0, cz)
-                .with_scale(Vec3::new(0.08, 4.0, 1.4)),
-        );
-    }
+    let (cx, cz) = CHURCH;
+    let at = Transform::from_xyz(cx, terrain.height(cx, cz), cz);
+    spawn_building(commands, meshes, materials, church(), at, kit);
     // Street lamps.
     let post = meshes.add(Cylinder::new(0.09, 4.5));
     let bulb = meshes.add(Sphere::new(0.32));
     let dark = materials.add(mat(Color::srgb(0.12, 0.12, 0.13), 0.6));
-    let mut x = -STREET_END + 6.0;
-    while x < STREET_END {
+    let ground = terrain.height(0.0, STREET_Z);
+    let mut x = -76.0_f32;
+    while x < 62.0 {
         for side in [-1.0_f32, 1.0] {
-            let z = STREET_Z + side * 3.9;
+            let z = STREET_Z + side * (ROAD_HALF + SHOULDER - 0.15);
             commands.spawn((
                 Mesh3d(post.clone()),
                 MeshMaterial3d(dark.clone()),
@@ -958,6 +753,17 @@ fn spawn_village(
                 Mesh3d(bulb.clone()),
                 MeshMaterial3d(kit.lamps.clone()),
                 Transform::from_xyz(x, ground + 4.6, z),
+            ));
+            commands.spawn((
+                StreetGlow,
+                PointLight {
+                    color: Color::srgb(1.0, 0.80, 0.52),
+                    intensity: 0.0,
+                    range: 17.0,
+                    shadow_maps_enabled: false,
+                    ..default()
+                },
+                Transform::from_xyz(x, ground + 4.1, z - side * 0.4),
             ));
         }
         x += 16.0;
@@ -970,31 +776,41 @@ fn spawn_vineyard(
     materials: &mut Assets<StandardMaterial>,
     terrain: &Terrain,
 ) {
-    let vine = meshes.add(Cuboid::new(0.45, 1.1, 0.45));
-    let green = materials.add(mat(Color::srgb(0.22, 0.40, 0.14), 0.85));
+    let kinds: Vec<Handle<Mesh>> = (0..3).map(|k| meshes.add(to_mesh(vine(k)))).collect();
+    let green = materials.add(mat(Color::WHITE, 0.9));
+    let mut rng = Lcg(1516);
     let mut z = 6.0_f32;
     while z < 21.0 {
         let mut x = -30.0_f32;
         while x <= 30.0 {
-            let y = terrain.height(x, z);
-            commands.spawn((
-                Mesh3d(vine.clone()),
-                MeshMaterial3d(green.clone()),
-                Transform::from_xyz(x, y + 0.55, z),
-            ));
+            if let Some(kind) = kinds.get(rng.pick(kinds.len())) {
+                commands.spawn((
+                    Mesh3d(kind.clone()),
+                    MeshMaterial3d(green.clone()),
+                    Transform::from_xyz(x, terrain.height(x, z), z)
+                        .with_scale(Vec3::splat(rng.range(0.85, 1.12))),
+                ));
+            }
             x += 1.15;
         }
         z += 1.7;
     }
 }
 
-/// A car on the main street: lane (1 eastbound, -1 westbound) and where it starts.
+/// A car on the road: lane (1 eastbound, -1 westbound) and where it starts.
 #[derive(Component, Debug, Clone, Copy)]
 pub struct StreetCar {
     lane: f32,
     start: f32,
-    speed: f32,
 }
+
+/// The road the cars drive on.
+#[derive(Resource, Debug, Clone)]
+pub struct CarRoad(pub crate::road::Road);
+
+/// Metres per second in each direction. One speed per lane, so nobody drives through
+/// the car in front.
+const CAR_SPEED: (f32, f32) = (9.0, 8.0);
 
 /// Seconds of street time; stops while the railway is paused.
 #[derive(Resource, Debug, Clone, Copy, Default)]
@@ -1004,8 +820,10 @@ fn spawn_cars(
     commands: &mut Commands,
     meshes: &mut Assets<Mesh>,
     materials: &mut Assets<StandardMaterial>,
+    terrain: &Terrain,
     kit: &Kit,
 ) {
+    commands.insert_resource(CarRoad(terrain.road.clone()));
     let body = meshes.add(Cuboid::new(1.9, 0.9, 4.2));
     let cabin = meshes.add(Cuboid::new(1.7, 0.75, 2.2));
     let light = meshes.add(Cuboid::new(0.35, 0.2, 0.06));
@@ -1020,7 +838,9 @@ fn spawn_cars(
         (0.55, 0.55, 0.58),
     ];
     let mut rng = Lcg(77);
-    for (k, &(r, g, b)) in paints.iter().enumerate() {
+    let count = 2 * paints.len();
+    let gap = terrain.road.length() / fi(paints.len());
+    for (k, &(r, g, b)) in paints.iter().cycle().take(count).enumerate() {
         let paint = materials.add(StandardMaterial {
             base_color: Color::srgb(r, g, b),
             metallic: 0.4,
@@ -1029,8 +849,7 @@ fn spawn_cars(
         });
         let car = StreetCar {
             lane: if k % 2 == 0 { 1.0 } else { -1.0 },
-            start: rng.range(0.0, 2.0 * STREET_END),
-            speed: rng.range(7.0, 11.0),
+            start: gap * (fi(k / 2) + rng.range(0.0, 0.7)),
         };
         let parent = commands
             .spawn((car, Transform::default(), Visibility::default()))
@@ -1053,10 +872,11 @@ fn spawn_cars(
     }
 }
 
-/// Drive the cars along the main street, wrapping at the ends.
+/// Drive the cars along the road and over the bridge; at the table edge they start again.
 pub fn drive_cars(
     time: Res<Time>,
     clock: Res<Clockwork>,
+    road: Option<Res<CarRoad>>,
     mut street: ResMut<StreetClock>,
     mut cars: Query<(&StreetCar, &mut Transform)>,
 ) {
@@ -1064,15 +884,21 @@ pub fn drive_cars(
         let rate = f32::from(u16::try_from(clock.speed.min(64)).unwrap_or(1));
         street.0 = (street.0 + time.delta_secs() * rate) % 100_000.0;
     }
-    let span = 2.0 * STREET_END;
+    let Some(road) = road else {
+        return;
+    };
+    let span = road.0.length();
     for (car, mut t) in &mut cars {
-        let along = (car.start + street.0 * car.speed) % span;
-        let x = if car.lane > 0.0 {
-            -STREET_END + along
+        let speed = if car.lane > 0.0 {
+            CAR_SPEED.0
         } else {
-            STREET_END - along
+            CAR_SPEED.1
         };
-        let z = STREET_Z + car.lane * 1.6;
-        *t = Transform::from_xyz(x, 0.37, z).looking_to(Vec3::new(car.lane, 0.0, 0.0), Vec3::Y);
+        let along = (car.start + street.0 * speed) % span;
+        let (at, dir) = road.0.at(if car.lane > 0.0 { along } else { span - along });
+        // Keep right; the car's origin is on the asphalt.
+        let ahead = dir * car.lane;
+        let right = ahead.cross(Vec3::Y).normalize_or_zero();
+        *t = Transform::from_translation(at + right * 1.55).looking_to(ahead, Vec3::Y);
     }
 }
