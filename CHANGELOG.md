@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **New scenery on the toy railway.** Spruces with drooping tiers, broadleaf trees and birches instead of blobs;
+  houses with chimneys, balconies, shutters and tiled roofs; a church with clocks and an onion dome; and a road
+  across the whole table that crosses the river on a stone arch bridge, with the cars on it. The whole-table view
+  has shadows now. V walks through four scenic views. All of it is generated and tested without a window
+  (`docs/TOY_RAILWAY.md`, slice 4). `--uncapped` prints frame times without vsync.
+
 - **Klabautermann, the clumsy playtester.** `just klabautermann` plays every level of Uhrwerk, Kodama and
   Nachtzug badly, without a window: hammering keys, leaning on one, leaving the map open. Then a sober player must
   still be able to finish the level. The report names what broke, the keys that did nothing, and the command that
