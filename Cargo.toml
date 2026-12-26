@@ -8,6 +8,7 @@ members = [
     "crates/gamecraft-sim",
     "crates/gamecraft-gltf",
     "crates/gamecraft-bevy",
+    "crates/gamecraft-overte",
     "crates/gamecraft-replay",
     "crates/gamecraft-trellis",
     "apps/gamecraft-cli",

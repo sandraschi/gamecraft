@@ -1,0 +1,18 @@
+[package]
+name = "gamecraft-overte"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Uhrwerk as a place in Overte: the rules run here, every visitor's client draws them"
+
+[dependencies]
+clap.workspace = true
+gamecraft-sim.workspace = true
+glam.workspace = true
+image.workspace = true
+serde_json.workspace = true
+# same version as xrcraft-overte
+tungstenite = "0.30"
+
+[lints]
+workspace = true
