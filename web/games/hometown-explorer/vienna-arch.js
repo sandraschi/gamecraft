@@ -823,18 +823,18 @@ export function buildFriedensbruecke(meta) {
     const iron = new THREE.MeshStandardMaterial({ color: '#2b5946', roughness: 0.45, metalness: 0.4 });
     const lamp = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffd266', emissiveIntensity: 1.4 });
 
-    // Span along local Z so rotation.y = atan2(dx, dz) matches OSM road/tram convention
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(19, 1.0, len), deckMat);
+    // Span along local Z (26m wide to unify both carriageways + center tram tracks cleanly)
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(26, 1.0, len), deckMat);
     deck.position.set(0, 1.4, 0);
     deck.receiveShadow = true;
     g.add(deck);
 
-    for (const sz of [-len * 0.48, len * 0.48]) {
-        const pier = new THREE.Mesh(new THREE.BoxGeometry(21, 3.2, 5.5), stone);
+    for (const sz of [-len * 0.49, len * 0.49]) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(28, 3.2, 5.5), stone);
         pier.position.set(0, 1.6, sz);
         g.add(pier);
     }
-    for (const sx of [-9.2, 9.2]) {
+    for (const sx of [-12.7, 12.7]) {
         const girder = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, len), iron);
         girder.position.set(sx, 2.55, 0);
         g.add(girder);

@@ -1,8 +1,8 @@
 {
   "slug": "hometown-explorer",
   "title": "Hometown Explorer: Vienna Center & Alsergrund",
-  "date": "2026-12-29T21:12:43.975Z",
-  "boot_ms": 3027,
+  "date": "2026-12-29T22:57:35.902Z",
+  "boot_ms": 2171,
   "self_test": {
     "pass": true,
     "checks": [
@@ -25,7 +25,7 @@
     ],
     "summary": "4/4 hometown-explorer checks passed"
   },
-  "steps": 1280,
+  "steps": 1279,
   "sim_seconds": 21.3,
   "checkpoints": [
     {
@@ -90,12 +90,12 @@
     },
     {
       "name": "donaukanal",
-      "step": 1280,
+      "step": 1279,
       "visited": 12
     },
     {
       "name": "win",
-      "step": 1280,
+      "step": 1279,
       "visited": 12
     }
   ],
@@ -117,7 +117,7 @@
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 9577,
+  "wall_ms": 7361,
   "console_errors": [],
   "console_warnings": [
     "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."

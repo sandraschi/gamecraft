@@ -321,7 +321,27 @@ function buildCity(data) {
     const bestStreetSeg = new Map(); // name -> { x, z, ang, len }
     let lampCount = 0;
 
+    // Compute exact unified centerline of Friedensbruecke from ALL its OSM bridge=yes carriageways
+    const fbBridgeWays = data.roads.filter((r) => r.br && r.n && r.n.includes('Friedensbrücke'));
+    let fbUnified = null;
+    if (fbBridgeWays.length > 0) {
+        let sx = 0, sz = 0, cnt = 0;
+        for (const r of fbBridgeWays) {
+            for (const [x, z] of r.p) { sx += x; sz += z; cnt++; }
+        }
+        const p0 = fbBridgeWays[0].p[0];
+        const p1 = fbBridgeWays[0].p[fbBridgeWays[0].p.length - 1];
+        fbUnified = {
+            x: sx / cnt,
+            z: sz / cnt,
+            ang: Math.atan2(p1[0] - p0[0], p1[1] - p0[1]),
+            len: Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + 4,
+        };
+    }
+
     for (const rd of data.roads) {
+        // Skip duplicate raw grey road slabs on Friedensbruecke (rendered cleanly by unified bridge deck)
+        if (rd.br && rd.n && rd.n.includes('Friedensbrücke')) continue;
         const w = rd.t === 'primary' ? 9.5 : rd.t === 'secondary' ? 7.2 : rd.t === 'steps' ? 4.2 : 5.2;
         const mat = rd.t === 'steps' ? stepMat : roadMat;
         for (let i = 0; i < rd.p.length - 1; i++) {
@@ -396,7 +416,8 @@ function buildCity(data) {
             const len = Math.hypot(x2 - x1, z2 - z1);
             if (len < 0.8) continue;
             const seg = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, len), railMat);
-            seg.position.set((x1 + x2) * 0.5, 0.18, (z1 + z2) * 0.5);
+            const onFb = fbUnified && Math.hypot((x1 + x2) * 0.5 - fbUnified.x, (z1 + z2) * 0.5 - fbUnified.z) < fbUnified.len * 0.55;
+            seg.position.set((x1 + x2) * 0.5, onFb ? 1.98 : 0.18, (z1 + z2) * 0.5);
             seg.rotation.y = Math.atan2(x2 - x1, z2 - z1);
             scene.add(seg);
         }
@@ -472,6 +493,13 @@ function buildCity(data) {
         } else if (lm.id === 'museumsquartier') {
             g.add(buildMuseumsQuartier());
         } else if (lm.id === 'friedensbruecke') {
+            if (fbUnified) {
+                g.add(buildFriedensbruecke({ ang: fbUnified.ang, len: fbUnified.len }));
+                g.position.set(fbUnified.x, 0, fbUnified.z);
+                scene.add(g);
+                landmarkNodes.push({ ...lm, x: fbUnified.x, z: fbUnified.z, group: g, beaconMat });
+                continue;
+            }
             g.add(buildFriedensbruecke(lm.meta));
         } else if (lm.id === 'strudlhofstiege') {
             g.add(buildStrudlhofstiege(lm.meta));
