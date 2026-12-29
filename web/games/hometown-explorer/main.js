@@ -148,6 +148,7 @@ let ready = false;
 let mode = 'walk'; // walk | bike | tram
 let clayLook = false;
 let fpvMode = false;
+let streetViewMode = false;
 let showStreetLabels = true;
 let winterMode = false;
 let timeOfDay = 15.5; // 0..24 hours
@@ -397,16 +398,16 @@ function buildCity(data) {
         landmarkNodes.push({ ...lm, x, z, group: g, beaconMat });
     }
 
-    // Start near Votivkirche looking north into Alsergrund
+    // Start on Rooseveltplatz facing Votivkirche's south entrance
     const startLm = data.landmarks[0];
-    px = startLm.pos[0] + 18;
-    pz = startLm.pos[1] + 24;
+    px = startLm.pos[0] + 6;
+    pz = startLm.pos[1] + 54;
     yaw = 0;
 
     renderLandmarkList();
     applyEnvironmentStyle();
     ready = true;
-    statusEl.textContent = `Alsergrund loaded (${data.buildings.length} OSM buildings). Explore 5 landmarks!`;
+    statusEl.textContent = `Alsergrund loaded (${data.buildings.length} OSM buildings). Explore ${landmarkNodes.length} landmarks!`;
 }
 
 function renderLandmarkList() {
@@ -440,6 +441,13 @@ function setMode(nextMode) {
 
 function toggleFpv() {
     fpvMode = !fpvMode;
+    if (!fpvMode && streetViewMode) {
+        streetViewMode = false;
+        document.getElementById('btnStreetView').classList.remove('active');
+        document.getElementById('gpsBar').style.display = 'none';
+        camera.fov = 52;
+        camera.updateProjectionMatrix();
+    }
     document.getElementById('btnFpv').textContent = `FPV: ${fpvMode ? 'ON' : 'OFF'}`;
     document.getElementById('btnFpv').classList.toggle('active', fpvMode);
     if (fpvMode) {
@@ -447,6 +455,39 @@ function toggleFpv() {
         fpvPitch = 0.04;
         panX = 0;
         panZ = 0;
+    }
+}
+
+function toggleStreetView() {
+    streetViewMode = !streetViewMode;
+    fpvMode = streetViewMode;
+    document.getElementById('btnStreetView').classList.toggle('active', streetViewMode);
+    document.getElementById('btnFpv').textContent = `FPV: ${fpvMode ? 'ON' : 'OFF'}`;
+    document.getElementById('btnFpv').classList.toggle('active', fpvMode);
+    document.getElementById('gpsBar').style.display = streetViewMode ? 'flex' : 'none';
+    camera.fov = streetViewMode ? 68 : 52;
+    camera.updateProjectionMatrix();
+    if (streetViewMode) {
+        camYawOffset = 0;
+        fpvPitch = 0.03;
+        panX = 0;
+        panZ = 0;
+        updateGpsReadout();
+    }
+}
+
+function updateGpsReadout() {
+    if (!osmData || !osmData.origin) return;
+    const { lat: oLat, lon: oLon, mPerLat = 111320, mPerLon = 74150 } = osmData.origin;
+    const curLat = oLat - pz / mPerLat;
+    const curLon = oLon + px / mPerLon;
+    const lookYaw = yaw + camYawOffset;
+    const heading = (((-lookYaw * 180) / Math.PI) % 360 + 360) % 360;
+    const gpsEl = document.getElementById('gpsCoords');
+    const linkEl = document.getElementById('gsvLink');
+    if (gpsEl) gpsEl.textContent = `${curLat.toFixed(5)} N, ${curLon.toFixed(5)} E (${Math.round(heading)} deg)`;
+    if (linkEl) {
+        linkEl.href = `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${curLat.toFixed(6)},${curLon.toFixed(6)}&heading=${Math.round(heading)}`;
     }
 }
 
@@ -562,7 +603,7 @@ function stepOne(dt) {
         if (autoplayOn) {
             target = landmarkNodes.find((l) => !visited.has(l.id)) || null;
         }
-        const speed = autoplayOn ? 115 : (mode === 'bike' ? 56 : 26);
+        const speed = autoplayOn ? 165 : (mode === 'bike' ? 56 : 26);
 
         if (target) {
             const dx = target.x - px;
@@ -588,9 +629,9 @@ function stepOne(dt) {
         }
     }
 
-    // Clamp to Alsergrund neighborhood bounds
-    px = Math.max(-460, Math.min(460, px));
-    pz = Math.max(-560, Math.min(560, pz));
+    // Clamp to expanded Alsergrund neighborhood bounds (Votivkirche to Julius-Tandler-Platz)
+    px = Math.max(-520, Math.min(520, px));
+    pz = Math.max(-820, Math.min(820, pz));
 
     // Check landmark discovery
     for (const lm of landmarkNodes) {
@@ -608,7 +649,7 @@ function stepOne(dt) {
                 won = true;
                 recordCheckpoint('win');
                 console.log('GameCraft:WIN hometown-explorer');
-                statusEl.textContent = 'All 5 Vienna Alsergrund landmarks explored!';
+                statusEl.textContent = `All ${landmarkNodes.length} Vienna Alsergrund landmarks explored!`;
             }
         }
     }
@@ -647,7 +688,7 @@ function stepOne(dt) {
 
     if (fpvMode) {
         const lookYaw = yaw + camYawOffset;
-        const eyeY = mode === 'tram' ? 2.8 : mode === 'bike' ? 2.2 : 1.9;
+        const eyeY = streetViewMode ? 1.75 : (mode === 'tram' ? 2.8 : mode === 'bike' ? 2.2 : 1.9);
         const fwdOffset = mode === 'tram' ? 7.6 : 0;
         const cx = px + Math.sin(yaw) * fwdOffset;
         const cz = pz + Math.cos(yaw) * fwdOffset;
@@ -658,6 +699,7 @@ function stepOne(dt) {
         const fz = dirSign * Math.cos(lookYaw) * Math.cos(fpvPitch);
         camera.position.set(cx, eyeY, cz);
         camera.lookAt(cx + fx * 30, eyeY + fy * 30, cz + fz * 30);
+        if (streetViewMode && steps % 10 === 0) updateGpsReadout();
     } else {
         const totalYaw = yaw + camYawOffset;
         const targetX = px + panX;
@@ -728,6 +770,7 @@ window.addEventListener('keydown', (e) => {
     keys.add(e.code);
     if (e.code === 'KeyC') toggleClayLook();
     if (e.code === 'KeyV') toggleFpv();
+    if (e.code === 'KeyG') toggleStreetView();
     if (e.code === 'KeyL') toggleStreetLabels();
     if (e.code === 'KeyN') toggleWinter();
     if (e.code === 'KeyR') resetCamera();
@@ -741,6 +784,7 @@ document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
 });
 document.getElementById('btnClay').addEventListener('click', toggleClayLook);
 document.getElementById('btnFpv').addEventListener('click', toggleFpv);
+document.getElementById('btnStreetView').addEventListener('click', toggleStreetView);
 document.getElementById('btnLabels').addEventListener('click', toggleStreetLabels);
 document.getElementById('btnWinter').addEventListener('click', toggleWinter);
 document.getElementById('btnResetCam').addEventListener('click', resetCamera);
@@ -795,7 +839,7 @@ window.__gamecraft = {
         const checks = [
             { name: 'osm-buildings-loaded', ok: Boolean(osmData && osmData.buildings.length >= 200) },
             { name: 'osm-tram-tracks-loaded', ok: Boolean(osmData && osmData.trams.length >= 10) },
-            { name: 'five-alsergrund-landmarks', ok: landmarkNodes.length === 5 },
+            { name: 'six-alsergrund-landmarks', ok: landmarkNodes.length === 6 },
         ];
         return {
             pass: checks.every((c) => c.ok),

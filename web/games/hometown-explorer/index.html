@@ -90,6 +90,7 @@
             <button class="mode-btn" data-mode="tram">Ride Tram</button>
             <button class="mode-btn" id="btnClay">Clay Look: OFF</button>
             <button class="mode-btn" id="btnFpv">FPV: OFF</button>
+            <button class="mode-btn" id="btnStreetView">Street View</button>
             <button class="mode-btn active" id="btnLabels">Streets: ON</button>
             <button class="mode-btn" id="btnWinter">Winter: OFF</button>
             <button class="mode-btn" id="btnResetCam">Reset Cam</button>
@@ -99,11 +100,15 @@
             <input id="timeSlider" type="range" min="0" max="24" step="0.25" value="15.5" style="flex:1;accent-color:#f0be59;cursor:pointer;">
             <span id="timeVal" style="min-width:42px;text-align:right;font-weight:700;color:#f0be59;">15:30</span>
         </div>
+        <div id="gpsBar" style="display:none;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;padding:5px 8px;border-radius:7px;background:rgba(240,190,89,0.14);border:1px solid rgba(240,190,89,0.4);font-size:0.76rem;">
+            <span id="gpsCoords" style="font-family:monospace;color:#f7e5b7;">48.2153 N, 16.3586 E</span>
+            <a id="gsvLink" href="#" target="_blank" rel="noopener" style="color:#1a1714;background:#f0be59;padding:2px 8px;border-radius:5px;text-decoration:none;font-weight:700;">Open Google Street View &nearr;</a>
+        </div>
         <div id="status" class="status">Loading OpenStreetMap Alsergrund...</div>
-        <p id="desc" class="desc">WASD/Arrows move - Drag orbit/look, Shift+Drag pan, Scroll zoom, V FPV, L streets, N snow, C clay, R reset.</p>
+        <p id="desc" class="desc">WASD/Arrows move - Drag orbit/look, Shift+Drag pan, Scroll zoom, V FPV, G Street View, L streets, N snow, C clay.</p>
     </div>
     <div class="landmarks">
-        <h2>Alsergrund Landmarks (<span id="lmCount">0/5</span>)</h2>
+        <h2>Alsergrund Landmarks (<span id="lmCount">0/6</span>)</h2>
         <div id="lmList"></div>
     </div>
     <script type="module" src="main.js"></script>
