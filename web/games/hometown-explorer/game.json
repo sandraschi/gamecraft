@@ -1,0 +1,12 @@
+{
+  "slug": "hometown-explorer",
+  "title": "Hometown Explorer: Vienna Alsergrund",
+  "category": "Worlds and sims",
+  "family": "threejs",
+  "entry": "index.html",
+  "experiment": "Walk, bike, or ride a Wiener Linien tram through real Vienna 1090 Alsergrund built from cached OpenStreetMap buildings (453), streets (216), tram tracks (40), and parks (12). Visit 5 real landmarks (Votivkirche, Berggasse 19, Strudlhofstiege, Liechtensteinpark, Waehringer Strasse).",
+  "author": "gamecraft 2026-12-29",
+  "win_marker": "GameCraft:WIN hometown-explorer",
+  "thumb_checkpoint": "strudlhofstiege",
+  "step_budget": 18000
+}

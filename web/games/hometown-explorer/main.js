@@ -1,0 +1,495 @@
+// Hometown Explorer: Vienna Alsergrund - Built from real cached OpenStreetMap data (ODbL).
+// Supports Walk, Bike, and animated Wiener Linien Tram ride modes + optional Clay miniature look.
+import * as THREE from 'three';
+
+const params = new URLSearchParams(window.location.search);
+const VERIFY = params.get('verify') === '1';
+
+const canvas = document.getElementById('c');
+const statusEl = document.getElementById('status');
+const descEl = document.getElementById('desc');
+const lmListEl = document.getElementById('lmList');
+const lmCountEl = document.getElementById('lmCount');
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(VERIFY ? 1 : Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#c8dff0');
+scene.fog = new THREE.Fog('#c8dff0', 180, 620);
+
+const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.5, 900);
+
+// Warm Viennese afternoon sunlight
+const hemi = new THREE.HemisphereLight('#fff8eb', '#6d7569', 0.85);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight('#fff1d6', 1.35);
+sun.position.set(160, 240, 120);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -260;
+sun.shadow.camera.right = 260;
+sun.shadow.camera.top = 260;
+sun.shadow.camera.bottom = -260;
+scene.add(sun);
+
+// Ground plane
+const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(1600, 1600),
+    new THREE.MeshStandardMaterial({ color: '#d7d1c5', roughness: 0.92 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Subtle Gruenderzeit Viennese facade palette
+const FACADE_COLORS = ['#efe4cf', '#e8d3b3', '#e2c4a8', '#d9ceb8', '#eadcc4', '#d8c3a5', '#e4d8c8'];
+const CLAY_COLORS = ['#e8b67c', '#d98b5f', '#e5cca0', '#c79c73', '#d6a56e', '#c97e5c', '#e0b88a'];
+
+const buildingMeshes = [];
+const landmarkNodes = [];
+let tramPath = [];
+let osmData = null;
+
+// Red-and-white Wiener Linien Tram
+const tramGroup = new THREE.Group();
+const tramBody = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 3.1, 14.5),
+    new THREE.MeshStandardMaterial({ color: '#c82828', roughness: 0.45 })
+);
+tramBody.position.y = 1.9;
+tramBody.castShadow = true;
+const tramStripe = new THREE.Mesh(
+    new THREE.BoxGeometry(2.66, 0.72, 14.56),
+    new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.5 })
+);
+tramStripe.position.y = 2.55;
+const tramRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(2.3, 0.35, 13.6),
+    new THREE.MeshStandardMaterial({ color: '#d8d4cc', roughness: 0.6 })
+);
+tramRoof.position.y = 3.6;
+tramGroup.add(tramBody, tramStripe, tramRoof);
+scene.add(tramGroup);
+
+// Explorer avatar (visible in 3rd-person walk/bike)
+const playerGroup = new THREE.Group();
+const playerBody = new THREE.Mesh(
+    new THREE.CapsuleGeometry(0.65, 1.3, 6, 12),
+    new THREE.MeshStandardMaterial({ color: '#d96b38', roughness: 0.65 })
+);
+playerBody.position.y = 1.45;
+playerBody.castShadow = true;
+const playerHead = new THREE.Mesh(
+    new THREE.SphereGeometry(0.5, 12, 10),
+    new THREE.MeshStandardMaterial({ color: '#f4d9be', roughness: 0.6 })
+);
+playerHead.position.y = 2.85;
+playerGroup.add(playerBody, playerHead);
+scene.add(playerGroup);
+
+// State
+let ready = false;
+let mode = 'walk'; // walk | bike | tram
+let clayLook = false;
+let px = -140;
+let pz = 420;
+let yaw = 0;
+let tramT = 0;
+let steps = 0;
+let won = false;
+let autoplayOn = false;
+let waypointTarget = null;
+const visited = new Set();
+const checkpoints = [];
+const keys = new Set();
+
+function recordCheckpoint(name) {
+    if (checkpoints.some((c) => c.name === name)) return;
+    checkpoints.push({ name, step: steps, visited: visited.size });
+}
+
+function playBell() {
+    if (VERIFY) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+        const ac = new AC();
+        const now = ac.currentTime;
+        [587.33, 880.0].forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now + i * 0.08);
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.001, now + i * 0.08);
+            g.gain.linearRampToValueAtTime(0.14, now + i * 0.08 + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.45);
+            osc.connect(g).connect(ac.destination);
+            osc.start(now + i * 0.08);
+            osc.stop(now + i * 0.08 + 0.5);
+        });
+    } catch { /* ignore */ }
+}
+
+function buildCity(data) {
+    osmData = data;
+
+    // 1. Real OSM Parks
+    const parkMat = new THREE.MeshStandardMaterial({ color: '#7ea862', roughness: 0.9 });
+    const treeMat = new THREE.MeshStandardMaterial({ color: '#4d7c41', roughness: 0.85 });
+    for (const pk of data.parks) {
+        if (pk.p.length < 3) continue;
+        const shape = new THREE.Shape();
+        pk.p.forEach(([x, z], i) => {
+            if (i === 0) shape.moveTo(x, -z);
+            else shape.lineTo(x, -z);
+        });
+        const geom = new THREE.ShapeGeometry(shape);
+        const mesh = new THREE.Mesh(geom, parkMat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.y = 0.08;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+
+        // Scatter a few stylized park trees
+        const [cx, cz] = pk.p[0];
+        for (let t = 0; t < 4; t++) {
+            const crown = new THREE.Mesh(new THREE.ConeGeometry(3.2, 8.5, 7), treeMat);
+            crown.position.set(cx + (t - 1.5) * 9, 5.2, cz + ((t % 2) - 0.5) * 8);
+            crown.castShadow = true;
+            scene.add(crown);
+        }
+    }
+
+    // 2. Real OSM Roads
+    const roadMat = new THREE.MeshStandardMaterial({ color: '#5c5a57', roughness: 0.95 });
+    for (const rd of data.roads) {
+        const w = rd.t === 'primary' ? 10 : rd.t === 'secondary' ? 7.5 : rd.t === 'steps' ? 4.5 : 5.5;
+        for (let i = 0; i < rd.p.length - 1; i++) {
+            const [x1, z1] = rd.p[i];
+            const [x2, z2] = rd.p[i + 1];
+            const len = Math.hypot(x2 - x1, z2 - z1);
+            if (len < 1) continue;
+            const seg = new THREE.Mesh(new THREE.PlaneGeometry(w, len), roadMat);
+            seg.rotation.x = -Math.PI / 2;
+            seg.rotation.z = -Math.atan2(x2 - x1, z2 - z1);
+            seg.position.set((x1 + x2) * 0.5, 0.14, (z1 + z2) * 0.5);
+            seg.receiveShadow = true;
+            scene.add(seg);
+        }
+    }
+
+    // 3. Real OSM Tram Tracks
+    const railMat = new THREE.MeshStandardMaterial({ color: '#b83c32', roughness: 0.5, metalness: 0.4 });
+    let longestTram = [];
+    for (const tr of data.trams) {
+        if (tr.p.length > longestTram.length) longestTram = tr.p;
+        for (let i = 0; i < tr.p.length - 1; i++) {
+            const [x1, z1] = tr.p[i];
+            const [x2, z2] = tr.p[i + 1];
+            const len = Math.hypot(x2 - x1, z2 - z1);
+            if (len < 0.8) continue;
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, len), railMat);
+            seg.position.set((x1 + x2) * 0.5, 0.18, (z1 + z2) * 0.5);
+            seg.rotation.y = Math.atan2(x2 - x1, z2 - z1);
+            scene.add(seg);
+        }
+    }
+    tramPath = longestTram.length >= 2 ? longestTram : [[-240, 260], [-210, -240]];
+
+    // 4. Real OSM Buildings (extruded footprints)
+    data.buildings.forEach((b, idx) => {
+        if (b.p.length < 3) return;
+        const shape = new THREE.Shape();
+        b.p.forEach(([x, z], i) => {
+            if (i === 0) shape.moveTo(x, -z);
+            else shape.lineTo(x, -z);
+        });
+        const geom = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false });
+        geom.rotateX(-Math.PI / 2);
+        const col = FACADE_COLORS[idx % FACADE_COLORS.length];
+        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.82 });
+        const mesh = new THREE.Mesh(geom, mat);
+        mesh.castShadow = idx % 3 === 0;
+        mesh.receiveShadow = true;
+        mesh.userData.baseColor = col;
+        mesh.userData.clayColor = CLAY_COLORS[idx % CLAY_COLORS.length];
+        scene.add(mesh);
+        buildingMeshes.push(mesh);
+    });
+
+    // 5. Real Alsergrund Landmarks with beacons + Votivkirche twin spires
+    for (const lm of data.landmarks) {
+        const [x, z] = lm.pos;
+        const g = new THREE.Group();
+        const beaconMat = new THREE.MeshStandardMaterial({
+            color: '#f5be4f',
+            emissive: '#f0a020',
+            emissiveIntensity: 0.8,
+            roughness: 0.35,
+        });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.65, 10, 28), beaconMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = 0.8;
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.4, 24, 10), beaconMat);
+        spire.position.y = 12;
+        g.add(ring, spire);
+
+        if (lm.id === 'votivkirche') {
+            const towerMat = new THREE.MeshStandardMaterial({ color: '#ede6d6', roughness: 0.7 });
+            for (const dx of [-7, 7]) {
+                const t = new THREE.Mesh(new THREE.ConeGeometry(3.2, 46, 8), towerMat);
+                t.position.set(dx, 28, 0);
+                g.add(t);
+            }
+        }
+        g.position.set(x, 0, z);
+        scene.add(g);
+        landmarkNodes.push({ ...lm, x, z, group: g, beaconMat });
+    }
+
+    // Start near Votivkirche looking north into Alsergrund
+    const startLm = data.landmarks[0];
+    px = startLm.pos[0] + 18;
+    pz = startLm.pos[1] + 24;
+    yaw = 0;
+
+    renderLandmarkList();
+    ready = true;
+    statusEl.textContent = `Alsergrund loaded (${data.buildings.length} OSM buildings). Explore 5 landmarks!`;
+}
+
+function renderLandmarkList() {
+    lmCountEl.textContent = `${visited.size}/${landmarkNodes.length}`;
+    lmListEl.innerHTML = '';
+    for (const lm of landmarkNodes) {
+        const div = document.createElement('div');
+        div.className = `lm-item${visited.has(lm.id) ? ' found' : ''}`;
+        div.innerHTML = `<span>${visited.has(lm.id) ? '[OK] ' : ''}${lm.name}</span>`;
+        div.addEventListener('click', () => {
+            waypointTarget = lm;
+            if (mode === 'tram') setMode('bike');
+            descEl.textContent = `Heading to ${lm.name}: ${lm.desc}`;
+        });
+        lmListEl.appendChild(div);
+    }
+}
+
+function setMode(nextMode) {
+    mode = nextMode;
+    document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === mode);
+    });
+    if (mode === 'tram') {
+        waypointTarget = null;
+        descEl.textContent = 'Riding the Wiener Linien tram along real Alsergrund OSM rails!';
+    } else {
+        descEl.textContent = `${mode === 'bike' ? 'Bike' : 'Walk'} mode - WASD / Arrows or click a landmark.`;
+    }
+}
+
+function toggleClayLook() {
+    clayLook = !clayLook;
+    document.getElementById('btnClay').textContent = `Clay Look: ${clayLook ? 'ON' : 'OFF'}`;
+    document.getElementById('btnClay').classList.toggle('active', clayLook);
+    scene.background.set(clayLook ? '#e8d8c2' : '#c8dff0');
+    scene.fog.color.set(clayLook ? '#e8d8c2' : '#c8dff0');
+    for (const b of buildingMeshes) {
+        b.material.color.set(clayLook ? b.userData.clayColor : b.userData.baseColor);
+        b.material.roughness = clayLook ? 0.96 : 0.82;
+    }
+}
+
+function sampleTram(t) {
+    if (tramPath.length < 2) return { x: 0, z: 0, ang: 0 };
+    const n = tramPath.length - 1;
+    const ping = t % 2;
+    const u = ping <= 1 ? ping : 2 - ping;
+    const f = u * n;
+    const i = Math.min(n - 1, Math.floor(f));
+    const frac = f - i;
+    const [x1, z1] = tramPath[i];
+    const [x2, z2] = tramPath[i + 1];
+    return {
+        x: x1 + (x2 - x1) * frac,
+        z: z1 + (z2 - z1) * frac,
+        ang: Math.atan2(x2 - x1, z2 - z1),
+    };
+}
+
+function stepOne(dt) {
+    if (!ready) return;
+    steps += 1;
+
+    // Move Wiener Linien tram along real OSM rails
+    tramT += dt * 0.045;
+    const tr = sampleTram(tramT);
+    tramGroup.position.set(tr.x, 0, tr.z);
+    tramGroup.rotation.y = tr.ang;
+
+    if (mode === 'tram' && !autoplayOn) {
+        px = tr.x;
+        pz = tr.z;
+        yaw = tr.ang;
+    } else {
+        let target = waypointTarget;
+        if (autoplayOn) {
+            target = landmarkNodes.find((l) => !visited.has(l.id)) || null;
+        }
+        const speed = autoplayOn ? 115 : (mode === 'bike' ? 56 : 26);
+
+        if (target) {
+            const dx = target.x - px;
+            const dz = target.z - pz;
+            const dist = Math.hypot(dx, dz);
+            if (dist < 14) {
+                if (!autoplayOn) waypointTarget = null;
+            } else {
+                px += (dx / dist) * speed * dt;
+                pz += (dz / dist) * speed * dt;
+                yaw = Math.atan2(dx, dz);
+            }
+        } else {
+            if (keys.has('KeyA') || keys.has('ArrowLeft') || keys.has('KeyQ')) yaw += 2.1 * dt;
+            if (keys.has('KeyD') || keys.has('ArrowRight') || keys.has('KeyE')) yaw -= 2.1 * dt;
+            let fwd = 0;
+            if (keys.has('KeyW') || keys.has('ArrowUp')) fwd += 1;
+            if (keys.has('KeyS') || keys.has('ArrowDown')) fwd -= 1;
+            if (fwd !== 0) {
+                px -= Math.sin(yaw) * fwd * speed * dt;
+                pz -= Math.cos(yaw) * fwd * speed * dt;
+            }
+        }
+    }
+
+    // Clamp to Alsergrund neighborhood bounds
+    px = Math.max(-460, Math.min(460, px));
+    pz = Math.max(-560, Math.min(560, pz));
+
+    // Check landmark discovery
+    for (const lm of landmarkNodes) {
+        lm.group.children[0].rotation.z += dt * 1.4;
+        if (!visited.has(lm.id) && Math.hypot(px - lm.x, pz - lm.z) < 28) {
+            visited.add(lm.id);
+            lm.beaconMat.color.set('#7be06b');
+            lm.beaconMat.emissive.set('#3ca832');
+            playBell();
+            recordCheckpoint(lm.id);
+            renderLandmarkList();
+            statusEl.textContent = `Discovered ${lm.name}! (${visited.size}/${landmarkNodes.length})`;
+            descEl.textContent = lm.desc;
+            if (visited.size === landmarkNodes.length && !won) {
+                won = true;
+                recordCheckpoint('win');
+                console.log('GameCraft:WIN hometown-explorer');
+                statusEl.textContent = 'All 5 Vienna Alsergrund landmarks explored!';
+            }
+        }
+    }
+
+    // Update avatar + chase camera
+    playerGroup.visible = mode !== 'tram';
+    playerGroup.position.set(px, 0, pz);
+    playerGroup.rotation.y = yaw;
+
+    const camBack = mode === 'tram' ? 28 : 34;
+    const camUp = mode === 'tram' ? 16 : 24;
+    camera.position.set(px + Math.sin(yaw) * camBack, camUp, pz + Math.cos(yaw) * camBack);
+    camera.lookAt(px, 5, pz);
+}
+
+// Input wiring
+window.addEventListener('keydown', (e) => {
+    keys.add(e.code);
+    if (e.code === 'KeyC') toggleClayLook();
+    if (e.code === 'Digit1') setMode('walk');
+    if (e.code === 'Digit2') setMode('bike');
+    if (e.code === 'Digit3') setMode('tram');
+});
+window.addEventListener('keyup', (e) => keys.delete(e.code));
+document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
+    b.addEventListener('click', () => setMode(b.dataset.mode));
+});
+document.getElementById('btnClay').addEventListener('click', toggleClayLook);
+
+function resize() {
+    const w = VERIFY ? 960 : (window.innerWidth || 960);
+    const h = VERIFY ? 540 : (window.innerHeight || 540);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+
+function getState() {
+    return {
+        steps,
+        won,
+        failed: null,
+        mode,
+        visited: visited.size,
+        totalLandmarks: landmarkNodes.length,
+        autoplay: autoplayOn,
+        checkpoints: checkpoints.map((c) => ({ ...c })),
+    };
+}
+
+// GameCraft verification contract
+window.__gamecraft = {
+    get ready() { return ready; },
+    state: getState,
+    autoplay() {
+        autoplayOn = true;
+        recordCheckpoint('start');
+    },
+    step(n = 1) {
+        const before = checkpoints.length;
+        for (let i = 0; i < n; i++) {
+            stepOne(1 / 60);
+            if (checkpoints.length > before || won) break;
+        }
+        return getState();
+    },
+    render() {
+        renderer.render(scene, camera);
+    },
+    selfTest() {
+        const checks = [
+            { name: 'osm-buildings-loaded', ok: Boolean(osmData && osmData.buildings.length >= 200) },
+            { name: 'osm-tram-tracks-loaded', ok: Boolean(osmData && osmData.trams.length >= 10) },
+            { name: 'five-alsergrund-landmarks', ok: landmarkNodes.length === 5 },
+        ];
+        return {
+            pass: checks.every((c) => c.ok),
+            checks,
+            summary: `${checks.filter((c) => c.ok).length}/${checks.length} hometown-explorer checks passed`,
+        };
+    },
+};
+
+fetch('./alsergrund-osm.json')
+    .then((r) => r.json())
+    .then((data) => {
+        buildCity(data);
+        stepOne(1 / 60);
+        renderer.render(scene, camera);
+        if (!VERIFY) {
+            let lastTs = performance.now();
+            function loop(now) {
+                requestAnimationFrame(loop);
+                const dt = Math.min(0.05, (now - lastTs) / 1000);
+                lastTs = now;
+                stepOne(dt);
+                renderer.render(scene, camera);
+            }
+            requestAnimationFrame(loop);
+        }
+    })
+    .catch((err) => {
+        statusEl.textContent = `Failed to load OSM snapshot: ${err.message}`;
+    });

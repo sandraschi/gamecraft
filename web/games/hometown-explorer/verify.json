@@ -1,0 +1,83 @@
+{
+  "slug": "hometown-explorer",
+  "title": "Hometown Explorer: Vienna Alsergrund",
+  "date": "2026-12-29T19:12:17.860Z",
+  "boot_ms": 915,
+  "self_test": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "osm-buildings-loaded",
+        "ok": true
+      },
+      {
+        "name": "osm-tram-tracks-loaded",
+        "ok": true
+      },
+      {
+        "name": "five-alsergrund-landmarks",
+        "ok": true
+      }
+    ],
+    "summary": "3/3 hometown-explorer checks passed"
+  },
+  "steps": 791,
+  "sim_seconds": 13.2,
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 1,
+      "visited": 0
+    },
+    {
+      "name": "votivkirche",
+      "step": 3,
+      "visited": 1
+    },
+    {
+      "name": "berggasse19",
+      "step": 251,
+      "visited": 2
+    },
+    {
+      "name": "strudlhofstiege",
+      "step": 527,
+      "visited": 3
+    },
+    {
+      "name": "liechtensteinpark",
+      "step": 626,
+      "visited": 4
+    },
+    {
+      "name": "waehringer-tram",
+      "step": 791,
+      "visited": 5
+    },
+    {
+      "name": "win",
+      "step": 791,
+      "visited": 5
+    }
+  ],
+  "shots": [
+    "shots/01-start.png",
+    "shots/02-votivkirche.png",
+    "shots/03-berggasse19.png",
+    "shots/04-strudlhofstiege.png",
+    "shots/05-liechtensteinpark.png",
+    "shots/06-waehringer-tram.png",
+    "shots/07-win.png"
+  ],
+  "won": true,
+  "failed": null,
+  "wall_ms": 2218,
+  "console_errors": [],
+  "console_warnings": [
+    "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."
+  ],
+  "markers": [
+    "GameCraft:WIN hometown-explorer"
+  ],
+  "pass": true
+}

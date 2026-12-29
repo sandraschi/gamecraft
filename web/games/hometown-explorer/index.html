@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hometown Explorer: Vienna Alsergrund</title>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/vendor/three/three.module.js"
+        }
+    }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #1a212a;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            color: #f6f0e6;
+        }
+        canvas { display: block; width: 100vw; height: 100vh; }
+        .hud {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            background: rgba(20, 24, 32, 0.86);
+            border: 1px solid rgba(240, 190, 89, 0.4);
+            border-radius: 12px;
+            padding: 10px 14px;
+            max-width: 390px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .hud h1 { margin: 0 0 6px; font-size: 1.05rem; color: #f0be59; }
+        .modes {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .mode-btn {
+            background: rgba(240, 190, 89, 0.14);
+            border: 1px solid rgba(240, 190, 89, 0.35);
+            color: #f6f0e6;
+            border-radius: 7px;
+            padding: 4px 9px;
+            font-size: 0.78rem;
+            cursor: pointer;
+        }
+        .mode-btn.active {
+            background: #f0be59;
+            color: #1c1915;
+            font-weight: 700;
+        }
+        .status { font-size: 0.84rem; font-weight: 600; color: #a7e48b; margin-bottom: 4px; }
+        .desc { font-size: 0.77rem; color: #cfc6b8; margin: 0; line-height: 1.35; }
+        .landmarks {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            background: rgba(20, 24, 32, 0.84);
+            border: 1px solid rgba(240, 190, 89, 0.35);
+            border-radius: 12px;
+            padding: 10px 12px;
+            width: 240px;
+            font-size: 0.78rem;
+        }
+        .landmarks h2 { margin: 0 0 6px; font-size: 0.85rem; color: #f0be59; }
+        .lm-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 3px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            color: #c8bfb2;
+            cursor: pointer;
+        }
+        .lm-item.found { color: #9ce681; font-weight: 600; }
+        .lm-item:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+    <div class="hud">
+        <h1>Hometown Explorer: Vienna Alsergrund</h1>
+        <div class="modes">
+            <button class="mode-btn active" data-mode="walk">Walk</button>
+            <button class="mode-btn" data-mode="bike">Bike</button>
+            <button class="mode-btn" data-mode="tram">Ride Tram</button>
+            <button class="mode-btn" id="btnClay">Clay Look: OFF</button>
+        </div>
+        <div id="status" class="status">Loading OpenStreetMap Alsergrund...</div>
+        <p id="desc" class="desc">WASD / Arrows to steer - Q/E to rotate - Click any landmark on the right to set waypoint.</p>
+    </div>
+    <div class="landmarks">
+        <h2>Alsergrund Landmarks (<span id="lmCount">0/5</span>)</h2>
+        <div id="lmList"></div>
+    </div>
+    <script type="module" src="main.js"></script>
+</body>
+</html>
