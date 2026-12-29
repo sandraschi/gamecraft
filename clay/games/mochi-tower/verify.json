@@ -1,0 +1,68 @@
+{
+  "slug": "mochi-tower",
+  "title": "Mochi Tower",
+  "engine": "claymation",
+  "date": "2026-12-29T15:26:57.630Z",
+  "boot_ms": 2666,
+  "self_test": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "off-center-tips-tower",
+        "ok": true
+      },
+      {
+        "name": "centered-stack-stable",
+        "ok": true
+      },
+      {
+        "name": "goal-is-six",
+        "ok": true
+      }
+    ],
+    "summary": "3/3 mochi-tower checks passed"
+  },
+  "steps": 360,
+  "sim_seconds": 6,
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 0,
+      "height": 0,
+      "lean": 0
+    },
+    {
+      "name": "stack-2",
+      "step": 134,
+      "height": 2,
+      "lean": 0.052
+    },
+    {
+      "name": "stack-4",
+      "step": 250,
+      "height": 4,
+      "lean": 0.029
+    },
+    {
+      "name": "win",
+      "step": 360,
+      "height": 6,
+      "lean": 0.014
+    }
+  ],
+  "shots": [
+    "shots/01-start.png",
+    "shots/02-stack-2.png",
+    "shots/03-stack-4.png",
+    "shots/04-win.png"
+  ],
+  "won": true,
+  "failed": null,
+  "wall_ms": 3989,
+  "console_errors": [],
+  "console_warnings": [],
+  "markers": [
+    "GameCraft:WIN mochi-tower"
+  ],
+  "pass": true
+}

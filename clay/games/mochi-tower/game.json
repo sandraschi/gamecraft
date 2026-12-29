@@ -1,0 +1,11 @@
+{
+  "slug": "mochi-tower",
+  "title": "Mochi Tower",
+  "category": "Claymation",
+  "engine": "claymation",
+  "experiment": "Delayed-compression viscoelastic squishy stacking: drop 6 soft kawaii pastries onto a bamboo plate as lower squishies slowly compress and tilt under weight.",
+  "win_marker": "GameCraft:WIN mochi-tower",
+  "thumb_checkpoint": "stack-4",
+  "step_budget": 2400,
+  "author": "gamecraft claymation track 2026-12-29"
+}

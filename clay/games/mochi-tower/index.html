@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mochi Tower - GameCraft Claymation</title>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/vendor/three/three.module.js",
+            "claymation": "/clay/vendor/claymation/claykit.js"
+        }
+    }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #201a16;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            color: #fdf6ee;
+        }
+        canvas { display: block; width: 100vw; height: 100vh; cursor: pointer; }
+        .hud {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            background: rgba(32, 24, 18, 0.85);
+            border: 1px solid rgba(242, 196, 108, 0.4);
+            border-radius: 10px;
+            padding: 10px 14px;
+            max-width: 440px;
+            pointer-events: none;
+        }
+        .hud h1 { margin: 0 0 4px; font-size: 1.05rem; color: #f6c96e; }
+        .hud p { margin: 0; font-size: 0.82rem; color: #e2d4c5; line-height: 1.4; }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+    <div class="hud">
+        <h1>Mochi Tower</h1>
+        <p id="status">Press SPACE or Click to drop the swinging squishy! Stack 6 soft squishies without tipping (0/6).</p>
+    </div>
+    <script type="module" src="main.js"></script>
+</body>
+</html>
