@@ -1,0 +1,11 @@
+{
+  "slug": "slow-rise-harmony",
+  "title": "Slow-Rise Harmony",
+  "category": "Claymation",
+  "engine": "claymation",
+  "experiment": "Viscoelastic slow-rise Japanese squishy timing puzzle: press 4 pastries of different foam densities in staggered order so they finish rising on the exact same beat.",
+  "win_marker": "GameCraft:WIN slow-rise-harmony",
+  "thumb_checkpoint": "round-2",
+  "step_budget": 2400,
+  "author": "gamecraft claymation track 2026-12-29"
+}

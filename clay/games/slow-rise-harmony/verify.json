@@ -1,0 +1,70 @@
+{
+  "slug": "slow-rise-harmony",
+  "title": "Slow-Rise Harmony",
+  "engine": "claymation",
+  "date": "2026-12-29T15:27:07.031Z",
+  "boot_ms": 2785,
+  "self_test": {
+    "pass": true,
+    "checks": [
+      {
+        "name": "simultaneous-misses-harmony",
+        "ok": true
+      },
+      {
+        "name": "staggered-hits-harmony",
+        "ok": true
+      },
+      {
+        "name": "four-squishies-built",
+        "ok": true
+      }
+    ],
+    "summary": "3/3 slow-rise checks passed"
+  },
+  "steps": 372,
+  "sim_seconds": 6.2,
+  "checkpoints": [
+    {
+      "name": "start",
+      "step": 0,
+      "round": 1
+    },
+    {
+      "name": "round-1",
+      "step": 88,
+      "round": 1
+    },
+    {
+      "name": "round-2",
+      "step": 212,
+      "round": 2
+    },
+    {
+      "name": "round-3",
+      "step": 372,
+      "round": 3
+    },
+    {
+      "name": "win",
+      "step": 372,
+      "round": 3
+    }
+  ],
+  "shots": [
+    "shots/01-start.png",
+    "shots/02-round-1.png",
+    "shots/03-round-2.png",
+    "shots/04-round-3.png",
+    "shots/05-win.png"
+  ],
+  "won": true,
+  "failed": null,
+  "wall_ms": 4253,
+  "console_errors": [],
+  "console_warnings": [],
+  "markers": [
+    "GameCraft:WIN slow-rise-harmony"
+  ],
+  "pass": true
+}
