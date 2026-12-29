@@ -414,12 +414,20 @@ function buildCity(data) {
             if (i === 0) shape.moveTo(x, -z);
             else shape.lineTo(x, -z);
         });
+        if (b.holes && b.holes.length) {
+            for (const holePts of b.holes) {
+                if (holePts.length < 3) continue;
+                const holePath = new THREE.Path();
+                holePts.forEach(([hx, hz], hi) => {
+                    if (hi === 0) holePath.moveTo(hx, -hz);
+                    else holePath.lineTo(hx, -hz);
+                });
+                shape.holes.push(holePath);
+            }
+        }
         const geom = new THREE.ExtrudeGeometry(shape, {
             depth: b.h,
-            bevelEnabled: true,
-            bevelThickness: 0.45,
-            bevelSize: 0.28,
-            bevelSegments: 1,
+            bevelEnabled: false,
             UVGenerator: VIENNA_UV_GENERATOR,
         });
         geom.rotateX(-Math.PI / 2);
@@ -427,35 +435,11 @@ function buildCity(data) {
         const matSet = buildingMatSets[idx % buildingMatSets.length];
         // Material index 0 = top/bottom caps (tiled roof), index 1 = extruded side walls (facade)
         const mesh = new THREE.Mesh(geom, [matSet.roofMat, matSet.wallMat]);
-        mesh.castShadow = idx % 6 === 0;
+        mesh.castShadow = idx % 10 === 0;
         mesh.receiveShadow = true;
         mesh.userData.matSet = matSet;
         scene.add(mesh);
         buildingMeshes.push(mesh);
-
-        // Add subtle pitched Mansard roof cap on prominent near-rectangular buildings
-        if (idx < 320) {
-            const box = new THREE.Box3().setFromObject(mesh);
-            const size = new THREE.Vector3();
-            const center = new THREE.Vector3();
-            box.getSize(size);
-            box.getCenter(center);
-            const minSide = Math.min(size.x, size.z);
-            const maxSide = Math.max(size.x, size.z);
-            if (minSide > 9 && maxSide < 34 && maxSide / minSide < 1.8) {
-                const roofH = Math.min(4.2, Math.max(1.8, minSide * 0.2));
-                const roofMesh = new THREE.Mesh(
-                    new THREE.CylinderGeometry(minSide * 0.26, minSide * 0.44, roofH, 4),
-                    matSet.roofMat
-                );
-                roofMesh.rotation.y = Math.PI / 4;
-                roofMesh.scale.set(size.x / minSide, 1, size.z / minSide);
-                roofMesh.position.set(center.x, b.h + roofH * 0.45, center.z);
-                roofMesh.userData.matSet = matSet;
-                scene.add(roofMesh);
-                roofCaps.push(roofMesh);
-            }
-        }
     });
 
     // 5. Real Alsergrund Landmarks with architectural hero models + translucent beacons
