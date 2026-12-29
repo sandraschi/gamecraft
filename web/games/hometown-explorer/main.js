@@ -113,6 +113,12 @@ let steps = 0;
 let won = false;
 let autoplayOn = false;
 let waypointTarget = null;
+// Free camera orbit / pan / zoom offsets
+let camYawOffset = 0;
+let camPitch = 0.62; // radians above horizon
+let camDist = 66;
+let panX = 0;
+let panZ = 0;
 const visited = new Set();
 const checkpoints = [];
 const keys = new Set();
@@ -174,21 +180,40 @@ function buildCity(data) {
         }
     }
 
-    // 2. Real OSM Roads
-    const roadMat = new THREE.MeshStandardMaterial({ color: '#5c5a57', roughness: 0.95 });
+    // 2. Real OSM Roads (seamless world-Y aligned segments + rounded corner joints)
+    const roadMat = new THREE.MeshStandardMaterial({ color: '#6b6965', roughness: 0.92 });
+    const stepMat = new THREE.MeshStandardMaterial({ color: '#9c9488', roughness: 0.88 });
+    const stripeMat = new THREE.MeshStandardMaterial({ color: '#e6e2d8', roughness: 0.8 });
     for (const rd of data.roads) {
-        const w = rd.t === 'primary' ? 10 : rd.t === 'secondary' ? 7.5 : rd.t === 'steps' ? 4.5 : 5.5;
+        const w = rd.t === 'primary' ? 9.5 : rd.t === 'secondary' ? 7.2 : rd.t === 'steps' ? 4.2 : 5.2;
+        const mat = rd.t === 'steps' ? stepMat : roadMat;
         for (let i = 0; i < rd.p.length - 1; i++) {
             const [x1, z1] = rd.p[i];
             const [x2, z2] = rd.p[i + 1];
             const len = Math.hypot(x2 - x1, z2 - z1);
-            if (len < 1) continue;
-            const seg = new THREE.Mesh(new THREE.PlaneGeometry(w, len), roadMat);
-            seg.rotation.x = -Math.PI / 2;
-            seg.rotation.z = -Math.atan2(x2 - x1, z2 - z1);
-            seg.position.set((x1 + x2) * 0.5, 0.14, (z1 + z2) * 0.5);
+            if (len < 0.6) continue;
+            const ang = Math.atan2(x2 - x1, z2 - z1);
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, len), mat);
+            seg.position.set((x1 + x2) * 0.5, 0.08, (z1 + z2) * 0.5);
+            seg.rotation.y = ang;
             seg.receiveShadow = true;
             scene.add(seg);
+
+            // White centerline on main Viennese avenues
+            if ((rd.t === 'primary' || rd.t === 'secondary') && len > 6) {
+                const line = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, len * 0.72), stripeMat);
+                line.position.set((x1 + x2) * 0.5, 0.09, (z1 + z2) * 0.5);
+                line.rotation.y = ang;
+                scene.add(line);
+            }
+        }
+        // Rounded intersection/vertex cap so turns connect seamlessly
+        for (let i = 0; i < rd.p.length; i++) {
+            const [x, z] = rd.p[i];
+            const cap = new THREE.Mesh(new THREE.CylinderGeometry(w * 0.5, w * 0.5, 0.1, 10), mat);
+            cap.position.set(x, 0.08, z);
+            cap.receiveShadow = true;
+            scene.add(cap);
         }
     }
 
@@ -455,16 +480,69 @@ function stepOne(dt) {
         tramGroup.scale.setScalar(1.0);
     }
 
-    const camBack = mode === 'tram' ? 42 : 58;
-    const camUp = mode === 'tram' ? 28 : 44;
-    camera.position.set(px + Math.sin(yaw) * camBack, camUp, pz + Math.cos(yaw) * camBack);
-    camera.lookAt(px, 6, pz);
+    const totalYaw = yaw + camYawOffset;
+    const targetX = px + panX;
+    const targetZ = pz + panZ;
+    const horiz = Math.cos(camPitch) * camDist;
+    const vert = Math.sin(camPitch) * camDist;
+    camera.position.set(
+        targetX + Math.sin(totalYaw) * horiz,
+        Math.max(4, vert),
+        targetZ + Math.cos(totalYaw) * horiz
+    );
+    camera.lookAt(targetX, 6, targetZ);
 }
+
+function resetCamera() {
+    camYawOffset = 0;
+    camPitch = 0.62;
+    camDist = 66;
+    panX = 0;
+    panZ = 0;
+}
+
+// Mouse orbit (drag), pan (Shift+drag or middle-drag), and zoom (wheel)
+let dragMode = null; // 'orbit' | 'pan'
+let dragX = 0;
+let dragY = 0;
+canvas.addEventListener('pointerdown', (e) => {
+    if (e.target !== canvas) return;
+    dragMode = (e.shiftKey || e.button === 1 || e.button === 2) ? 'pan' : 'orbit';
+    dragX = e.clientX;
+    dragY = e.clientY;
+});
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+window.addEventListener('pointermove', (e) => {
+    if (!dragMode) return;
+    const dx = e.clientX - dragX;
+    const dy = e.clientY - dragY;
+    dragX = e.clientX;
+    dragY = e.clientY;
+    if (dragMode === 'orbit') {
+        camYawOffset -= dx * 0.007;
+        camPitch = Math.max(0.16, Math.min(1.42, camPitch + dy * 0.006));
+    } else if (dragMode === 'pan') {
+        const totalYaw = yaw + camYawOffset;
+        const panScale = camDist * 0.0022;
+        const rightX = Math.cos(totalYaw);
+        const rightZ = -Math.sin(totalYaw);
+        const fwdX = -Math.sin(totalYaw);
+        const fwdZ = -Math.cos(totalYaw);
+        panX += (-dx * rightX + dy * fwdX) * panScale;
+        panZ += (-dx * rightZ + dy * fwdZ) * panScale;
+    }
+});
+window.addEventListener('pointerup', () => { dragMode = null; });
+canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    camDist = Math.max(16, Math.min(220, camDist + e.deltaY * 0.08));
+}, { passive: false });
 
 // Input wiring
 window.addEventListener('keydown', (e) => {
     keys.add(e.code);
     if (e.code === 'KeyC') toggleClayLook();
+    if (e.code === 'KeyR') resetCamera();
     if (e.code === 'Digit1') setMode('walk');
     if (e.code === 'Digit2') setMode('bike');
     if (e.code === 'Digit3') setMode('tram');
@@ -474,6 +552,7 @@ document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
     b.addEventListener('click', () => setMode(b.dataset.mode));
 });
 document.getElementById('btnClay').addEventListener('click', toggleClayLook);
+document.getElementById('btnResetCam').addEventListener('click', resetCamera);
 
 function resize() {
     const w = VERIFY ? 960 : (window.innerWidth || 960);
