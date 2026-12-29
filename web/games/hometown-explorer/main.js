@@ -247,14 +247,46 @@ function buildCity(data) {
         scene.add(mesh);
     }
 
-    // 1. Real OSM Parks + lush multi-branch Viennese trees
+    // Helpers to guarantee trees stay strictly inside park polygons and NEVER in the Donaukanal
+    function pointInPoly(x, z, poly) {
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+            const xi = poly[i][0], zi = poly[i][1];
+            const xj = poly[j][0], zj = poly[j][1];
+            const intersect = ((zi > z) !== (zj > z)) && (x < ((xj - xi) * (z - zi)) / (zj - zi + 1e-9) + xi);
+            if (intersect) inside = !inside;
+        }
+        return inside;
+    }
+    function minDistToWater(x, z) {
+        let best = Infinity;
+        for (const ww of data.waterways || []) {
+            for (let i = 0; i < ww.p.length - 1; i++) {
+                const [x1, z1] = ww.p[i];
+                const [x2, z2] = ww.p[i + 1];
+                const dx = x2 - x1, dz = z2 - z1;
+                const l2 = dx * dx + dz * dz;
+                const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / l2)) : 0;
+                const d = Math.hypot(x - (x1 + t * dx), z - (z1 + t * dz));
+                if (d < best) best = d;
+            }
+        }
+        return best;
+    }
+
+    // 1. Real OSM Parks + lush multi-branch Viennese trees strictly inside park polygons (never in water)
     const parkMat = new THREE.MeshStandardMaterial({ color: '#7ea862', roughness: 0.9 });
     for (const pk of data.parks) {
         if (pk.p.length < 3) continue;
         const shape = new THREE.Shape();
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
         pk.p.forEach(([x, z], i) => {
             if (i === 0) shape.moveTo(x, -z);
             else shape.lineTo(x, -z);
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (z < minZ) minZ = z;
+            if (z > maxZ) maxZ = z;
         });
         const geom = new THREE.ShapeGeometry(shape);
         const mesh = new THREE.Mesh(geom, parkMat);
@@ -264,13 +296,20 @@ function buildCity(data) {
         scene.add(mesh);
         parkMeshes.push(mesh);
 
-        // Scatter detailed multi-branch Viennese trees across each park
-        const [cx, cz] = pk.p[0];
-        for (let t = 0; t < 6; t++) {
-            const tree = buildParkTree(foliageMeshes);
-            tree.position.set(cx + (t - 2.5) * 12, 0, cz + ((t % 2) - 0.5) * 12);
-            tree.scale.setScalar(0.82 + (t % 3) * 0.18);
-            scene.add(tree);
+        // Place trees on a deterministic grid strictly inside the park polygon and >= 30m from river centerline
+        let placed = 0;
+        const stepX = Math.max(14, (maxX - minX) / 4);
+        const stepZ = Math.max(14, (maxZ - minZ) / 4);
+        for (let tx = minX + 6; tx <= maxX - 6 && placed < 6; tx += stepX) {
+            for (let tz = minZ + 6; tz <= maxZ - 6 && placed < 6; tz += stepZ) {
+                if (pointInPoly(tx, tz, pk.p) && minDistToWater(tx, tz) > 30) {
+                    const tree = buildParkTree(foliageMeshes);
+                    tree.position.set(tx, 0, tz);
+                    tree.scale.setScalar(0.82 + (placed % 3) * 0.16);
+                    scene.add(tree);
+                    placed++;
+                }
+            }
         }
     }
 
@@ -292,8 +331,9 @@ function buildCity(data) {
             const ang = Math.atan2(x2 - x1, z2 - z1);
             const mx = (x1 + x2) * 0.5;
             const mz = (z1 + z2) * 0.5;
-            const seg = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, len), mat);
-            seg.position.set(mx, 0.08, mz);
+            const segY = rd.br ? 1.25 : 0.08;
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(w, rd.br ? 0.5 : 0.1, len), mat);
+            seg.position.set(mx, segY, mz);
             seg.rotation.y = ang;
             seg.receiveShadow = true;
             scene.add(seg);
@@ -447,7 +487,7 @@ function buildCity(data) {
         } else if (lm.id === 'museumsquartier') {
             g.add(buildMuseumsQuartier());
         } else if (lm.id === 'friedensbruecke') {
-            g.add(buildFriedensbruecke());
+            g.add(buildFriedensbruecke(lm.meta));
         } else if (lm.id === 'strudlhofstiege') {
             g.add(buildStrudlhofstiege());
         }

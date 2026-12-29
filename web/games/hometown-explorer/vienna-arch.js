@@ -733,38 +733,39 @@ export function buildMuseumsQuartier() {
     return g;
 }
 
-// Friedensbruecke: iconic Donaukanal bridge with stone abutments, Viennese green iron railings & bridge lamps
-export function buildFriedensbruecke() {
+// Friedensbruecke: exact OSM length & bearing spanning across the Donaukanal
+export function buildFriedensbruecke(meta = { ang: 2.187, len: 82.5 }) {
     const g = new THREE.Group();
+    const len = meta?.len || 82.5;
     const stone = new THREE.MeshStandardMaterial({ color: '#c8bfb0', roughness: 0.85 });
     const deckMat = new THREE.MeshStandardMaterial({ color: '#5c5a57', roughness: 0.9 });
     const iron = new THREE.MeshStandardMaterial({ color: '#2b5946', roughness: 0.45, metalness: 0.4 });
     const lamp = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffd266', emissiveIntensity: 1.4 });
 
-    const deck = new THREE.Mesh(new THREE.BoxGeometry(56, 1.1, 18), deckMat);
-    deck.position.set(0, 1.6, 0);
+    // Span along local Z so rotation.y = atan2(dx, dz) matches OSM road/tram convention
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(19, 1.0, len), deckMat);
+    deck.position.set(0, 1.4, 0);
     deck.receiveShadow = true;
     g.add(deck);
 
-    for (const sx of [-27, 27]) {
-        const pier = new THREE.Mesh(new THREE.BoxGeometry(6, 3.6, 20), stone);
-        pier.position.set(sx, 1.8, 0);
+    for (const sz of [-len * 0.48, len * 0.48]) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(21, 3.2, 5.5), stone);
+        pier.position.set(0, 1.6, sz);
         g.add(pier);
     }
-    for (const sz of [-8.8, 8.8]) {
-        const girder = new THREE.Mesh(new THREE.BoxGeometry(56, 1.35, 0.5), iron);
-        girder.position.set(0, 2.75, sz);
+    for (const sx of [-9.2, 9.2]) {
+        const girder = new THREE.Mesh(new THREE.BoxGeometry(0.55, 1.35, len), iron);
+        girder.position.set(sx, 2.55, 0);
         g.add(girder);
-        for (const lx of [-20, 0, 20]) {
+        for (const lz of [-len * 0.3, 0, len * 0.3]) {
             const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 3.2, 6), iron);
-            post.position.set(lx, 4.4, sz);
+            post.position.set(sx, 4.2, lz);
             const globe = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 8), lamp);
-            globe.position.set(lx, 6.2, sz);
+            globe.position.set(sx, 6.0, lz);
             g.add(post, globe);
         }
     }
-    // Slight rotation to align cleanly across the Donaukanal at Friedensbruecke
-    g.rotation.y = 0.28;
+    g.rotation.y = meta?.ang ?? 2.187;
     return g;
 }
 
