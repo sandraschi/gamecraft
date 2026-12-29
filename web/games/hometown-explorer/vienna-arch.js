@@ -383,43 +383,53 @@ export function buildVotivkirche() {
         roughness: 0.3,
     });
 
+    // Helper: true triangular gable prism roof (width along X, ridge height H, length along Z)
+    function makeGableRoof(width, height, length) {
+        const s = new THREE.Shape();
+        s.moveTo(-width * 0.5, 0);
+        s.lineTo(width * 0.5, 0);
+        s.lineTo(0, height);
+        s.closePath();
+        const geom = new THREE.ExtrudeGeometry(s, { depth: length, bevelEnabled: false });
+        geom.translate(0, 0, -length * 0.5);
+        return new THREE.Mesh(geom, roofMat);
+    }
+
+    const boxWalls = [wallMat, wallMat, stone, stone, wallMat, wallMat];
+
     // Stepped granite plinth
     const plinth = new THREE.Mesh(new THREE.BoxGeometry(36, 1.4, 56), stoneDark);
     plinth.position.set(0, 0.7, 0);
     plinth.receiveShadow = true;
     g.add(plinth);
 
-    // Main nave + lower side aisles
-    const nave = new THREE.Mesh(new THREE.BoxGeometry(15, 22, 46), wallMat);
+    // Main nave + lower side aisles (Gothic lancets on vertical walls only, plain stone caps)
+    const nave = new THREE.Mesh(new THREE.BoxGeometry(15, 22, 46), boxWalls);
     nave.position.set(0, 12, 0);
     nave.castShadow = true;
     g.add(nave);
 
     for (const sx of [-10.5, 10.5]) {
-        const aisle = new THREE.Mesh(new THREE.BoxGeometry(6.5, 12, 42), wallMat);
+        const aisle = new THREE.Mesh(new THREE.BoxGeometry(6.5, 12, 42), boxWalls);
         aisle.position.set(sx, 7, 1);
         aisle.castShadow = true;
         g.add(aisle);
     }
 
-    // Pitched diamond-tile nave roof (triangular prism via 3-sided cylinder)
-    const naveRoof = new THREE.Mesh(new THREE.CylinderGeometry(0, 10.5, 46, 3), roofMat);
-    naveRoof.rotation.x = Math.PI / 2;
-    naveRoof.rotation.y = Math.PI / 6;
-    naveRoof.scale.set(1.0, 1.0, 0.85);
-    naveRoof.position.set(0, 26.2, 0);
+    // Crisp pitched diamond-tile nave gable roof
+    const naveRoof = makeGableRoof(16.2, 9.5, 46.5);
+    naveRoof.position.set(0, 23, 0);
     g.add(naveRoof);
 
-    // Transept (cross arm) + pitched roof
-    const transept = new THREE.Mesh(new THREE.BoxGeometry(34, 21, 13), wallMat);
+    // Transept (cross arm) + crisp pitched gable roof
+    const transept = new THREE.Mesh(new THREE.BoxGeometry(34, 21, 13), boxWalls);
     transept.position.set(0, 11.5, -5);
     transept.castShadow = true;
     g.add(transept);
 
-    const trRoof = new THREE.Mesh(new THREE.CylinderGeometry(0, 9.2, 34, 3), roofMat);
-    trRoof.rotation.z = Math.PI / 2;
-    trRoof.rotation.x = Math.PI / 6;
-    trRoof.position.set(0, 25.0, -5);
+    const trRoof = makeGableRoof(14.2, 8.5, 34.6);
+    trRoof.rotation.y = Math.PI / 2;
+    trRoof.position.set(0, 22, -5);
     g.add(trRoof);
 
     // Semi-octagonal apse (choir) at north end
@@ -474,7 +484,7 @@ export function buildVotivkirche() {
 
     // Iconic Twin Openwork Neo-Gothic Spires (99m-proportioned twin towers)
     for (const dx of [-8.8, 8.8]) {
-        const tBase = new THREE.Mesh(new THREE.BoxGeometry(7.6, 26, 7.6), wallMat);
+        const tBase = new THREE.Mesh(new THREE.BoxGeometry(7.6, 26, 7.6), boxWalls);
         tBase.position.set(dx, 14, 20.2);
         tBase.castShadow = true;
 
