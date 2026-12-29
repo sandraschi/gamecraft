@@ -231,6 +231,8 @@ function buildCity(data) {
             emissive: '#f0a020',
             emissiveIntensity: 0.8,
             roughness: 0.35,
+            transparent: true,
+            opacity: 0.35,
         });
         const ring = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.65, 10, 28), beaconMat);
         ring.rotation.x = Math.PI / 2;
@@ -396,10 +398,10 @@ function stepOne(dt) {
     playerGroup.position.set(px, 0, pz);
     playerGroup.rotation.y = yaw;
 
-    const camBack = mode === 'tram' ? 28 : 34;
-    const camUp = mode === 'tram' ? 16 : 24;
+    const camBack = mode === 'tram' ? 42 : 58;
+    const camUp = mode === 'tram' ? 28 : 44;
     camera.position.set(px + Math.sin(yaw) * camBack, camUp, pz + Math.cos(yaw) * camBack);
-    camera.lookAt(px, 5, pz);
+    camera.lookAt(px, 6, pz);
 }
 
 // Input wiring
