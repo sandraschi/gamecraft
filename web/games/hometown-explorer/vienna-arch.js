@@ -657,38 +657,119 @@ export function buildRathaus() {
     return g;
 }
 
-// Austrian Parliament (Greek-Revival colonnade + triangular pediment + golden Pallas Athena)
+// Austrian Parliament (Theophil Hansen, 1883): Greek-Revival central temple portico with 8 columns,
+// triangular gable pediment, twin symmetrical carriage ramps, recessed side chamber wings with corner
+// temple pavilions, and the Pallas Athena fountain on Dr.-Karl-Renner-Ring.
 export function buildParlament() {
     const g = new THREE.Group();
-    const marble = new THREE.MeshStandardMaterial({ color: '#f2ede2', roughness: 0.68 });
-    const copper = new THREE.MeshStandardMaterial({ color: '#4d7f6a', roughness: 0.5 });
+    const marble = new THREE.MeshStandardMaterial({ color: '#f1ece0', roughness: 0.7 });
+    const marbleDark = new THREE.MeshStandardMaterial({ color: '#d8d0c0', roughness: 0.78 });
+    const copper = new THREE.MeshStandardMaterial({ color: '#4d7f6a', roughness: 0.48, metalness: 0.25 });
+    const bronze = new THREE.MeshStandardMaterial({ color: '#5c4b34', roughness: 0.45, metalness: 0.65 });
     const gold = new THREE.MeshStandardMaterial({ color: '#f2c85b', metalness: 0.65, roughness: 0.25 });
+    const winMat = new THREE.MeshStandardMaterial({ color: '#2b3948', roughness: 0.35 });
 
-    const base = new THREE.Mesh(new THREE.BoxGeometry(54, 18, 44), marble);
-    base.position.set(0, 9, 0);
-    base.castShadow = true;
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(50, 3, 40), copper);
-    roof.position.set(0, 19.5, 0);
-    g.add(base, roof);
-
-    // Portico columns + Greek pediment facing the Ringstrasse (+X)
-    for (let i = -3; i <= 3; i++) {
-        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 13, 10), marble);
-        col.position.set(28.5, 10.5, i * 3.6);
-        g.add(col);
+    // Helper: true triangular Greek pediment prism
+    function makeGreekPediment(spanZ, ridgeH, depthX, mat) {
+        const s = new THREE.Shape();
+        s.moveTo(-spanZ * 0.5, 0);
+        s.lineTo(spanZ * 0.5, 0);
+        s.lineTo(0, ridgeH);
+        s.closePath();
+        const geom = new THREE.ExtrudeGeometry(s, { depth: depthX, bevelEnabled: false });
+        geom.rotateY(Math.PI / 2);
+        geom.translate(-depthX * 0.5, 0, 0);
+        return new THREE.Mesh(geom, mat);
     }
-    const ped = new THREE.Mesh(new THREE.ConeGeometry(16, 7.5, 4), marble);
-    ped.rotation.y = Math.PI / 4;
-    ped.scale.set(0.35, 1, 1.0);
-    ped.position.set(28.5, 20.5, 0);
-    g.add(ped);
 
-    // Pallas Athena fountain out front
-    const fBase = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 5.0, 2.2, 12), marble);
-    fBase.position.set(38, 1.1, 0);
-    const athena = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.1, 8.5, 8), gold);
-    athena.position.set(38, 6.2, 0);
-    g.add(fBase, athena);
+    // 1. Stepped marble podium base (full Greek-Revival temple plinth)
+    const podium = new THREE.Mesh(new THREE.BoxGeometry(58, 4.2, 82), marbleDark);
+    podium.position.set(-4, 2.1, 0);
+    podium.receiveShadow = true;
+    g.add(podium);
+
+    // 2. Central Hall of Columns (Saeulenhalle) - recessed behind the grand 8-column portico
+    const hall = new THREE.Mesh(new THREE.BoxGeometry(34, 16, 28), marble);
+    hall.position.set(-2, 12.2, 0);
+    hall.castShadow = true;
+    g.add(hall);
+
+    const hallRoof = makeGreekPediment(29, 7.2, 36, copper);
+    hallRoof.position.set(-2, 20.2, 0);
+    g.add(hallRoof);
+
+    // Grand 8-column Corinthian portico facing the Ringstrasse (+X)
+    const entablature = new THREE.Mesh(new THREE.BoxGeometry(7, 2.6, 28), marble);
+    entablature.position.set(17.5, 19.0, 0);
+    g.add(entablature);
+
+    const frontPediment = makeGreekPediment(28.6, 6.8, 2.2, marble);
+    frontPediment.position.set(20.2, 20.2, 0);
+    g.add(frontPediment);
+
+    for (let i = 0; i < 8; i++) {
+        const cz = -12.25 + i * 3.5;
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 13.5, 12), marble);
+        col.position.set(19.5, 10.95, cz);
+        col.castShadow = true;
+        const cap = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.7, 1.7), marble);
+        cap.position.set(19.5, 17.8, cz);
+        g.add(col, cap);
+    }
+
+    // 3. Recessed side wings (Nationalrat & Bundesrat) + corner temple pavilions
+    for (const side of [-1, 1]) {
+        const wing = new THREE.Mesh(new THREE.BoxGeometry(38, 12.5, 22), marble);
+        wing.position.set(-8, 10.4, side * 24);
+        wing.castShadow = true;
+        const wingRoof = new THREE.Mesh(new THREE.BoxGeometry(36, 2.2, 20), copper);
+        wingRoof.position.set(-8, 17.8, side * 24);
+        g.add(wing, wingRoof);
+
+        // Tall recessed colonnade windows on wing front
+        for (let w = 0; w < 4; w++) {
+            const win = new THREE.Mesh(new THREE.BoxGeometry(0.4, 6.2, 2.4), winMat);
+            win.position.set(11.1, 11.2, side * (16 + w * 4.6));
+            g.add(win);
+        }
+
+        // Corner Greek temple pavilion at north/south ends with bronze quadriga
+        const pav = new THREE.Mesh(new THREE.BoxGeometry(22, 15.5, 16), marble);
+        pav.position.set(2, 11.9, side * 36);
+        pav.castShadow = true;
+        const pavPed = makeGreekPediment(16.6, 4.5, 22.5, marble);
+        pavPed.position.set(2, 19.6, side * 36);
+        const quadriga = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.2, 4.8), bronze);
+        quadriga.position.set(11.5, 25.0, side * 36);
+        g.add(pav, pavPed, quadriga);
+    }
+
+    // 4. Sweeping symmetrical carriage ramp (Auffahrtsrampe) climbing up to the portico
+    const rampDeck = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 44), marbleDark);
+    rampDeck.position.set(26, 2.1, 0);
+    g.add(rampDeck);
+    for (const side of [-1, 1]) {
+        const slope = new THREE.Mesh(new THREE.BoxGeometry(9.5, 3.6, 16), marbleDark);
+        slope.position.set(26, 1.4, side * 28);
+        slope.rotation.x = side * 0.22;
+        const tamer = new THREE.Mesh(new THREE.BoxGeometry(2.2, 3.6, 2.2), bronze);
+        tamer.position.set(30.5, 5.8, side * 14);
+        g.add(slope, tamer);
+    }
+
+    // 5. Pallas Athena Fountain (Athenebrunnen) in front on Dr.-Karl-Renner-Ring
+    const fPool = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.6, 1.2, 18), marbleDark);
+    fPool.position.set(42, 0.6, 0);
+    const fPed = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3.4, 5.2, 12), marble);
+    fPed.position.set(42, 3.8, 0);
+    const athena = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 1.1, 6.2, 10), gold);
+    athena.position.set(42, 9.4, 0);
+    const spear = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 9.0, 6), gold);
+    spear.position.set(42.8, 10.6, 0.9);
+    g.add(fPool, fPed, athena, spear);
+
+    // Align facing Dr.-Karl-Renner-Ring
+    g.rotation.y = 0.22;
     return g;
 }
 
