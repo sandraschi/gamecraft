@@ -1,9 +1,11 @@
 // Mochi Tower - Viscoelastic delayed-compression squishy stacking on the GameCraft clay track.
 import * as THREE from 'three';
 import { clay, claySet, eye, Clock, boil, squash } from 'claymation';
+import { setMuted, playPlop, playHarmonyChord, playSplatTopple } from '/clay/vendor/squishy-sfx.js';
 
 const params = new URLSearchParams(window.location.search);
 const VERIFY = params.get('verify') === '1';
+if (VERIFY) setMuted(true);
 
 const GOAL_STACK = 6;
 const TIP_LIMIT = 0.72;
@@ -157,11 +159,14 @@ function stepOne(dt) {
                 active = null;
                 leanX = computeTowerLean(stack.map((s) => s.x));
                 if (offset > 0.85 || Math.abs(leanX) > TIP_LIMIT) {
+                    playSplatTopple();
                     failed = 'tower-tipped';
                 } else {
+                    playPlop(stack.length);
                     if (stack.length === 2) recordCheckpoint('stack-2');
                     if (stack.length === 4) recordCheckpoint('stack-4');
                     if (stack.length >= GOAL_STACK) {
+                        playHarmonyChord(true);
                         won = true;
                         recordCheckpoint('win');
                         console.log('GameCraft:WIN mochi-tower');

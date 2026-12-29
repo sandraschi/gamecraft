@@ -1,9 +1,11 @@
 // Slow-Rise Harmony - Viscoelastic Japanese squishy timing puzzle on the GameCraft clay track.
 import * as THREE from 'three';
 import { clay, claySet, eye, Clock, boil, squash } from 'claymation';
+import { setMuted, playSquish, playRisePop, playHarmonyChord, playMissBoing } from '/clay/vendor/squishy-sfx.js';
 
 const params = new URLSearchParams(window.location.search);
 const VERIFY = params.get('verify') === '1';
+if (VERIFY) setMuted(true);
 
 const SQUISHY_SPECS = [
     { key: '1', name: 'Mochi Cat',      riseSec: 0.6, color: '#f7b2c4', x: -2.7, shape: 'mochi' },
@@ -125,6 +127,7 @@ function pressSquishy(idx) {
     sq.pressedInRound = true;
     sq.finishedAt = null;
     sq.ringMat.opacity = 0.15;
+    playSquish(idx);
 }
 
 function checkHarmony(activeList, finishTimes, windowSec) {
@@ -162,6 +165,7 @@ function stepOne(dt) {
             if (sq.compression === 0 && sq.pressedInRound && sq.finishedAt === null) {
                 sq.finishedAt = simTime;
                 sq.ringMat.opacity = 0.9;
+                playRisePop(i);
             }
         } else if (sq.ringMat.opacity > 0) {
             sq.ringMat.opacity = Math.max(0, sq.ringMat.opacity - dt * 0.6);
@@ -176,15 +180,18 @@ function stepOne(dt) {
         if (res.ok) {
             recordCheckpoint(round.name);
             if (roundIdx + 1 < ROUNDS.length) {
+                playHarmonyChord(false);
                 roundIdx += 1;
                 resetRoundVisuals();
             } else {
+                playHarmonyChord(true);
                 won = true;
                 recordCheckpoint('win');
                 console.log('GameCraft:WIN slow-rise-harmony');
             }
         } else {
             // Missed the harmony window - reset this round
+            playMissBoing();
             resetRoundVisuals();
         }
     }
