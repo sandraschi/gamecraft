@@ -1,6 +1,13 @@
 // Hometown Explorer: Vienna Alsergrund - Built from real cached OpenStreetMap data (ODbL).
 // Supports Walk, Bike, and animated Wiener Linien Tram ride modes + optional Clay miniature look.
 import * as THREE from 'three';
+import {
+    createBuildingMaterials,
+    VIENNA_UV_GENERATOR,
+    buildParkTree,
+    buildVotivkirche,
+    buildStrudlhofstiege,
+} from './vienna-arch.js';
 
 const params = new URLSearchParams(window.location.search);
 const VERIFY = params.get('verify') === '1';
@@ -37,19 +44,16 @@ sun.shadow.camera.top = 260;
 sun.shadow.camera.bottom = -260;
 scene.add(sun);
 
-// Ground plane
+// Ground plane (warm Viennese stone pavement)
 const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(1600, 1600),
-    new THREE.MeshStandardMaterial({ color: '#d7d1c5', roughness: 0.92 })
+    new THREE.MeshStandardMaterial({ color: '#cfc7b9', roughness: 0.94 })
 );
 ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Subtle Gruenderzeit Viennese facade palette
-const FACADE_COLORS = ['#efe4cf', '#e8d3b3', '#e2c4a8', '#d9ceb8', '#eadcc4', '#d8c3a5', '#e4d8c8'];
-const CLAY_COLORS = ['#e8b67c', '#d98b5f', '#e5cca0', '#c79c73', '#d6a56e', '#c97e5c', '#e0b88a'];
-
+const buildingMatSets = createBuildingMaterials();
 const buildingMeshes = [];
 const landmarkNodes = [];
 let tramPath = [];
@@ -155,13 +159,13 @@ function buildCity(data) {
         mesh.receiveShadow = true;
         scene.add(mesh);
 
-        // Scatter a few stylized park trees
+        // Scatter multi-canopy Viennese park trees
         const [cx, cz] = pk.p[0];
-        for (let t = 0; t < 4; t++) {
-            const crown = new THREE.Mesh(new THREE.ConeGeometry(3.2, 8.5, 7), treeMat);
-            crown.position.set(cx + (t - 1.5) * 9, 5.2, cz + ((t % 2) - 0.5) * 8);
-            crown.castShadow = true;
-            scene.add(crown);
+        for (let t = 0; t < 5; t++) {
+            const tree = buildParkTree();
+            tree.position.set(cx + (t - 2) * 11, 0, cz + ((t % 2) - 0.5) * 10);
+            tree.scale.setScalar(0.85 + (t % 3) * 0.18);
+            scene.add(tree);
         }
     }
 
@@ -201,7 +205,7 @@ function buildCity(data) {
     }
     tramPath = longestTram.length >= 2 ? longestTram : [[-240, 260], [-210, -240]];
 
-    // 4. Real OSM Buildings (extruded footprints)
+    // 4. Real OSM Buildings with procedural Viennese Gruenderzeit facades, beveled cornices & tiled roofs
     data.buildings.forEach((b, idx) => {
         if (b.p.length < 3) return;
         const shape = new THREE.Shape();
@@ -209,20 +213,47 @@ function buildCity(data) {
             if (i === 0) shape.moveTo(x, -z);
             else shape.lineTo(x, -z);
         });
-        const geom = new THREE.ExtrudeGeometry(shape, { depth: b.h, bevelEnabled: false });
+        const geom = new THREE.ExtrudeGeometry(shape, {
+            depth: b.h,
+            bevelEnabled: true,
+            bevelThickness: 0.45,
+            bevelSize: 0.28,
+            bevelSegments: 1,
+            UVGenerator: VIENNA_UV_GENERATOR,
+        });
         geom.rotateX(-Math.PI / 2);
-        const col = FACADE_COLORS[idx % FACADE_COLORS.length];
-        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.82 });
-        const mesh = new THREE.Mesh(geom, mat);
-        mesh.castShadow = idx % 3 === 0;
+
+        const matSet = buildingMatSets[idx % buildingMatSets.length];
+        // Material index 0 = top/bottom caps (tiled roof), index 1 = extruded side walls (facade)
+        const mesh = new THREE.Mesh(geom, [matSet.roofMat, matSet.wallMat]);
+        mesh.castShadow = idx % 2 === 0;
         mesh.receiveShadow = true;
-        mesh.userData.baseColor = col;
-        mesh.userData.clayColor = CLAY_COLORS[idx % CLAY_COLORS.length];
+        mesh.userData.matSet = matSet;
         scene.add(mesh);
         buildingMeshes.push(mesh);
+
+        // Add subtle pitched Mansard roof cap only on compact/near-rectangular buildings
+        const box = new THREE.Box3().setFromObject(mesh);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+        const minSide = Math.min(size.x, size.z);
+        const maxSide = Math.max(size.x, size.z);
+        if (minSide > 8 && maxSide < 34 && maxSide / minSide < 1.8) {
+            const roofH = Math.min(4.2, Math.max(1.8, minSide * 0.2));
+            const roofMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(minSide * 0.26, minSide * 0.44, roofH, 4),
+                matSet.roofMat
+            );
+            roofMesh.rotation.y = Math.PI / 4;
+            roofMesh.scale.set(size.x / minSide, 1, size.z / minSide);
+            roofMesh.position.set(center.x, b.h + roofH * 0.45, center.z);
+            scene.add(roofMesh);
+        }
     });
 
-    // 5. Real Alsergrund Landmarks with beacons + Votivkirche twin spires
+    // 5. Real Alsergrund Landmarks with architectural hero models + translucent beacons
     for (const lm of data.landmarks) {
         const [x, z] = lm.pos;
         const g = new THREE.Group();
@@ -232,22 +263,19 @@ function buildCity(data) {
             emissiveIntensity: 0.8,
             roughness: 0.35,
             transparent: true,
-            opacity: 0.35,
+            opacity: 0.32,
         });
         const ring = new THREE.Mesh(new THREE.TorusGeometry(6.5, 0.65, 10, 28), beaconMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.y = 0.8;
-        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 1.4, 24, 10), beaconMat);
-        spire.position.y = 12;
+        const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.2, 22, 10), beaconMat);
+        spire.position.y = 11;
         g.add(ring, spire);
 
         if (lm.id === 'votivkirche') {
-            const towerMat = new THREE.MeshStandardMaterial({ color: '#ede6d6', roughness: 0.7 });
-            for (const dx of [-7, 7]) {
-                const t = new THREE.Mesh(new THREE.ConeGeometry(3.2, 46, 8), towerMat);
-                t.position.set(dx, 28, 0);
-                g.add(t);
-            }
+            g.add(buildVotivkirche());
+        } else if (lm.id === 'strudlhofstiege') {
+            g.add(buildStrudlhofstiege());
         }
         g.position.set(x, 0, z);
         scene.add(g);
@@ -301,8 +329,8 @@ function toggleClayLook() {
     scene.background.set(clayLook ? '#e8d8c2' : '#c8dff0');
     scene.fog.color.set(clayLook ? '#e8d8c2' : '#c8dff0');
     for (const b of buildingMeshes) {
-        b.material.color.set(clayLook ? b.userData.clayColor : b.userData.baseColor);
-        b.material.roughness = clayLook ? 0.96 : 0.82;
+        const ms = b.userData.matSet;
+        b.material = clayLook ? [ms.roofMat, ms.clayMat] : [ms.roofMat, ms.wallMat];
     }
 }
 
