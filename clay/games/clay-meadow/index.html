@@ -26,21 +26,69 @@
             position: fixed;
             top: 14px;
             left: 14px;
-            background: rgba(28, 22, 17, 0.82);
-            border: 1px solid rgba(240, 190, 89, 0.35);
-            border-radius: 10px;
+            background: rgba(28, 22, 17, 0.86);
+            border: 1px solid rgba(240, 190, 89, 0.4);
+            border-radius: 12px;
             padding: 10px 14px;
-            pointer-events: none;
+            min-width: 320px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         }
-        .hud h1 { margin: 0 0 4px; font-size: 1.05rem; color: #f0be59; }
-        .hud p { margin: 0; font-size: 0.82rem; color: #d5c7b5; }
+        .hud-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 6px;
+        }
+        .hud h1 { margin: 0; font-size: 1.05rem; color: #f0be59; }
+        .stats {
+            display: flex;
+            gap: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .stat-hearts { color: #ff7b6b; }
+        .stat-timer { color: #ffd27d; }
+        .stat-lanterns { color: #a8e07c; }
+        .hud p { margin: 0; font-size: 0.78rem; color: #d5c7b5; }
+        .lvl-bar {
+            display: flex;
+            gap: 4px;
+        }
+        .lvl-btn {
+            background: rgba(240, 190, 89, 0.14);
+            border: 1px solid rgba(240, 190, 89, 0.35);
+            color: #f8f0e4;
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+        .lvl-btn.active {
+            background: #f0be59;
+            color: #221b15;
+            font-weight: 700;
+        }
     </style>
 </head>
 <body>
     <canvas id="c"></canvas>
     <div class="hud">
-        <h1>Clay Meadow</h1>
-        <p id="status">WASD / Arrows to hop across stepping stones. Light all 3 terracotta lanterns (0/3).</p>
+        <div class="hud-top">
+            <h1 id="title">Clay Meadow - Lv 1</h1>
+            <div class="lvl-bar">
+                <button class="lvl-btn active" data-lvl="0">1</button>
+                <button class="lvl-btn" data-lvl="1">2</button>
+                <button class="lvl-btn" data-lvl="2">3</button>
+            </div>
+        </div>
+        <div class="stats">
+            <span class="stat-lanterns" id="stat-lanterns">Lanterns 0/3</span>
+            <span class="stat-hearts" id="stat-hearts">HP 3/3</span>
+            <span class="stat-timer" id="stat-timer">24.0s</span>
+        </div>
+        <p id="status">WASD / Arrows or Click to move - Space to Hop gaps - R to Retry</p>
     </div>
     <script type="module" src="main.js"></script>
 </body>

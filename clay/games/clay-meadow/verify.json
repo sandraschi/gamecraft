@@ -2,65 +2,74 @@
   "slug": "clay-meadow",
   "title": "Clay Meadow",
   "engine": "claymation",
-  "date": "2026-12-29T17:22:48.579Z",
-  "boot_ms": 3058,
+  "date": "2026-12-29T17:26:05.229Z",
+  "boot_ms": 1323,
   "self_test": {
     "pass": true,
     "checks": [
+      {
+        "name": "three-levels-configured",
+        "ok": true
+      },
       {
         "name": "start-on-stone",
         "ok": true
       },
       {
-        "name": "water-blocks-movement",
+        "name": "water-is-hazard",
         "ok": true
       },
       {
-        "name": "three-lanterns-present",
+        "name": "beetles-and-ferry-present",
         "ok": true
       }
     ],
-    "summary": "3/3 clay-meadow checks passed"
+    "summary": "4/4 clay-meadow checks passed"
   },
-  "steps": 149,
+  "steps": 151,
   "sim_seconds": 2.5,
   "checkpoints": [
     {
       "name": "start",
+      "level": 1,
       "step": 0,
       "lit": 0
     },
     {
-      "name": "lantern-1",
+      "name": "lv1-lantern-1",
+      "level": 1,
       "step": 36,
       "lit": 1
     },
     {
-      "name": "lantern-2",
-      "step": 84,
+      "name": "lv1-lantern-2",
+      "level": 1,
+      "step": 79,
       "lit": 2
     },
     {
-      "name": "lantern-3",
-      "step": 149,
+      "name": "lv1-lantern-3",
+      "level": 1,
+      "step": 151,
       "lit": 3
     },
     {
       "name": "win",
-      "step": 149,
+      "level": 1,
+      "step": 151,
       "lit": 3
     }
   ],
   "shots": [
     "shots/01-start.png",
-    "shots/02-lantern-1.png",
-    "shots/03-lantern-2.png",
-    "shots/04-lantern-3.png",
+    "shots/02-lv1-lantern-1.png",
+    "shots/03-lv1-lantern-2.png",
+    "shots/04-lv1-lantern-3.png",
     "shots/05-win.png"
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 5228,
+  "wall_ms": 3720,
   "console_errors": [],
   "console_warnings": [],
   "markers": [
