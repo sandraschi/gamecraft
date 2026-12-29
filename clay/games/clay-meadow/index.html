@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clay Meadow - GameCraft Claymation</title>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/vendor/three/three.module.js",
+            "claymation": "/clay/vendor/claymation/claykit.js"
+        }
+    }
+    </script>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #221b15;
+            font-family: "Segoe UI", system-ui, sans-serif;
+            color: #f8f0e4;
+        }
+        canvas { display: block; width: 100vw; height: 100vh; }
+        .hud {
+            position: fixed;
+            top: 14px;
+            left: 14px;
+            background: rgba(28, 22, 17, 0.82);
+            border: 1px solid rgba(240, 190, 89, 0.35);
+            border-radius: 10px;
+            padding: 10px 14px;
+            pointer-events: none;
+        }
+        .hud h1 { margin: 0 0 4px; font-size: 1.05rem; color: #f0be59; }
+        .hud p { margin: 0; font-size: 0.82rem; color: #d5c7b5; }
+    </style>
+</head>
+<body>
+    <canvas id="c"></canvas>
+    <div class="hud">
+        <h1>Clay Meadow</h1>
+        <p id="status">WASD / Arrows to hop across stepping stones. Light all 3 terracotta lanterns (0/3).</p>
+    </div>
+    <script type="module" src="main.js"></script>
+</body>
+</html>

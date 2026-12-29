@@ -1,0 +1,11 @@
+{
+  "slug": "clay-meadow",
+  "title": "Clay Meadow",
+  "group": "Claymation",
+  "engine": "claymation",
+  "tagline": "Guide a sculpted clay fox across pond stepping stones to light three terracotta lanterns at dusk.",
+  "win_marker": "GameCraft:WIN clay-meadow",
+  "thumb_checkpoint": "lantern-2",
+  "step_budget": 1800,
+  "author": "gamecraft claymation track 2026-12-29"
+}
