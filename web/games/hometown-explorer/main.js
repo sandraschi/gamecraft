@@ -12,6 +12,8 @@ import {
     buildRathaus,
     buildParlament,
     buildMuseumsQuartier,
+    buildFriedensbruecke,
+    buildPedestrian,
     buildStrudlhofstiege,
 } from './vienna-arch.js';
 
@@ -67,6 +69,9 @@ const parkMeshes = [];
 const streetLabelsGroup = new THREE.Group();
 scene.add(streetLabelsGroup);
 const landmarkNodes = [];
+const pedestrians = [];
+let addressPin = null;
+let addrIndex = []; // { norm, label, pos }
 let tramPath = [];
 let osmData = null;
 
@@ -441,6 +446,8 @@ function buildCity(data) {
             g.add(buildParlament());
         } else if (lm.id === 'museumsquartier') {
             g.add(buildMuseumsQuartier());
+        } else if (lm.id === 'friedensbruecke') {
+            g.add(buildFriedensbruecke());
         } else if (lm.id === 'strudlhofstiege') {
             g.add(buildStrudlhofstiege());
         }
@@ -448,6 +455,30 @@ function buildCity(data) {
         scene.add(g);
         landmarkNodes.push({ ...lm, x, z, group: g, beaconMat });
     }
+
+    // 6. Build normalized offline address index (6,000+ real Vienna addresses)
+    const normStr = (s) => s.toLowerCase()
+        .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+    addrIndex = Object.entries(data.addresses || {}).map(([label, pos]) => ({
+        norm: normStr(label),
+        label,
+        pos,
+    }));
+
+    // 7. Strolling stylized Viennese pedestrians along landmarks & promenades
+    const coatPalette = ['#364958', '#8c3b3b', '#4d6b53', '#7a5c42', '#4c465e', '#b57b42'];
+    const strollSpots = data.landmarks.slice(0, 8);
+    strollSpots.forEach((lm, idx) => {
+        for (let k = 0; k < 4; k++) {
+            const ped = buildPedestrian(coatPalette[(idx * 4 + k) % coatPalette.length]);
+            const ang = (k / 4) * Math.PI * 2;
+            const rad = 18 + (k % 2) * 10;
+            ped.position.set(lm.pos[0] + Math.cos(ang) * rad, 0, lm.pos[1] + Math.sin(ang) * rad);
+            scene.add(ped);
+            pedestrians.push({ mesh: ped, cx: lm.pos[0], cz: lm.pos[1], rad, ang, speed: 0.14 + (k % 3) * 0.05 });
+        }
+    });
 
     // Start at Stephansplatz facing Stephansdom (click any landmark to warp/walk across Vienna!)
     const startLm = data.landmarks[0];
@@ -507,6 +538,43 @@ function toggleFpv() {
         panX = 0;
         panZ = 0;
     }
+}
+
+function goToAddress(rawQuery) {
+    const q = rawQuery.trim().toLowerCase()
+        .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+        .replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!q) return;
+    let match = addrIndex.find((a) => a.norm === q)
+        || addrIndex.find((a) => a.norm.startsWith(q))
+        || addrIndex.find((a) => a.norm.includes(q));
+    if (!match) {
+        statusEl.textContent = `Address "${rawQuery}" not in map bounds (try e.g. Stroheckgasse 4, Berggasse 19).`;
+        return;
+    }
+    const [ax, az] = match.pos;
+    if (!addressPin) {
+        const g = new THREE.Group();
+        const pinMat = new THREE.MeshStandardMaterial({ color: '#ff5a4d', emissive: '#ff3b2f', emissiveIntensity: 0.9 });
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 18, 8), pinMat);
+        pole.position.y = 9;
+        const head = new THREE.Mesh(new THREE.SphereGeometry(2.2, 12, 10), pinMat);
+        head.position.y = 19.5;
+        g.add(pole, head);
+        scene.add(g);
+        addressPin = g;
+    }
+    addressPin.position.set(ax, 0, az);
+    waypointTarget = null;
+    if (mode === 'tram') setMode('walk');
+    px = ax + 8;
+    pz = az + 14;
+    yaw = Math.atan2(ax - px, az - pz);
+    panX = 0;
+    panZ = 0;
+    updateGpsReadout();
+    statusEl.textContent = `Arrived at ${match.label}!`;
+    descEl.textContent = 'Press G for Street View (with Google Street View link) or V for FPV.';
 }
 
 function toggleStreetView() {
@@ -696,6 +764,15 @@ function stepOne(dt) {
         }
     }
 
+    // Animate strolling Viennese pedestrians
+    for (const p of pedestrians) {
+        p.ang += p.speed * dt;
+        const nx = p.cx + Math.cos(p.ang) * p.rad;
+        const nz = p.cz + Math.sin(p.ang) * p.rad;
+        p.mesh.position.set(nx, Math.abs(Math.sin(p.ang * 14)) * 0.12, nz);
+        p.mesh.rotation.y = -p.ang;
+    }
+
     // Update snowfall drift & nighttime follow light
     nightFollowLight.position.set(px, 14, pz);
     if (winterMode) {
@@ -795,6 +872,10 @@ canvas.addEventListener('wheel', (e) => {
 
 // Input wiring
 window.addEventListener('keydown', (e) => {
+    if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.code === 'Enter') goToAddress(document.getElementById('addrInput').value);
+        return;
+    }
     keys.add(e.code);
     if (e.code === 'KeyV') toggleFpv();
     if (e.code === 'KeyG') toggleStreetView();
@@ -814,6 +895,9 @@ document.getElementById('btnStreetView').addEventListener('click', toggleStreetV
 document.getElementById('btnLabels').addEventListener('click', toggleStreetLabels);
 document.getElementById('btnWinter').addEventListener('click', toggleWinter);
 document.getElementById('btnResetCam').addEventListener('click', resetCamera);
+document.getElementById('btnAddrGo').addEventListener('click', () => {
+    goToAddress(document.getElementById('addrInput').value);
+});
 document.getElementById('timeSlider').addEventListener('input', (e) => {
     timeOfDay = parseFloat(e.target.value);
     applyEnvironmentStyle();
@@ -865,7 +949,8 @@ window.__gamecraft = {
         const checks = [
             { name: 'osm-buildings-loaded', ok: Boolean(osmData && osmData.buildings.length >= 200) },
             { name: 'osm-tram-tracks-loaded', ok: Boolean(osmData && osmData.trams.length >= 10) },
-            { name: 'eleven-vienna-landmarks', ok: landmarkNodes.length === 11 },
+            { name: 'twelve-vienna-landmarks', ok: landmarkNodes.length === 12 },
+            { name: 'stroheckgasse-4-address-indexed', ok: addrIndex.some((a) => a.norm === 'stroheckgasse 4') },
         ];
         return {
             pass: checks.every((c) => c.ok),

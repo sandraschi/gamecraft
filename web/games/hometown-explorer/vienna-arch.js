@@ -733,6 +733,55 @@ export function buildMuseumsQuartier() {
     return g;
 }
 
+// Friedensbruecke: iconic Donaukanal bridge with stone abutments, Viennese green iron railings & bridge lamps
+export function buildFriedensbruecke() {
+    const g = new THREE.Group();
+    const stone = new THREE.MeshStandardMaterial({ color: '#c8bfb0', roughness: 0.85 });
+    const deckMat = new THREE.MeshStandardMaterial({ color: '#5c5a57', roughness: 0.9 });
+    const iron = new THREE.MeshStandardMaterial({ color: '#2b5946', roughness: 0.45, metalness: 0.4 });
+    const lamp = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffd266', emissiveIntensity: 1.4 });
+
+    const deck = new THREE.Mesh(new THREE.BoxGeometry(56, 1.1, 18), deckMat);
+    deck.position.set(0, 1.6, 0);
+    deck.receiveShadow = true;
+    g.add(deck);
+
+    for (const sx of [-27, 27]) {
+        const pier = new THREE.Mesh(new THREE.BoxGeometry(6, 3.6, 20), stone);
+        pier.position.set(sx, 1.8, 0);
+        g.add(pier);
+    }
+    for (const sz of [-8.8, 8.8]) {
+        const girder = new THREE.Mesh(new THREE.BoxGeometry(56, 1.35, 0.5), iron);
+        girder.position.set(0, 2.75, sz);
+        g.add(girder);
+        for (const lx of [-20, 0, 20]) {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 3.2, 6), iron);
+            post.position.set(lx, 4.4, sz);
+            const globe = new THREE.Mesh(new THREE.SphereGeometry(0.36, 8, 8), lamp);
+            globe.position.set(lx, 6.2, sz);
+            g.add(post, globe);
+        }
+    }
+    // Slight rotation to align cleanly across the Donaukanal at Friedensbruecke
+    g.rotation.y = 0.28;
+    return g;
+}
+
+// Clean faceless architectural-model / Magritte-style Viennese pedestrian (zero blurry blobs!)
+export function buildPedestrian(coatColor) {
+    const g = new THREE.Group();
+    const coat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.78 });
+    const headMat = new THREE.MeshStandardMaterial({ color: '#efe0ce', roughness: 0.62 });
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.9, 4, 8), coat);
+    body.position.y = 0.92;
+    body.castShadow = true;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), headMat);
+    head.position.y = 1.82;
+    g.add(body, head);
+    return g;
+}
+
 export function buildStrudlhofstiege() {
     const g = new THREE.Group();
     const stone = new THREE.MeshStandardMaterial({ color: '#d8ceb8', roughness: 0.85 });

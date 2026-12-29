@@ -1,8 +1,8 @@
 {
   "slug": "hometown-explorer",
   "title": "Hometown Explorer: Vienna Center & Alsergrund",
-  "date": "2026-12-29T19:52:08.039Z",
-  "boot_ms": 2517,
+  "date": "2026-12-29T20:05:45.436Z",
+  "boot_ms": 2772,
   "self_test": {
     "pass": true,
     "checks": [
@@ -15,14 +15,18 @@
         "ok": true
       },
       {
-        "name": "eleven-vienna-landmarks",
+        "name": "twelve-vienna-landmarks",
+        "ok": true
+      },
+      {
+        "name": "stroheckgasse-4-address-indexed",
         "ok": true
       }
     ],
-    "summary": "3/3 hometown-explorer checks passed"
+    "summary": "4/4 hometown-explorer checks passed"
   },
-  "steps": 1154,
-  "sim_seconds": 19.2,
+  "steps": 1200,
+  "sim_seconds": 20,
   "checkpoints": [
     {
       "name": "start",
@@ -80,14 +84,19 @@
       "visited": 10
     },
     {
-      "name": "donaukanal",
-      "step": 1154,
+      "name": "friedensbruecke",
+      "step": 922,
       "visited": 11
     },
     {
+      "name": "donaukanal",
+      "step": 1200,
+      "visited": 12
+    },
+    {
       "name": "win",
-      "step": 1154,
-      "visited": 11
+      "step": 1200,
+      "visited": 12
     }
   ],
   "shots": [
@@ -102,12 +111,13 @@
     "shots/09-berggasse19.png",
     "shots/10-strudlhofstiege.png",
     "shots/11-julius-tandler-platz.png",
-    "shots/12-donaukanal.png",
-    "shots/13-win.png"
+    "shots/12-friedensbruecke.png",
+    "shots/13-donaukanal.png",
+    "shots/14-win.png"
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 6875,
+  "wall_ms": 7992,
   "console_errors": [],
   "console_warnings": [
     "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."

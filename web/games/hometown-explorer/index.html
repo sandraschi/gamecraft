@@ -93,6 +93,10 @@
             <button class="mode-btn" id="btnWinter">Winter: OFF</button>
             <button class="mode-btn" id="btnResetCam">Reset Cam</button>
         </div>
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+            <input id="addrInput" type="text" placeholder="Address (e.g. Stroheckgasse 4)" style="flex:1;background:rgba(255,255,255,0.08);border:1px solid rgba(240,190,89,0.4);border-radius:7px;padding:4px 8px;color:#f6f0e6;font-size:0.78rem;outline:none;">
+            <button class="mode-btn" id="btnAddrGo">Go</button>
+        </div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:0.78rem;color:#e5dac8;">
             <label for="timeSlider">Time:</label>
             <input id="timeSlider" type="range" min="0" max="24" step="0.25" value="15.5" style="flex:1;accent-color:#f0be59;cursor:pointer;">
@@ -106,7 +110,7 @@
         <p id="desc" class="desc">WASD/Arrows move - Drag orbit/look, Shift+Drag pan, Scroll zoom, V FPV, G Street View, L streets, N snow, R reset.</p>
     </div>
     <div class="landmarks">
-        <h2>Vienna Landmarks (<span id="lmCount">0/11</span>)</h2>
+        <h2>Vienna Landmarks (<span id="lmCount">0/12</span>)</h2>
         <div id="lmList"></div>
     </div>
     <script type="module" src="main.js"></script>
