@@ -1,6 +1,7 @@
 // Hometown Explorer: Vienna Alsergrund - Built from real cached OpenStreetMap data (ODbL).
-// Supports Walk, Bike, and animated Wiener Linien Tram ride modes + optional Clay miniature look.
+// Supports Walk, Bike, and animated Wiener Linien Tram ride modes + true 12fps Claymation diorama mode.
 import * as THREE from 'three';
+import { clay, Clock, boil, squash } from 'claymation';
 import {
     createBuildingMaterials,
     VIENNA_UV_GENERATOR,
@@ -55,22 +56,26 @@ scene.add(ground);
 
 const buildingMatSets = createBuildingMaterials();
 const buildingMeshes = [];
+const roofCaps = [];
 const landmarkNodes = [];
 let tramPath = [];
 let osmData = null;
 
+// Real clay materials for ground, tram, and avatar in Clay Look mode
+const groundStdMat = ground.material;
+const groundClayMat = clay('#d8c4a6', { detail: 0.9, prints: 0.75, boil: 0.04, scale: 0.05 });
+const tramRedStd = new THREE.MeshStandardMaterial({ color: '#c82828', roughness: 0.45 });
+const tramRedClay = clay('#c8342b', { detail: 1.0, prints: 0.85, boil: 0.06, shine: 0.3, scale: 0.35 });
+const tramWhiteStd = new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.5 });
+const tramWhiteClay = clay('#f4ead8', { detail: 0.95, prints: 0.8, boil: 0.05, shine: 0.25, scale: 0.35 });
+const clayClock = new Clock({ fps: 12 });
+
 // Red-and-white Wiener Linien Tram
 const tramGroup = new THREE.Group();
-const tramBody = new THREE.Mesh(
-    new THREE.BoxGeometry(2.6, 3.1, 14.5),
-    new THREE.MeshStandardMaterial({ color: '#c82828', roughness: 0.45 })
-);
+const tramBody = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.1, 14.5), tramRedStd);
 tramBody.position.y = 1.9;
 tramBody.castShadow = true;
-const tramStripe = new THREE.Mesh(
-    new THREE.BoxGeometry(2.66, 0.72, 14.56),
-    new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.5 })
-);
+const tramStripe = new THREE.Mesh(new THREE.BoxGeometry(2.66, 0.72, 14.56), tramWhiteStd);
 tramStripe.position.y = 2.55;
 const tramRoof = new THREE.Mesh(
     new THREE.BoxGeometry(2.3, 0.35, 13.6),
@@ -249,7 +254,9 @@ function buildCity(data) {
             roofMesh.rotation.y = Math.PI / 4;
             roofMesh.scale.set(size.x / minSide, 1, size.z / minSide);
             roofMesh.position.set(center.x, b.h + roofH * 0.45, center.z);
+            roofMesh.userData.matSet = matSet;
             scene.add(roofMesh);
+            roofCaps.push(roofMesh);
         }
     });
 
@@ -324,13 +331,21 @@ function setMode(nextMode) {
 
 function toggleClayLook() {
     clayLook = !clayLook;
-    document.getElementById('btnClay').textContent = `Clay Look: ${clayLook ? 'ON' : 'OFF'}`;
+    document.getElementById('btnClay').textContent = `Clay Look: ${clayLook ? 'ON (12fps)' : 'OFF'}`;
     document.getElementById('btnClay').classList.toggle('active', clayLook);
-    scene.background.set(clayLook ? '#e8d8c2' : '#c8dff0');
-    scene.fog.color.set(clayLook ? '#e8d8c2' : '#c8dff0');
+    scene.background.set(clayLook ? '#f0dec6' : '#c8dff0');
+    scene.fog.color.set(clayLook ? '#f0dec6' : '#c8dff0');
+    renderer.toneMappingExposure = clayLook ? 1.16 : 1.08;
+    ground.material = clayLook ? groundClayMat : groundStdMat;
+    tramBody.material = clayLook ? tramRedClay : tramRedStd;
+    tramStripe.material = clayLook ? tramWhiteClay : tramWhiteStd;
     for (const b of buildingMeshes) {
         const ms = b.userData.matSet;
-        b.material = clayLook ? [ms.roofMat, ms.clayMat] : [ms.roofMat, ms.wallMat];
+        b.material = clayLook ? [ms.clayRoofMat, ms.clayWallMat] : [ms.roofMat, ms.wallMat];
+    }
+    for (const rc of roofCaps) {
+        const ms = rc.userData.matSet;
+        rc.material = clayLook ? ms.clayRoofMat : ms.roofMat;
     }
 }
 
@@ -421,10 +436,24 @@ function stepOne(dt) {
         }
     }
 
-    // Update avatar + chase camera
+    // Update avatar + chase camera (+ 12fps stop-motion clay boil & squash when Clay Look is ON)
     playerGroup.visible = mode !== 'tram';
     playerGroup.position.set(px, 0, pz);
     playerGroup.rotation.y = yaw;
+
+    if (clayLook) {
+        if (clayClock.tick(dt)) {
+            boil(clayClock.frame);
+        }
+        const bob = Math.sin(steps * 0.22) * 0.08;
+        playerGroup.scale.setScalar(1.0);
+        squash(playerGroup, 1.0 + bob);
+        tramGroup.scale.setScalar(1.0);
+        squash(tramGroup, 1.0 + Math.sin(steps * 0.16) * 0.04);
+    } else {
+        playerGroup.scale.setScalar(1.0);
+        tramGroup.scale.setScalar(1.0);
+    }
 
     const camBack = mode === 'tram' ? 42 : 58;
     const camUp = mode === 'tram' ? 28 : 44;

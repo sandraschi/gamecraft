@@ -1,5 +1,6 @@
-// Procedural Viennese Gruenderzeit architecture textures, pitched roofs, and Alsergrund landmarks.
+// Procedural Viennese Gruenderzeit architecture textures, pitched roofs, claymation materials, and Alsergrund landmarks.
 import * as THREE from 'three';
+import { clay } from 'claymation';
 
 const FACADE_PALETTES = [
     { wall: '#f2e3b6', trim: '#faf5e6', base: '#cfc4b2', roof: '#8f4634', shutter: '#4f6d54', shop: '#3d2c22' }, // Schoenbrunn Yellow
@@ -219,13 +220,27 @@ export function createBuildingMaterials() {
             roughness: 0.85,
             metalness: 0.08,
         });
-        const clayMat = new THREE.MeshStandardMaterial({
-            color: pal.wall,
-            bumpMap: bump,
-            bumpScale: 0.45,
-            roughness: 0.96,
+        // Authentic claymation plasticine materials with thumbprints + 12fps vertex boil
+        const clayWallMat = clay('#ffffff', {
+            detail: 1.0,
+            prints: 0.85,
+            boil: 0.12,
+            shine: 0.28,
+            scale: 0.18,
+            offset: idx * 3.7,
         });
-        return { wallMat, roofMat, clayMat, pal };
+        clayWallMat.map = map;
+        clayWallMat.needsUpdate = true;
+
+        const clayRoofMat = clay(pal.roof, {
+            detail: 1.0,
+            prints: 0.85,
+            boil: 0.1,
+            shine: 0.24,
+            scale: 0.18,
+            offset: idx * 5.3,
+        });
+        return { wallMat, roofMat, clayWallMat, clayRoofMat, pal };
     });
 }
 
