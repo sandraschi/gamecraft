@@ -90,10 +90,17 @@
             <button class="mode-btn" data-mode="tram">Ride Tram</button>
             <button class="mode-btn" id="btnClay">Clay Look: OFF</button>
             <button class="mode-btn" id="btnFpv">FPV: OFF</button>
+            <button class="mode-btn active" id="btnLabels">Streets: ON</button>
+            <button class="mode-btn" id="btnWinter">Winter: OFF</button>
             <button class="mode-btn" id="btnResetCam">Reset Cam</button>
         </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:0.78rem;color:#e5dac8;">
+            <label for="timeSlider">Time:</label>
+            <input id="timeSlider" type="range" min="0" max="24" step="0.25" value="15.5" style="flex:1;accent-color:#f0be59;cursor:pointer;">
+            <span id="timeVal" style="min-width:42px;text-align:right;font-weight:700;color:#f0be59;">15:30</span>
+        </div>
         <div id="status" class="status">Loading OpenStreetMap Alsergrund...</div>
-        <p id="desc" class="desc">WASD/Arrows move - Drag orbit/look, Shift+Drag pan, Scroll zoom, V toggle FPV, C clay look, R reset cam.</p>
+        <p id="desc" class="desc">WASD/Arrows move - Drag orbit/look, Shift+Drag pan, Scroll zoom, V FPV, L streets, N snow, C clay, R reset.</p>
     </div>
     <div class="landmarks">
         <h2>Alsergrund Landmarks (<span id="lmCount">0/5</span>)</h2>

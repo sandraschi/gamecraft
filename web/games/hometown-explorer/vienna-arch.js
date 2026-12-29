@@ -271,26 +271,98 @@ export const VIENNA_UV_GENERATOR = {
     },
 };
 
-// Detailed multi-canopy Viennese park tree
-export function buildParkTree() {
+// Detailed multi-branch Viennese linden/chestnut tree (returns foliage meshes for winter snow toggle)
+export function buildParkTree(foliageMeshes = null) {
     const g = new THREE.Group();
-    const trunk = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.35, 0.55, 3.6, 7),
-        new THREE.MeshStandardMaterial({ color: '#5c4332', roughness: 0.92 })
-    );
-    trunk.position.y = 1.8;
+    const bark = new THREE.MeshStandardMaterial({ color: '#543c2c', roughness: 0.94 });
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.56, 4.2, 8), bark);
+    trunk.position.y = 2.1;
     trunk.castShadow = true;
-    const leafMat = new THREE.MeshStandardMaterial({ color: '#477a3f', roughness: 0.88 });
-    const leafLight = new THREE.MeshStandardMaterial({ color: '#5c944c', roughness: 0.86 });
-    const c1 = new THREE.Mesh(new THREE.IcosahedronGeometry(2.6, 1), leafMat);
-    c1.position.set(0, 4.8, 0);
-    c1.castShadow = true;
-    const c2 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.9, 1), leafLight);
-    c2.position.set(1.3, 5.6, 0.6);
-    const c3 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.7, 1), leafMat);
-    c3.position.set(-1.2, 5.2, -0.7);
-    g.add(trunk, c1, c2, c3);
+    g.add(trunk);
+
+    // 3 angled boughs for a realistic silhouette
+    for (let b = 0; b < 3; b++) {
+        const ang = (b * Math.PI * 2) / 3 + 0.4;
+        const bough = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.24, 2.8, 6), bark);
+        bough.position.set(Math.cos(ang) * 0.8, 4.1, Math.sin(ang) * 0.8);
+        bough.rotation.z = -Math.cos(ang) * 0.55;
+        bough.rotation.x = Math.sin(ang) * 0.55;
+        g.add(bough);
+    }
+
+    const greens = ['#3f6e38', '#4f8543', '#61964f'];
+    const clusters = [
+        [0, 6.2, 0, 2.5],
+        [1.6, 5.5, 0.9, 1.9],
+        [-1.5, 5.7, 0.8, 2.0],
+        [0.4, 5.4, -1.6, 1.9],
+        [-1.1, 6.8, -0.7, 1.65],
+        [1.0, 6.9, 0.3, 1.55],
+    ];
+    clusters.forEach(([x, y, z, r], i) => {
+        const col = greens[i % greens.length];
+        const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.88 });
+        const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), mat);
+        puff.position.set(x, y, z);
+        puff.scale.set(1.08, 0.86, 1.05);
+        puff.castShadow = i < 2;
+        puff.userData.summerColor = col;
+        puff.userData.winterColor = i % 2 === 0 ? '#dbe6ef' : '#9fb3a8';
+        g.add(puff);
+        if (foliageMeshes) foliageMeshes.push(puff);
+    });
     return g;
+}
+
+// Ornate Viennese street lamp (dark green cast-iron post + glowing amber globe + warm ground pool)
+export function buildStreetLamp(lampBulbMat, haloMat) {
+    const g = new THREE.Group();
+    const poleMat = new THREE.MeshStandardMaterial({ color: '#263830', roughness: 0.55, metalness: 0.45 });
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.36, 1.1, 8), poleMat);
+    base.position.y = 0.55;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 4.8, 8), poleMat);
+    post.position.y = 3.4;
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.4, 8), poleMat);
+    cap.position.y = 6.25;
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), lampBulbMat);
+    bulb.position.y = 5.85;
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(5.8, 16), haloMat);
+    halo.rotation.x = -Math.PI / 2;
+    halo.position.y = 0.19;
+    g.add(base, post, cap, bulb, halo);
+    return g;
+}
+
+// Crisp painted street-name decal laid flat on the road surface
+export function makeStreetLabelMesh(text, lengthMeters) {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 96;
+    const ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.font = '700 44px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(18, 20, 24, 0.72)';
+    ctx.fillText(text, 258, 51);
+    ctx.fillStyle = '#f8f4e6';
+    ctx.fillText(text, 256, 48);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const mat = new THREE.MeshBasicMaterial({
+        map: tex,
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+    });
+    const w = Math.min(24, Math.max(12, lengthMeters * 0.75));
+    const h = w * (96 / 512);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    return mesh;
 }
 
 function makeVotivRoofTexture() {

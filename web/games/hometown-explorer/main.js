@@ -6,6 +6,8 @@ import {
     createBuildingMaterials,
     VIENNA_UV_GENERATOR,
     buildParkTree,
+    buildStreetLamp,
+    makeStreetLabelMesh,
     buildVotivkirche,
     buildStrudlhofstiege,
 } from './vienna-arch.js';
@@ -57,13 +59,53 @@ scene.add(ground);
 const buildingMatSets = createBuildingMaterials();
 const buildingMeshes = [];
 const roofCaps = [];
+const foliageMeshes = [];
+const parkMeshes = [];
+const streetLabelsGroup = new THREE.Group();
+scene.add(streetLabelsGroup);
 const landmarkNodes = [];
 let tramPath = [];
 let osmData = null;
 
+// Shared street-lamp materials (automatically glow at dusk/night)
+const lampBulbMat = new THREE.MeshStandardMaterial({
+    color: '#e8e0c8',
+    emissive: '#ffbd54',
+    emissiveIntensity: 0.0,
+    roughness: 0.3,
+});
+const lampHaloMat = new THREE.MeshBasicMaterial({
+    color: '#ffb84d',
+    transparent: true,
+    opacity: 0.0,
+    depthWrite: false,
+});
+// Nighttime warm point light that follows the explorer/tram
+const nightFollowLight = new THREE.PointLight('#ffba52', 0, 75, 1.4);
+scene.add(nightFollowLight);
+
+// Snowfall particle system (visible in Winter mode)
+const SNOW_COUNT = 900;
+const snowPositions = new Float32Array(SNOW_COUNT * 3);
+for (let i = 0; i < SNOW_COUNT; i++) {
+    snowPositions[i * 3] = (Math.random() - 0.5) * 420;
+    snowPositions[i * 3 + 1] = Math.random() * 110;
+    snowPositions[i * 3 + 2] = (Math.random() - 0.5) * 420;
+}
+const snowGeom = new THREE.BufferGeometry();
+snowGeom.setAttribute('position', new THREE.BufferAttribute(snowPositions, 3));
+const snowPoints = new THREE.Points(
+    snowGeom,
+    new THREE.PointsMaterial({ color: '#ffffff', size: 1.15, transparent: true, opacity: 0.85 })
+);
+snowPoints.visible = false;
+scene.add(snowPoints);
+
 // Real clay materials for ground, tram, and avatar in Clay Look mode
 const groundStdMat = ground.material;
 const groundClayMat = clay('#d8c4a6', { detail: 0.9, prints: 0.75, boil: 0.04, scale: 0.05 });
+const groundSnowMat = new THREE.MeshStandardMaterial({ color: '#e6edf4', roughness: 0.9 });
+const roofSnowMat = new THREE.MeshStandardMaterial({ color: '#e2ebf3', roughness: 0.88 });
 const tramRedStd = new THREE.MeshStandardMaterial({ color: '#c82828', roughness: 0.45 });
 const tramRedClay = clay('#c8342b', { detail: 1.0, prints: 0.85, boil: 0.06, shine: 0.3, scale: 0.35 });
 const tramWhiteStd = new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.5 });
@@ -106,6 +148,9 @@ let ready = false;
 let mode = 'walk'; // walk | bike | tram
 let clayLook = false;
 let fpvMode = false;
+let showStreetLabels = true;
+let winterMode = false;
+let timeOfDay = 15.5; // 0..24 hours
 let px = -140;
 let pz = 420;
 let yaw = 0;
@@ -155,9 +200,8 @@ function playBell() {
 function buildCity(data) {
     osmData = data;
 
-    // 1. Real OSM Parks
+    // 1. Real OSM Parks + lush multi-branch Viennese trees
     const parkMat = new THREE.MeshStandardMaterial({ color: '#7ea862', roughness: 0.9 });
-    const treeMat = new THREE.MeshStandardMaterial({ color: '#4d7c41', roughness: 0.85 });
     for (const pk of data.parks) {
         if (pk.p.length < 3) continue;
         const shape = new THREE.Shape();
@@ -171,21 +215,25 @@ function buildCity(data) {
         mesh.position.y = 0.08;
         mesh.receiveShadow = true;
         scene.add(mesh);
+        parkMeshes.push(mesh);
 
-        // Scatter multi-canopy Viennese park trees
+        // Scatter detailed multi-branch Viennese trees across each park
         const [cx, cz] = pk.p[0];
-        for (let t = 0; t < 5; t++) {
-            const tree = buildParkTree();
-            tree.position.set(cx + (t - 2) * 11, 0, cz + ((t % 2) - 0.5) * 10);
-            tree.scale.setScalar(0.85 + (t % 3) * 0.18);
+        for (let t = 0; t < 6; t++) {
+            const tree = buildParkTree(foliageMeshes);
+            tree.position.set(cx + (t - 2.5) * 12, 0, cz + ((t % 2) - 0.5) * 12);
+            tree.scale.setScalar(0.82 + (t % 3) * 0.18);
             scene.add(tree);
         }
     }
 
-    // 2. Real OSM Roads (seamless world-Y aligned segments + rounded corner joints)
+    // 2. Real OSM Roads (seamless world-Y aligned segments + rounded corner joints + street names + street lamps)
     const roadMat = new THREE.MeshStandardMaterial({ color: '#6b6965', roughness: 0.92 });
     const stepMat = new THREE.MeshStandardMaterial({ color: '#9c9488', roughness: 0.88 });
     const stripeMat = new THREE.MeshStandardMaterial({ color: '#e6e2d8', roughness: 0.8 });
+    const bestStreetSeg = new Map(); // name -> { x, z, ang, len }
+    let lampCount = 0;
+
     for (const rd of data.roads) {
         const w = rd.t === 'primary' ? 9.5 : rd.t === 'secondary' ? 7.2 : rd.t === 'steps' ? 4.2 : 5.2;
         const mat = rd.t === 'steps' ? stepMat : roadMat;
@@ -195,18 +243,37 @@ function buildCity(data) {
             const len = Math.hypot(x2 - x1, z2 - z1);
             if (len < 0.6) continue;
             const ang = Math.atan2(x2 - x1, z2 - z1);
+            const mx = (x1 + x2) * 0.5;
+            const mz = (z1 + z2) * 0.5;
             const seg = new THREE.Mesh(new THREE.BoxGeometry(w, 0.1, len), mat);
-            seg.position.set((x1 + x2) * 0.5, 0.08, (z1 + z2) * 0.5);
+            seg.position.set(mx, 0.08, mz);
             seg.rotation.y = ang;
             seg.receiveShadow = true;
             scene.add(seg);
 
-            // White centerline on main Viennese avenues
-            if ((rd.t === 'primary' || rd.t === 'secondary') && len > 6) {
+            // Track longest straight segment per named street for clean non-overlapping decals
+            if (rd.n && len > 14) {
+                const prev = bestStreetSeg.get(rd.n);
+                if (!prev || len > prev.len) {
+                    bestStreetSeg.set(rd.n, { x: mx, z: mz, ang, len });
+                }
+            }
+
+            // White centerline + sidewalk lamps + avenue trees on primary/secondary Viennese streets
+            if ((rd.t === 'primary' || rd.t === 'secondary') && len > 10) {
                 const line = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.12, len * 0.72), stripeMat);
-                line.position.set((x1 + x2) * 0.5, 0.09, (z1 + z2) * 0.5);
+                line.position.set(mx, 0.09, mz);
                 line.rotation.y = ang;
                 scene.add(line);
+
+                if (lampCount < 65 && i % 2 === 0) {
+                    const perpX = Math.cos(ang);
+                    const perpZ = -Math.sin(ang);
+                    const lamp = buildStreetLamp(lampBulbMat, lampHaloMat);
+                    lamp.position.set(mx + perpX * (w * 0.5 + 1.1), 0, mz + perpZ * (w * 0.5 + 1.1));
+                    scene.add(lamp);
+                    lampCount++;
+                }
             }
         }
         // Rounded intersection/vertex cap so turns connect seamlessly
@@ -217,6 +284,17 @@ function buildCity(data) {
             cap.receiveShadow = true;
             scene.add(cap);
         }
+    }
+
+    // Create painted street-name decals along each named street
+    for (const [name, info] of bestStreetSeg.entries()) {
+        const label = makeStreetLabelMesh(name, info.len);
+        label.position.set(info.x, 0.17, info.z);
+        // Align text along the street axis (local +X after rotation.x = -PI/2)
+        let rotZ = info.ang - Math.PI / 2;
+        if (Math.cos(rotZ) < 0) rotZ += Math.PI;
+        label.rotation.z = rotZ;
+        streetLabelsGroup.add(label);
     }
 
     // 3. Real OSM Tram Tracks
@@ -326,6 +404,7 @@ function buildCity(data) {
     yaw = 0;
 
     renderLandmarkList();
+    applyEnvironmentStyle();
     ready = true;
     statusEl.textContent = `Alsergrund loaded (${data.buildings.length} OSM buildings). Explore 5 landmarks!`;
 }
@@ -371,24 +450,80 @@ function toggleFpv() {
     }
 }
 
+function applyEnvironmentStyle() {
+    // 1. Time of day: sun arc, sky/fog color, ambient lighting, and automatic street lamps at dusk/night
+    const h = timeOfDay;
+    const sunElev = Math.sin(((h - 6) / 12) * Math.PI); // >0 during 6:00..18:00
+    const dayFactor = Math.max(0, Math.min(1, (sunElev + 0.12) / 0.55));
+    const twilight = Math.max(0, 1 - Math.abs(sunElev) * 4.2);
+    const nightFactor = Math.max(0, Math.min(1, (0.12 - sunElev) / 0.35));
+
+    const sunAz = ((h - 6) / 12) * Math.PI;
+    sun.position.set(Math.cos(sunAz) * 260, Math.max(18, sunElev * 280), Math.sin(sunAz) * 180);
+    sun.intensity = 0.12 + dayFactor * 1.3;
+    hemi.intensity = 0.24 + dayFactor * 0.68;
+
+    const skyDay = new THREE.Color(winterMode ? '#d5e2ee' : (clayLook ? '#f0dec6' : '#c8dff0'));
+    const skyDusk = new THREE.Color('#d9845b');
+    const skyNight = new THREE.Color('#131c2e');
+    const sky = skyNight.clone().lerp(skyDay, dayFactor).lerp(skyDusk, twilight * 0.55);
+    scene.background.copy(sky);
+    scene.fog.color.copy(sky);
+
+    // Street lamps automatically turn on at dusk/night!
+    lampBulbMat.emissiveIntensity = nightFactor * 3.2;
+    lampHaloMat.opacity = nightFactor * 0.34;
+    nightFollowLight.intensity = nightFactor * 2.8;
+
+    // 2. Materials (Clay Look + Winter Snow)
+    ground.material = winterMode ? groundSnowMat : (clayLook ? groundClayMat : groundStdMat);
+    for (const pm of parkMeshes) {
+        pm.material.color.set(winterMode ? '#e2ecf4' : '#7ea862');
+    }
+    for (const fm of foliageMeshes) {
+        fm.material.color.set(winterMode ? fm.userData.winterColor : fm.userData.summerColor);
+    }
+    tramBody.material = clayLook ? tramRedClay : tramRedStd;
+    tramStripe.material = clayLook ? tramWhiteClay : tramWhiteStd;
+
+    for (const b of buildingMeshes) {
+        const ms = b.userData.matSet;
+        const rMat = winterMode ? roofSnowMat : (clayLook ? ms.clayRoofMat : ms.roofMat);
+        const wMat = clayLook ? ms.clayWallMat : ms.wallMat;
+        b.material = [rMat, wMat];
+    }
+    for (const rc of roofCaps) {
+        const ms = rc.userData.matSet;
+        rc.material = winterMode ? roofSnowMat : (clayLook ? ms.clayRoofMat : ms.roofMat);
+    }
+    snowPoints.visible = winterMode;
+
+    // Update time readout
+    const hh = Math.floor(h) % 24;
+    const mm = Math.round((h - Math.floor(h)) * 60) % 60;
+    const tv = document.getElementById('timeVal');
+    if (tv) tv.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
 function toggleClayLook() {
     clayLook = !clayLook;
     document.getElementById('btnClay').textContent = `Clay Look: ${clayLook ? 'ON (12fps)' : 'OFF'}`;
     document.getElementById('btnClay').classList.toggle('active', clayLook);
-    scene.background.set(clayLook ? '#f0dec6' : '#c8dff0');
-    scene.fog.color.set(clayLook ? '#f0dec6' : '#c8dff0');
-    renderer.toneMappingExposure = clayLook ? 1.16 : 1.08;
-    ground.material = clayLook ? groundClayMat : groundStdMat;
-    tramBody.material = clayLook ? tramRedClay : tramRedStd;
-    tramStripe.material = clayLook ? tramWhiteClay : tramWhiteStd;
-    for (const b of buildingMeshes) {
-        const ms = b.userData.matSet;
-        b.material = clayLook ? [ms.clayRoofMat, ms.clayWallMat] : [ms.roofMat, ms.wallMat];
-    }
-    for (const rc of roofCaps) {
-        const ms = rc.userData.matSet;
-        rc.material = clayLook ? ms.clayRoofMat : ms.roofMat;
-    }
+    applyEnvironmentStyle();
+}
+
+function toggleStreetLabels() {
+    showStreetLabels = !showStreetLabels;
+    streetLabelsGroup.visible = showStreetLabels;
+    document.getElementById('btnLabels').textContent = `Streets: ${showStreetLabels ? 'ON' : 'OFF'}`;
+    document.getElementById('btnLabels').classList.toggle('active', showStreetLabels);
+}
+
+function toggleWinter() {
+    winterMode = !winterMode;
+    document.getElementById('btnWinter').textContent = `Winter: ${winterMode ? 'ON' : 'OFF'}`;
+    document.getElementById('btnWinter').classList.toggle('active', winterMode);
+    applyEnvironmentStyle();
 }
 
 function sampleTram(t) {
@@ -476,6 +611,19 @@ function stepOne(dt) {
                 statusEl.textContent = 'All 5 Vienna Alsergrund landmarks explored!';
             }
         }
+    }
+
+    // Update snowfall drift & nighttime follow light
+    nightFollowLight.position.set(px, 14, pz);
+    if (winterMode) {
+        const pos = snowGeom.attributes.position;
+        for (let i = 0; i < SNOW_COUNT; i++) {
+            let y = pos.getY(i) - dt * 11;
+            if (y < 0) y = 105;
+            pos.setY(i, y);
+        }
+        pos.needsUpdate = true;
+        snowPoints.position.set(px, 0, pz);
     }
 
     // Update avatar + camera (+ 12fps stop-motion clay boil & squash when Clay Look is ON)
@@ -580,6 +728,8 @@ window.addEventListener('keydown', (e) => {
     keys.add(e.code);
     if (e.code === 'KeyC') toggleClayLook();
     if (e.code === 'KeyV') toggleFpv();
+    if (e.code === 'KeyL') toggleStreetLabels();
+    if (e.code === 'KeyN') toggleWinter();
     if (e.code === 'KeyR') resetCamera();
     if (e.code === 'Digit1') setMode('walk');
     if (e.code === 'Digit2') setMode('bike');
@@ -591,7 +741,13 @@ document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
 });
 document.getElementById('btnClay').addEventListener('click', toggleClayLook);
 document.getElementById('btnFpv').addEventListener('click', toggleFpv);
+document.getElementById('btnLabels').addEventListener('click', toggleStreetLabels);
+document.getElementById('btnWinter').addEventListener('click', toggleWinter);
 document.getElementById('btnResetCam').addEventListener('click', resetCamera);
+document.getElementById('timeSlider').addEventListener('input', (e) => {
+    timeOfDay = parseFloat(e.target.value);
+    applyEnvironmentStyle();
+});
 
 function resize() {
     const w = VERIFY ? 960 : (window.innerWidth || 960);
