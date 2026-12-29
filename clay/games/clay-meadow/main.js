@@ -31,15 +31,17 @@ const STONES = [
     { x: 0.4,  z: 1.6, r: 1.25, color: '#8da667' },
 ];
 
-for (const st of STONES) {
+STONES.forEach((st, idx) => {
+    const h = 0.34 + idx * 0.015;
     const mesh = new THREE.Mesh(
-        new THREE.CylinderGeometry(st.r, st.r + 0.12, 0.36, 24),
+        new THREE.CylinderGeometry(st.r, st.r + 0.12, h, 24),
         clay(st.color, { detail: 1.0, prints: 0.65, boil: 0.005, offset: st.x })
     );
-    mesh.position.set(st.x, 0.18, st.z);
+    mesh.position.set(st.x, h * 0.5, st.z);
     mesh.receiveShadow = true;
+    mesh.castShadow = true;
     scene.add(mesh);
-}
+});
 
 // Three terracotta lanterns placed near the back edge of their stones
 const LANTERN_SPECS = [
@@ -67,22 +69,46 @@ const lanterns = LANTERN_SPECS.map((spec) => {
     return { ...spec, lit: false, flameMat, light };
 });
 
-// Sculpted clay fox hero
+// Sculpted clay fox hero (critter detail is marching-cubes grid resolution, default 90)
 const fox = critter({
     pose: 'stand',
     ears: 'fox',
+    muzzle: 0.55,
     tail: 'brush',
     colors: { coat: '#d96b38', belly: '#f4e8d4', points: '#3b2b23', nose: '#1f1a18' },
     seed: 13,
-    detail: 0.1,
+    detail: 56,
 });
 fox.group.scale.setScalar(1.45);
 scene.add(fox.group);
 
 const clock = new Clock({ fps: 12 });
 const keys = new Set();
-window.addEventListener('keydown', (e) => keys.add(e.code));
+let clickTarget = null;
+let isMoving = false;
+let walkPhase = 0;
+
+window.addEventListener('keydown', (e) => {
+    keys.add(e.code);
+    if (e.code === 'KeyR') resetGame();
+});
 window.addEventListener('keyup', (e) => keys.delete(e.code));
+
+// Click / tap any stone to walk there
+const raycaster = new THREE.Raycaster();
+const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.38);
+canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const ndc = new THREE.Vector2(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+    );
+    raycaster.setFromCamera(ndc, camera);
+    const hit = new THREE.Vector3();
+    if (raycaster.ray.intersectPlane(groundPlane, hit) && onStone(hit.x, hit.z)) {
+        clickTarget = [hit.x, hit.z];
+    }
+});
 
 let heroX = -3.2;
 let heroZ = 1.6;
@@ -92,6 +118,23 @@ let won = false;
 let autoplayOn = false;
 let wpIdx = 0;
 const checkpoints = [];
+
+function resetGame() {
+    heroX = -3.2;
+    heroZ = 1.6;
+    heroYaw = 0;
+    won = false;
+    clickTarget = null;
+    walkPhase = 0;
+    for (const lan of lanterns) {
+        lan.lit = false;
+        lan.flameMat.color.set('#443830');
+        lan.flameMat.emissive.set('#000000');
+        lan.flameMat.emissiveIntensity = 0;
+        lan.light.intensity = 0;
+    }
+    updateHeroTransform();
+}
 
 const TOUR_WAYPOINTS = [
     [-1.4, 0.4],
@@ -112,10 +155,11 @@ function recordCheckpoint(name) {
 function updateHeroTransform() {
     fox.group.position.set(heroX, 0.38, heroZ);
     fox.group.rotation.y = heroYaw;
-    const hop = Math.abs(Math.sin(steps * 0.18));
-    fox.group.position.y = 0.38 + hop * 0.14;
+    const hop = isMoving ? Math.abs(Math.sin(walkPhase)) : 0;
+    const breathe = isMoving ? 0 : Math.sin(steps * 0.06) * 0.015;
+    fox.group.position.y = 0.38 + hop * 0.16;
     fox.group.scale.setScalar(1.45);
-    squash(fox.group, 1.0 + (hop - 0.5) * 0.12);
+    squash(fox.group, 1.0 + (isMoving ? (hop - 0.4) * 0.14 : breathe));
 }
 
 function stepOne(dt) {
@@ -139,20 +183,49 @@ function stepOne(dt) {
         if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
         if (keys.has('KeyW') || keys.has('ArrowUp')) dz -= 1;
         if (keys.has('KeyS') || keys.has('ArrowDown')) dz += 1;
-        const len = Math.hypot(dx, dz);
-        if (len > 0) { dx /= len; dz /= len; }
-    }
-
-    const speed = 2.6;
-    const nx = heroX + dx * speed * dt;
-    const nz = heroZ + dz * speed * dt;
-    if (onStone(nx, nz)) {
-        heroX = nx;
-        heroZ = nz;
-        if (Math.hypot(dx, dz) > 0.01) {
-            heroYaw = Math.atan2(-dz, dx);
+        if (dx !== 0 || dz !== 0) {
+            clickTarget = null;
+            const len = Math.hypot(dx, dz);
+            dx /= len;
+            dz /= len;
+        } else if (clickTarget) {
+            const [tx, tz] = clickTarget;
+            const rx = tx - heroX;
+            const rz = tz - heroZ;
+            const d = Math.hypot(rx, rz);
+            if (d < 0.12) {
+                clickTarget = null;
+            } else {
+                dx = rx / d;
+                dz = rz / d;
+            }
         }
     }
+
+    const speed = 2.8;
+    const nx = heroX + dx * speed * dt;
+    const nz = heroZ + dz * speed * dt;
+    let moved = false;
+    if (dx !== 0 || dz !== 0) {
+        if (onStone(nx, nz)) {
+            heroX = nx;
+            heroZ = nz;
+            moved = true;
+        } else if (onStone(nx, heroZ)) {
+            heroX = nx;
+            moved = true;
+        } else if (onStone(heroX, nz)) {
+            heroZ = nz;
+            moved = true;
+        } else {
+            clickTarget = null;
+        }
+        if (moved) {
+            heroYaw = Math.atan2(-dz, dx);
+            walkPhase += dt * 11.0;
+        }
+    }
+    isMoving = moved;
 
     // Check lantern lighting
     let litCount = 0;
@@ -174,14 +247,14 @@ function stepOne(dt) {
     updateHeroTransform();
 
     document.getElementById('status').textContent = won
-        ? 'All 3 terracotta lanterns lit! Dusk settles over Clay Meadow.'
-        : `WASD / Arrows to hop across stones. Lanterns lit: ${litCount}/3`;
+        ? 'All 3 terracotta lanterns lit! Press R to play again.'
+        : `WASD / Arrows or click a stone to walk. Lanterns lit: ${litCount}/3`;
 
     if (litCount === lanterns.length && !won) {
         won = true;
         recordCheckpoint('win');
         console.log('GameCraft:WIN clay-meadow');
-        document.getElementById('status').textContent = 'All 3 terracotta lanterns lit! You win!';
+        document.getElementById('status').textContent = 'All 3 terracotta lanterns lit! You win! (Press R to replay)';
     }
 }
 

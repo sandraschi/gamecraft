@@ -2,8 +2,8 @@
   "slug": "clay-meadow",
   "title": "Clay Meadow",
   "engine": "claymation",
-  "date": "2026-12-29T15:03:18.413Z",
-  "boot_ms": 2541,
+  "date": "2026-12-29T17:22:48.579Z",
+  "boot_ms": 3058,
   "self_test": {
     "pass": true,
     "checks": [
@@ -22,8 +22,8 @@
     ],
     "summary": "3/3 clay-meadow checks passed"
   },
-  "steps": 161,
-  "sim_seconds": 2.7,
+  "steps": 149,
+  "sim_seconds": 2.5,
   "checkpoints": [
     {
       "name": "start",
@@ -32,22 +32,22 @@
     },
     {
       "name": "lantern-1",
-      "step": 38,
+      "step": 36,
       "lit": 1
     },
     {
       "name": "lantern-2",
-      "step": 91,
+      "step": 84,
       "lit": 2
     },
     {
       "name": "lantern-3",
-      "step": 161,
+      "step": 149,
       "lit": 3
     },
     {
       "name": "win",
-      "step": 161,
+      "step": 149,
       "lit": 3
     }
   ],
@@ -60,7 +60,7 @@
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 4226,
+  "wall_ms": 5228,
   "console_errors": [],
   "console_warnings": [],
   "markers": [
