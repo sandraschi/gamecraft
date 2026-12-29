@@ -26,7 +26,7 @@ renderer.toneMappingExposure = set.exposure;
 const LEVELS = [
     {
         name: 'Lv 1: Sunlit Pond',
-        timeLimit: 26,
+        timeLimit: 60,
         start: [-4.0, 2.0],
         stones: [
             { x: -4.0, z: 2.0, r: 1.2, type: 'solid', color: '#9ab074' },
@@ -43,12 +43,12 @@ const LEVELS = [
             { x: 4.1, z: 1.05 },
         ],
         beetles: [
-            { cx: -1.9, cz: 0.7, radius: 0.72, speed: 1.4, phase: 0 },
+            { cx: -1.9, cz: 0.7, radius: 0.72, speed: 0.7, phase: 0 },
         ],
     },
     {
         name: 'Lv 2: Tidal Crossing',
-        timeLimit: 32,
+        timeLimit: 75,
         start: [-4.4, 1.8],
         stones: [
             { x: -4.4, z: 1.8, r: 1.15, type: 'solid', color: '#9ab074' },
@@ -66,13 +66,13 @@ const LEVELS = [
             { x: 3.6, z: -0.05 },
         ],
         beetles: [
-            { cx: -0.6, cz: -1.4, radius: 0.78, speed: 1.75, phase: 0.5 },
-            { cx: -0.9, cz: 1.9, radius: 0.72, speed: -1.6, phase: 2.1 },
+            { cx: -0.6, cz: -1.4, radius: 0.78, speed: 0.85, phase: 0.5 },
+            { cx: -0.9, cz: 1.9, radius: 0.72, speed: -0.8, phase: 2.1 },
         ],
     },
     {
         name: 'Lv 3: Dusk Archipelago',
-        timeLimit: 36,
+        timeLimit: 90,
         start: [-4.6, 2.0],
         stones: [
             { x: -4.6, z: 2.0, r: 1.1, type: 'solid', color: '#9ab074' },
@@ -93,9 +93,9 @@ const LEVELS = [
             { x: -4.6, z: 1.45 },
         ],
         beetles: [
-            { cx: -2.4, cz: -0.8, radius: 0.72, speed: 2.0, phase: 0 },
-            { cx: 2.5, cz: -1.5, radius: 0.72, speed: -2.1, phase: 1.2 },
-            { cx: 3.2, cz: 2.1, radius: 0.75, speed: 1.9, phase: 2.7 },
+            { cx: -2.4, cz: -0.8, radius: 0.72, speed: 0.95, phase: 0 },
+            { cx: 2.5, cz: -1.5, radius: 0.72, speed: -1.0, phase: 1.2 },
+            { cx: 3.2, cz: 2.1, radius: 0.75, speed: 0.9, phase: 2.7 },
         ],
     },
 ];
@@ -358,7 +358,7 @@ function updateWorld(dt) {
                 s.sinkTimer += dt;
                 const wobble = Math.sin(s.sinkTimer * 36) * 0.04;
                 s.mesh.position.y = s.baseH * 0.5 - s.sinkTimer * 0.1 + wobble;
-                if (s.sinkTimer >= 1.35) {
+                if (s.sinkTimer >= 1.8) {
                     s.sinkState = 'sunk';
                     s.sinkTimer = 0;
                     s.mesh.position.y = -0.35;
@@ -525,7 +525,7 @@ function stepOne(dt) {
     // Beetle collision (skipped while airborne over them!)
     if (hopTimer <= 0 && !autoplayOn) {
         for (const b of beetles) {
-            if (Math.hypot(heroX - b.x, heroZ - b.z) < 0.52) {
+            if (Math.hypot(heroX - b.x, heroZ - b.z) < 0.42) {
                 damageAndRespawn('Bonked by a clay beetle');
                 break;
             }

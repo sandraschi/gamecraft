@@ -2,8 +2,8 @@
   "slug": "clay-meadow",
   "title": "Clay Meadow",
   "engine": "claymation",
-  "date": "2026-12-29T17:26:05.229Z",
-  "boot_ms": 1323,
+  "date": "2026-12-29T17:29:08.078Z",
+  "boot_ms": 2492,
   "self_test": {
     "pass": true,
     "checks": [
@@ -69,7 +69,7 @@
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 3720,
+  "wall_ms": 4092,
   "console_errors": [],
   "console_warnings": [],
   "markers": [
