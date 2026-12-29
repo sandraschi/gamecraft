@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **New track: Claymation (`GameKind::Clay`, `clay/`).** Vendored `fournarin/claymation` v1.7.0 (MIT) under
+  `clay/vendor/claymation/` alongside local Three.js (`web/node_modules/three`), added `just clay-verify`
+  (`clay/scripts/verify.mjs`), wired `GameKind::Clay` across catalog/CLI/MCP/desktop and `/clay/` on the web arcade,
+  and shipped three headless-verified stop-motion clay games: **Clay Meadow**, **Slow-Rise Harmony** (Japanese
+  squishy viscoelastic timing puzzle), and **Mochi Tower** (delayed-compression squishy stacking).
+
 - **New scenery on the toy railway.** Spruces with drooping tiers, broadleaf trees and birches instead of blobs;
   houses with chimneys, balconies, shutters and tiled roofs; a church with clocks and an onion dome; and a road
   across the whole table that crosses the river on a stone arch bridge, with the cars on it. The whole-table view

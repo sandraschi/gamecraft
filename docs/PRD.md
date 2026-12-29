@@ -33,6 +33,8 @@ GameCraft is a pure-Rust, deterministic 3D game engine atelier and simulation te
    - Godot bridge integration with headless validation.
 3. **Universal Command Bus (`Command::dispatch`):**
    - 100% of CLI, MCP, and UI actions dispatch through the universal command registry.
+4. **Multi-Track Catalog & Headless Verification (`GameKind::{Godot, Web, Bevy, Pixel, Clay}`):**
+   - Unified discovery, launching, and headless verification across Godot (`depot/games/`), three.js (`web/games/`), Bevy (`bevy/games/`), pixelcore (`pixel/games/`), and Claymation (`clay/games/`, vendored `fournarin/claymation` v1.7.0 with `just clay-verify`).
 
 ---
 

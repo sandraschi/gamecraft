@@ -128,3 +128,22 @@ trims three wicks and lights the beacon; 480x270, two screens, four computed lam
 Its art is blockout level and its README lists exactly what is open. Provenance,
 upstream commit and the Windows findings are in `pixel/VENDOR.md`; the track's
 contract and how to add a game are in `pixel/README.md`.
+
+## Claymation (`clay/` family)
+
+`clay/` is a fifth track: 12fps stop-motion clay games on the vendored
+[fournarin/claymation](https://github.com/fournarin/claymation) kit (v1.7.0, MIT)
+and local Three.js (`web/node_modules/three`). It is its own catalog kind
+(`clay`, label `claymation`, group `Claymation`) served by the local arcade under
+`/clay/games/<slug>/` and verified headlessly with Chrome + SwiftShader:
+
+```powershell
+just clay-verify    # headless boot, self-play win, screenshots, selfTest (Node 22+, vendored claymation)
+```
+
+Three verified games (`3/3` passing `verify.json`):
+- **Clay Meadow** (`clay/games/clay-meadow/`): sculpted clay fox hopping across pond stepping stones to light 3 terracotta lanterns at dusk.
+- **Slow-Rise Harmony** (`clay/games/slow-rise-harmony/`): Japanese squishy (*teihanpatsu*) viscoelastic timing puzzle - stagger 4 pastries of different rebound speeds so they finish rising on the exact same beat.
+- **Mochi Tower** (`clay/games/mochi-tower/`): delayed-compression squishy stacking where lower pastries slowly compress and tilt under weight.
+
+Provenance and upstream commit are in `clay/VENDOR.md`; track contract in `clay/README.md`.

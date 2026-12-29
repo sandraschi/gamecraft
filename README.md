@@ -20,12 +20,13 @@ finished. If it can't, you get a failure, not a broken level.
 The output is a normal Godot project folder. Open `project.godot` in the editor,
 press F5, or hit Start Game in the desktop viewer.
 
-Godot is one of four tracks in the same library: **Godot** (`depot/games/`,
+Godot is one of five tracks in the same library: **Godot** (`depot/games/`,
 compiled from specs and booted headless), **three.js browser games**
 (`web/games/`, served locally and verified headless), **Bevy sims**
-(`bevy/games/`, native executables), and **pixelcore games** (`pixel/games/`,
+(`bevy/games/`, native executables), **pixelcore games** (`pixel/games/`,
 pixel art rendered by a vendored WebGL2 engine that computes light instead of
-painting it). 16 + 19 + 3 + 1 and counting. The prompt path (`new`) targets Godot only.
+painting it), and **Claymation games** (`clay/games/`, 12fps stop-motion clay
+rendered with vendored `fournarin/claymation` + local Three.js). 22 + 19 + 6 + 1 + 3 and counting. The prompt path (`new`) targets Godot only.
 
 ## The desktop app
 
@@ -95,11 +96,12 @@ cargo run -p gamecraft-mcp           # stdio
 | [docs/LLM_AS_GAME_DESIGNER.md](docs/LLM_AS_GAME_DESIGNER.md) | Model-as-game-designer methods, asset libs, social VR, licensing |
 | [web/README.md](web/README.md) & [web/CHEATSHEET.md](web/CHEATSHEET.md) | three.js browser arcade and adding a web game |
 | [pixel/README.md](pixel/README.md) & [pixel/VENDOR.md](pixel/VENDOR.md) | Vendored `pixelcore` track and Windows findings |
+| [clay/README.md](clay/README.md) & [clay/VENDOR.md](clay/VENDOR.md) | Vendored `fournarin/claymation` v1.7.0 stop-motion track and `just clay-verify` gate |
 | [HELP.md](HELP.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md) | Operator guide, repo rules/gates, release history, `KIBITZ.md` audit trail |
 
 ## Status - does today / next week / non-goals
 
-- **Does today:** v0.14.0, 10 crates + CLI + desktop + web arcade; 246 test fns; 17+ docs files; 16 Godot + 19 web + 3 Bevy + 1 pixelcore games; sentence -> verified playable Godot (`new` -> `verify` -> `report`/`export`).
+- **Does today:** v0.14.0, 10 crates + CLI + desktop + web arcade; 246+ test fns; 17+ docs files; 22 Godot + 19 web + 6 Bevy + 1 pixelcore + 3 claymation games (`clay-meadow`, `slow-rise-harmony`, `mochi-tower`); sentence -> verified playable Godot (`new` -> `verify` -> `report`/`export`).
 - **Next week:** `serve` decision (persistent session + snapshot polling); canonical-engine note (Godot-first?); 3 recipes stay green.
 - **Non-goals:** not Bevy-and-Godot forever - canonical note pending; no LLM in the verify path.
 
