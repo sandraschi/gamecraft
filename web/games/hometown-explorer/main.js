@@ -155,6 +155,7 @@ let fpvMode = false;
 let streetViewMode = false;
 let showStreetLabels = true;
 let winterMode = false;
+let teleportMode = true;
 let timeOfDay = 15.5; // 0..24 hours
 let px = -140;
 let pz = 420;
@@ -540,9 +541,21 @@ function renderLandmarkList() {
         div.className = `lm-item${visited.has(lm.id) ? ' found' : ''}`;
         div.innerHTML = `<span>${visited.has(lm.id) ? '[OK] ' : ''}${lm.name}</span>`;
         div.addEventListener('click', () => {
-            waypointTarget = lm;
-            if (mode === 'tram') setMode('bike');
-            descEl.textContent = `Heading to ${lm.name}: ${lm.desc}`;
+            if (mode === 'tram') setMode('walk');
+            if (teleportMode) {
+                waypointTarget = null;
+                px = lm.x + 12;
+                pz = lm.z + 24;
+                yaw = Math.atan2(lm.x - px, lm.z - pz);
+                panX = 0;
+                panZ = 0;
+                updateGpsReadout();
+                statusEl.textContent = `Teleported to ${lm.name}!`;
+                descEl.textContent = lm.desc;
+            } else {
+                waypointTarget = lm;
+                descEl.textContent = `Heading to ${lm.name}: ${lm.desc}`;
+            }
         });
         lmListEl.appendChild(div);
     }
@@ -715,6 +728,12 @@ function toggleWinter() {
     document.getElementById('btnWinter').textContent = `Winter: ${winterMode ? 'ON' : 'OFF'}`;
     document.getElementById('btnWinter').classList.toggle('active', winterMode);
     applyEnvironmentStyle();
+}
+
+function toggleTeleport() {
+    teleportMode = !teleportMode;
+    document.getElementById('btnTeleport').textContent = `Teleport: ${teleportMode ? 'ON' : 'OFF'}`;
+    document.getElementById('btnTeleport').classList.toggle('active', teleportMode);
 }
 
 function sampleTram(t) {
@@ -921,6 +940,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyG') toggleStreetView();
     if (e.code === 'KeyL') toggleStreetLabels();
     if (e.code === 'KeyN') toggleWinter();
+    if (e.code === 'KeyT') toggleTeleport();
     if (e.code === 'KeyR') resetCamera();
     if (e.code === 'Digit1') setMode('walk');
     if (e.code === 'Digit2') setMode('bike');
@@ -934,6 +954,7 @@ document.getElementById('btnFpv').addEventListener('click', toggleFpv);
 document.getElementById('btnStreetView').addEventListener('click', toggleStreetView);
 document.getElementById('btnLabels').addEventListener('click', toggleStreetLabels);
 document.getElementById('btnWinter').addEventListener('click', toggleWinter);
+document.getElementById('btnTeleport').addEventListener('click', toggleTeleport);
 document.getElementById('btnResetCam').addEventListener('click', resetCamera);
 document.getElementById('btnAddrGo').addEventListener('click', () => {
     goToAddress(document.getElementById('addrInput').value);
