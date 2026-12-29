@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Street View Mannequin De-Blob (Prototype)",
+  "version": "0.1.0",
+  "description": "Replaces Google Street View Gaussian face-blur smudges with clean, lighting-matched architectural mannequin ovals.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.google.com/maps/*",
+        "https://www.google.at/maps/*",
+        "https://www.google.de/maps/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
