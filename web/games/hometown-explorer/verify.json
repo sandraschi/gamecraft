@@ -1,8 +1,8 @@
 {
   "slug": "hometown-explorer",
   "title": "Hometown Explorer: Vienna Center & Alsergrund",
-  "date": "2026-12-29T21:09:08.335Z",
-  "boot_ms": 2422,
+  "date": "2026-12-29T21:12:43.975Z",
+  "boot_ms": 3027,
   "self_test": {
     "pass": true,
     "checks": [
@@ -117,7 +117,7 @@
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 7119,
+  "wall_ms": 9577,
   "console_errors": [],
   "console_warnings": [
     "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."

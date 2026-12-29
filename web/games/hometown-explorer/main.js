@@ -517,6 +517,19 @@ function buildCity(data) {
     statusEl.textContent = `Vienna loaded (${data.buildings.length} OSM buildings). Explore ${landmarkNodes.length} landmarks!`;
 }
 
+function showLandmarkPhoto(lm) {
+    const card = document.getElementById('photoCard');
+    const img = document.getElementById('photoImg');
+    const title = document.getElementById('photoTitle');
+    const desc = document.getElementById('photoDesc');
+    if (!card || !img) return;
+    img.src = `./photos/${lm.id}.jpg`;
+    img.alt = lm.name;
+    title.textContent = lm.name;
+    desc.textContent = `${lm.desc} (Click photo to zoom)`;
+    card.style.display = 'block';
+}
+
 function renderLandmarkList() {
     lmCountEl.textContent = `${visited.size}/${landmarkNodes.length}`;
     lmListEl.innerHTML = '';
@@ -534,6 +547,7 @@ function renderLandmarkList() {
                 panX = 0;
                 panZ = 0;
                 updateGpsReadout();
+                showLandmarkPhoto(lm);
                 statusEl.textContent = `Teleported to ${lm.name}!`;
                 descEl.textContent = lm.desc;
             } else {
@@ -796,6 +810,7 @@ function stepOne(dt) {
             playBell();
             recordCheckpoint(lm.id);
             renderLandmarkList();
+            showLandmarkPhoto(lm);
             statusEl.textContent = `Discovered ${lm.name}! (${visited.size}/${landmarkNodes.length})`;
             descEl.textContent = lm.desc;
             if (visited.size === landmarkNodes.length && !won) {
@@ -942,6 +957,14 @@ document.getElementById('btnTeleport').addEventListener('click', toggleTeleport)
 document.getElementById('btnResetCam').addEventListener('click', resetCamera);
 document.getElementById('btnAddrGo').addEventListener('click', () => {
     goToAddress(document.getElementById('addrInput').value);
+});
+document.getElementById('photoImg').addEventListener('click', () => {
+    document.getElementById('photoCard').classList.toggle('expanded');
+});
+document.getElementById('btnPhotoClose').addEventListener('click', () => {
+    const card = document.getElementById('photoCard');
+    card.classList.remove('expanded');
+    card.style.display = 'none';
 });
 document.getElementById('timeSlider').addEventListener('input', (e) => {
     timeOfDay = parseFloat(e.target.value);
