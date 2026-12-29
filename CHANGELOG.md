@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.15.0] - 2026-12-29
 
 - **New track: Claymation (`GameKind::Clay`, `clay/`).** Vendored `fournarin/claymation` v1.7.0 (MIT) under
   `clay/vendor/claymation/` alongside local Three.js (`web/node_modules/three`), added `just clay-verify`
