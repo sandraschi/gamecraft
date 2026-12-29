@@ -783,31 +783,119 @@ export function buildPedestrian(coatColor) {
     return g;
 }
 
-export function buildStrudlhofstiege() {
+// Detailed 1910 Art Nouveau (Jugendstil) Strudlhofstiege (Johann Theodor Jaeger):
+// Lower twin flights, central semicircular wall fountain (Brunnen), middle terrace with
+// dark-green wrought-iron Jugendstil balustrades & 6 globe candelabras, upper twin flights,
+// oriented strictly along the OSM stair bearing (meta.ang: east/lower -> west/upper Strudlhofgasse).
+export function buildStrudlhofstiege(meta) {
     const g = new THREE.Group();
-    const stone = new THREE.MeshStandardMaterial({ color: '#d8ceb8', roughness: 0.85 });
-    const rail = new THREE.MeshStandardMaterial({ color: '#2f6a4f', roughness: 0.45, metalness: 0.35 });
-    const lamp = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffd266', emissiveIntensity: 1.5 });
+    const stone = new THREE.MeshStandardMaterial({ color: '#ddd3be', roughness: 0.84 });
+    const stoneDark = new THREE.MeshStandardMaterial({ color: '#bfb49e', roughness: 0.88 });
+    const railMat = new THREE.MeshStandardMaterial({ color: '#245843', roughness: 0.42, metalness: 0.42 });
+    const waterMat = new THREE.MeshStandardMaterial({ color: '#3b8ea5', roughness: 0.2, metalness: 0.2 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: '#5c4b34', roughness: 0.45, metalness: 0.6 });
+    const lampMat = new THREE.MeshStandardMaterial({ color: '#fff4cc', emissive: '#ffd266', emissiveIntensity: 1.6 });
 
-    for (let i = 0; i < 6; i++) {
-        const step = new THREE.Mesh(new THREE.BoxGeometry(10 - i * 0.4, 0.9, 2.4), stone);
-        step.position.set(0, 0.45 + i * 0.9, -i * 2.0);
-        step.receiveShadow = true;
-        g.add(step);
+    function addCandelabra(x, y, z) {
+        const ped = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.3, 0.95), stoneDark);
+        ped.position.set(x, y + 0.65, z);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 3.4, 8), railMat);
+        post.position.set(x, y + 2.9, z);
+        const cross = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.14, 0.14), railMat);
+        cross.position.set(x, y + 4.35, z);
+        const topGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), lampMat);
+        topGlobe.position.set(x, y + 4.85, z);
+        g.add(ped, post, cross, topGlobe);
+        for (const sx of [-0.52, 0.52]) {
+            const sideGlobe = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), lampMat);
+            sideGlobe.position.set(x + sx, y + 4.55, z);
+            g.add(sideGlobe);
+        }
     }
-    const landing = new THREE.Mesh(new THREE.CylinderGeometry(5.2, 5.5, 5.4, 16), stone);
-    landing.position.set(0, 2.7, -12.5);
-    g.add(landing);
 
-    for (const sx of [-4.6, 4.6]) {
-        const bal = new THREE.Mesh(new THREE.BoxGeometry(0.35, 1.2, 12.5), rail);
-        bal.position.set(sx, 3.6, -5.5);
-        bal.rotation.x = 0.38;
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 3.2, 8), rail);
-        post.position.set(sx, 7.0, -11.5);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), lamp);
-        bulb.position.set(sx, 8.7, -11.5);
-        g.add(bal, post, bulb);
+    function addBalustrade(x1, y1, z1, x2, y2, z2) {
+        const len = Math.hypot(x2 - x1, z2 - z1);
+        const ang = Math.atan2(x2 - x1, z2 - z1);
+        const mx = (x1 + x2) * 0.5, my = (y1 + y2) * 0.5, mz = (z1 + z2) * 0.5;
+        const slope = Math.atan2(y2 - y1, len);
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.2, len), railMat);
+        rail.position.set(mx, my + 1.05, mz);
+        rail.rotation.order = 'YXZ';
+        rail.rotation.y = ang;
+        rail.rotation.x = -slope;
+        g.add(rail);
+        const bars = Math.max(3, Math.floor(len / 1.1));
+        for (let i = 0; i <= bars; i++) {
+            const u = i / bars;
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 6), railMat);
+            bar.position.set(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u + 0.52, z1 + (z2 - z1) * u);
+            g.add(bar);
+        }
     }
+
+    // Build along local +Z (from z = -9 lower plaza to z = +11 upper Strudlhofgasse)
+    // 1. Lower stone retaining wall + semicircular Jugendstil wall fountain (Brunnen)
+    const lowerWall = new THREE.Mesh(new THREE.BoxGeometry(16, 4.6, 4.2), stone);
+    lowerWall.position.set(0, 2.3, -1.5);
+    lowerWall.castShadow = true;
+    lowerWall.receiveShadow = true;
+    g.add(lowerWall);
+
+    const fountainNiche = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 3.8, 16, 1, false, Math.PI, Math.PI), stoneDark);
+    fountainNiche.position.set(0, 2.0, -3.5);
+    const basin = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.4, 1.1, 18), stoneDark);
+    basin.position.set(0, 0.55, -4.4);
+    const water = new THREE.Mesh(new THREE.CylinderGeometry(2.45, 2.45, 0.2, 18), waterMat);
+    water.position.set(0, 1.05, -4.4);
+    const spout = new THREE.Mesh(new THREE.SphereGeometry(0.38, 10, 8), bronzeMat);
+    spout.position.set(0, 2.5, -3.7);
+    g.add(fountainNiche, basin, water, spout);
+
+    // 2. Twin lower curved/angled flights wrapping up around the fountain to the middle terrace (y=0 -> y=4.6)
+    for (const side of [-1, 1]) {
+        for (let i = 0; i < 10; i++) {
+            const u = i / 9;
+            const step = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.48, 0.95), stone);
+            step.position.set(side * (5.2 + Math.sin(u * Math.PI) * 1.4), 0.24 + u * 4.3, -7.8 + u * 6.8);
+            step.receiveShadow = true;
+            g.add(step);
+        }
+        addBalustrade(side * 7.2, 0.2, -7.8, side * 7.6, 4.6, -1.0);
+        addCandelabra(side * 7.3, 0, -8.2);
+    }
+
+    // 3. Grand middle semicircular terrace (y = 4.6) with green wrought-iron balustrades & lamps
+    const midTerrace = new THREE.Mesh(new THREE.BoxGeometry(16.5, 4.6, 5.2), stone);
+    midTerrace.position.set(0, 2.3, 1.5);
+    midTerrace.receiveShadow = true;
+    g.add(midTerrace);
+    addBalustrade(-7.8, 4.6, -1.0, 7.8, 4.6, -1.0);
+    addCandelabra(-7.6, 4.6, -0.8);
+    addCandelabra(7.6, 4.6, -0.8);
+
+    // 4. Upper retaining wall + twin upper flights rising to top Strudlhofgasse parapet (y=4.6 -> y=9.2)
+    const upperWall = new THREE.Mesh(new THREE.BoxGeometry(18, 9.2, 4.4), stone);
+    upperWall.position.set(0, 4.6, 9.4);
+    upperWall.castShadow = true;
+    upperWall.receiveShadow = true;
+    g.add(upperWall);
+
+    for (const side of [-1, 1]) {
+        for (let i = 0; i < 10; i++) {
+            const u = i / 9;
+            const step = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.48, 0.9), stone);
+            step.position.set(side * 5.6, 4.84 + u * 4.3, 3.4 + u * 5.8);
+            step.receiveShadow = true;
+            g.add(step);
+        }
+        addBalustrade(side * 7.8, 4.6, 3.2, side * 7.8, 9.2, 9.2);
+        addCandelabra(side * 8.2, 9.2, 9.4);
+    }
+
+    // Top Strudlhofgasse balustrade parapet
+    addBalustrade(-8.2, 9.2, 7.4, 8.2, 9.2, 7.4);
+
+    // Align strictly along OSM stair bearing (lower east -> upper west Strudlhofgasse)
+    g.rotation.y = meta.ang;
     return g;
 }

@@ -490,7 +490,7 @@ function buildCity(data) {
         } else if (lm.id === 'friedensbruecke') {
             g.add(buildFriedensbruecke(lm.meta));
         } else if (lm.id === 'strudlhofstiege') {
-            g.add(buildStrudlhofstiege());
+            g.add(buildStrudlhofstiege(lm.meta));
         }
         g.position.set(x, 0, z);
         scene.add(g);
