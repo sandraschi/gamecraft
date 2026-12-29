@@ -1,7 +1,6 @@
-// Hometown Explorer: Vienna Alsergrund - Built from real cached OpenStreetMap data (ODbL).
-// Supports Walk, Bike, and animated Wiener Linien Tram ride modes + true 12fps Claymation diorama mode.
+// Hometown Explorer: Vienna Center & Alsergrund - Built from real cached OpenStreetMap data (ODbL).
+// Supports Walk, Bike, and animated Wiener Linien Tram ride modes, FPV, Street View, Winter Snow & Time of Day.
 import * as THREE from 'three';
-import { clay, Clock, boil, squash } from 'claymation';
 import {
     createBuildingMaterials,
     VIENNA_UV_GENERATOR,
@@ -105,16 +104,12 @@ const snowPoints = new THREE.Points(
 snowPoints.visible = false;
 scene.add(snowPoints);
 
-// Real clay materials for ground, tram, and avatar in Clay Look mode
+// Ground, snow, and Wiener Linien tram materials
 const groundStdMat = ground.material;
-const groundClayMat = clay('#d8c4a6', { detail: 0.9, prints: 0.75, boil: 0.04, scale: 0.05 });
 const groundSnowMat = new THREE.MeshStandardMaterial({ color: '#e6edf4', roughness: 0.9 });
 const roofSnowMat = new THREE.MeshStandardMaterial({ color: '#e2ebf3', roughness: 0.88 });
 const tramRedStd = new THREE.MeshStandardMaterial({ color: '#c82828', roughness: 0.45 });
-const tramRedClay = clay('#c8342b', { detail: 1.0, prints: 0.85, boil: 0.06, shine: 0.3, scale: 0.35 });
 const tramWhiteStd = new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.5 });
-const tramWhiteClay = clay('#f4ead8', { detail: 0.95, prints: 0.8, boil: 0.05, shine: 0.25, scale: 0.35 });
-const clayClock = new Clock({ fps: 12 });
 
 // Red-and-white Wiener Linien Tram
 const tramGroup = new THREE.Group();
@@ -150,7 +145,6 @@ scene.add(playerGroup);
 // State
 let ready = false;
 let mode = 'walk'; // walk | bike | tram
-let clayLook = false;
 let fpvMode = false;
 let streetViewMode = false;
 let showStreetLabels = true;
@@ -518,7 +512,7 @@ function applyEnvironmentStyle() {
     sun.intensity = 0.12 + dayFactor * 1.3;
     hemi.intensity = 0.24 + dayFactor * 0.68;
 
-    const skyDay = new THREE.Color(winterMode ? '#d5e2ee' : (clayLook ? '#f0dec6' : '#c8dff0'));
+    const skyDay = new THREE.Color(winterMode ? '#d5e2ee' : '#c8dff0');
     const skyDusk = new THREE.Color('#d9845b');
     const skyNight = new THREE.Color('#131c2e');
     const sky = skyNight.clone().lerp(skyDay, dayFactor).lerp(skyDusk, twilight * 0.55);
@@ -530,26 +524,22 @@ function applyEnvironmentStyle() {
     lampHaloMat.opacity = nightFactor * 0.34;
     nightFollowLight.intensity = nightFactor * 2.8;
 
-    // 2. Materials (Clay Look + Winter Snow)
-    ground.material = winterMode ? groundSnowMat : (clayLook ? groundClayMat : groundStdMat);
+    // 2. Materials (Winter Snow)
+    ground.material = winterMode ? groundSnowMat : groundStdMat;
     for (const pm of parkMeshes) {
         pm.material.color.set(winterMode ? '#e2ecf4' : '#7ea862');
     }
     for (const fm of foliageMeshes) {
         fm.material.color.set(winterMode ? fm.userData.winterColor : fm.userData.summerColor);
     }
-    tramBody.material = clayLook ? tramRedClay : tramRedStd;
-    tramStripe.material = clayLook ? tramWhiteClay : tramWhiteStd;
 
     for (const b of buildingMeshes) {
         const ms = b.userData.matSet;
-        const rMat = winterMode ? roofSnowMat : (clayLook ? ms.clayRoofMat : ms.roofMat);
-        const wMat = clayLook ? ms.clayWallMat : ms.wallMat;
-        b.material = [rMat, wMat];
+        b.material = [winterMode ? roofSnowMat : ms.roofMat, ms.wallMat];
     }
     for (const rc of roofCaps) {
         const ms = rc.userData.matSet;
-        rc.material = winterMode ? roofSnowMat : (clayLook ? ms.clayRoofMat : ms.roofMat);
+        rc.material = winterMode ? roofSnowMat : ms.roofMat;
     }
     snowPoints.visible = winterMode;
 
@@ -558,13 +548,6 @@ function applyEnvironmentStyle() {
     const mm = Math.round((h - Math.floor(h)) * 60) % 60;
     const tv = document.getElementById('timeVal');
     if (tv) tv.textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-}
-
-function toggleClayLook() {
-    clayLook = !clayLook;
-    document.getElementById('btnClay').textContent = `Clay Look: ${clayLook ? 'ON (12fps)' : 'OFF'}`;
-    document.getElementById('btnClay').classList.toggle('active', clayLook);
-    applyEnvironmentStyle();
 }
 
 function toggleStreetLabels() {
@@ -681,24 +664,10 @@ function stepOne(dt) {
         snowPoints.position.set(px, 0, pz);
     }
 
-    // Update avatar + camera (+ 12fps stop-motion clay boil & squash when Clay Look is ON)
+    // Update avatar + camera
     playerGroup.visible = !fpvMode && mode !== 'tram';
     playerGroup.position.set(px, 0, pz);
     playerGroup.rotation.y = yaw;
-
-    if (clayLook) {
-        if (clayClock.tick(dt)) {
-            boil(clayClock.frame);
-        }
-        const bob = Math.sin(steps * 0.22) * 0.08;
-        playerGroup.scale.setScalar(1.0);
-        squash(playerGroup, 1.0 + bob);
-        tramGroup.scale.setScalar(1.0);
-        squash(tramGroup, 1.0 + Math.sin(steps * 0.16) * 0.04);
-    } else {
-        playerGroup.scale.setScalar(1.0);
-        tramGroup.scale.setScalar(1.0);
-    }
 
     if (fpvMode) {
         const lookYaw = yaw + camYawOffset;
@@ -782,7 +751,6 @@ canvas.addEventListener('wheel', (e) => {
 // Input wiring
 window.addEventListener('keydown', (e) => {
     keys.add(e.code);
-    if (e.code === 'KeyC') toggleClayLook();
     if (e.code === 'KeyV') toggleFpv();
     if (e.code === 'KeyG') toggleStreetView();
     if (e.code === 'KeyL') toggleStreetLabels();
@@ -796,7 +764,6 @@ window.addEventListener('keyup', (e) => keys.delete(e.code));
 document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
     b.addEventListener('click', () => setMode(b.dataset.mode));
 });
-document.getElementById('btnClay').addEventListener('click', toggleClayLook);
 document.getElementById('btnFpv').addEventListener('click', toggleFpv);
 document.getElementById('btnStreetView').addEventListener('click', toggleStreetView);
 document.getElementById('btnLabels').addEventListener('click', toggleStreetLabels);
