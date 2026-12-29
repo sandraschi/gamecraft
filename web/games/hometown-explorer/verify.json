@@ -1,8 +1,8 @@
 {
   "slug": "hometown-explorer",
   "title": "Hometown Explorer: Vienna Center & Alsergrund",
-  "date": "2026-12-29T19:49:23.599Z",
-  "boot_ms": 2603,
+  "date": "2026-12-29T19:52:08.039Z",
+  "boot_ms": 2517,
   "self_test": {
     "pass": true,
     "checks": [
@@ -15,14 +15,14 @@
         "ok": true
       },
       {
-        "name": "ten-vienna-landmarks",
+        "name": "eleven-vienna-landmarks",
         "ok": true
       }
     ],
     "summary": "3/3 hometown-explorer checks passed"
   },
-  "steps": 867,
-  "sim_seconds": 14.4,
+  "steps": 1154,
+  "sim_seconds": 19.2,
   "checkpoints": [
     {
       "name": "start",
@@ -80,9 +80,14 @@
       "visited": 10
     },
     {
+      "name": "donaukanal",
+      "step": 1154,
+      "visited": 11
+    },
+    {
       "name": "win",
-      "step": 867,
-      "visited": 10
+      "step": 1154,
+      "visited": 11
     }
   ],
   "shots": [
@@ -97,11 +102,12 @@
     "shots/09-berggasse19.png",
     "shots/10-strudlhofstiege.png",
     "shots/11-julius-tandler-platz.png",
-    "shots/12-win.png"
+    "shots/12-donaukanal.png",
+    "shots/13-win.png"
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 6608,
+  "wall_ms": 6875,
   "console_errors": [],
   "console_warnings": [
     "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."

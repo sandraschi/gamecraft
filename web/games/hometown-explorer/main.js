@@ -108,6 +108,7 @@ scene.add(snowPoints);
 const groundStdMat = ground.material;
 const groundSnowMat = new THREE.MeshStandardMaterial({ color: '#e6edf4', roughness: 0.9 });
 const roofSnowMat = new THREE.MeshStandardMaterial({ color: '#e2ebf3', roughness: 0.88 });
+const waterMat = new THREE.MeshStandardMaterial({ color: '#2c7194', roughness: 0.22, metalness: 0.28 });
 const tramRedStd = new THREE.MeshStandardMaterial({ color: '#c82828', roughness: 0.45 });
 const tramWhiteStd = new THREE.MeshStandardMaterial({ color: '#f4f0e8', roughness: 0.5 });
 
@@ -198,6 +199,48 @@ function playBell() {
 
 function buildCity(data) {
     osmData = data;
+
+    // 0. Real OSM Waterways (Donaukanal + park ponds) rendered just under road bridges
+    const quayMat = new THREE.MeshStandardMaterial({ color: '#9c958a', roughness: 0.88 });
+    for (const ww of data.waterways || []) {
+        const riverW = 46;
+        for (let i = 0; i < ww.p.length - 1; i++) {
+            const [x1, z1] = ww.p[i];
+            const [x2, z2] = ww.p[i + 1];
+            const len = Math.hypot(x2 - x1, z2 - z1);
+            if (len < 1) continue;
+            const ang = Math.atan2(x2 - x1, z2 - z1);
+            const mx = (x1 + x2) * 0.5;
+            const mz = (z1 + z2) * 0.5;
+            const seg = new THREE.Mesh(new THREE.BoxGeometry(riverW, 0.06, len + 2), waterMat);
+            seg.position.set(mx, 0.04, mz);
+            seg.rotation.y = ang;
+            seg.receiveShadow = true;
+            scene.add(seg);
+
+            // Stone embankment promenades along both banks of the Donaukanal
+            const perpX = Math.cos(ang);
+            const perpZ = -Math.sin(ang);
+            for (const side of [-1, 1]) {
+                const quay = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.22, len + 2), quayMat);
+                quay.position.set(mx + perpX * side * (riverW * 0.5 + 1.6), 0.11, mz + perpZ * side * (riverW * 0.5 + 1.6));
+                quay.rotation.y = ang;
+                scene.add(quay);
+            }
+        }
+    }
+    for (const wp of data.waterPolys || []) {
+        if (wp.p.length < 3) continue;
+        const shape = new THREE.Shape();
+        wp.p.forEach(([x, z], i) => {
+            if (i === 0) shape.moveTo(x, -z);
+            else shape.lineTo(x, -z);
+        });
+        const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), waterMat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.y = 0.05;
+        scene.add(mesh);
+    }
 
     // 1. Real OSM Parks + lush multi-branch Viennese trees
     const parkMat = new THREE.MeshStandardMaterial({ color: '#7ea862', roughness: 0.9 });
@@ -526,6 +569,8 @@ function applyEnvironmentStyle() {
 
     // 2. Materials (Winter Snow)
     ground.material = winterMode ? groundSnowMat : groundStdMat;
+    waterMat.color.set(winterMode ? '#8cb8d4' : '#2c7194');
+    waterMat.roughness = winterMode ? 0.42 : 0.22;
     for (const pm of parkMeshes) {
         pm.material.color.set(winterMode ? '#e2ecf4' : '#7ea862');
     }
@@ -820,7 +865,7 @@ window.__gamecraft = {
         const checks = [
             { name: 'osm-buildings-loaded', ok: Boolean(osmData && osmData.buildings.length >= 200) },
             { name: 'osm-tram-tracks-loaded', ok: Boolean(osmData && osmData.trams.length >= 10) },
-            { name: 'ten-vienna-landmarks', ok: landmarkNodes.length === 10 },
+            { name: 'eleven-vienna-landmarks', ok: landmarkNodes.length === 11 },
         ];
         return {
             pass: checks.every((c) => c.ok),
