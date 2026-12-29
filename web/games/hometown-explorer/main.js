@@ -179,6 +179,7 @@ let fpvMode = false;
 let streetViewMode = false;
 let showStreetLabels = true;
 let winterMode = false;
+let photoFacades = false;
 let teleportMode = true;
 let timeOfDay = 15.5; // 0..24 hours
 let px = -140;
@@ -839,7 +840,7 @@ function applyEnvironmentStyle() {
 
     for (const b of buildingMeshes) {
         const ms = b.userData.matSet;
-        b.material = [winterMode ? roofSnowMat : ms.roofMat, ms.wallMat];
+        b.material = [winterMode ? roofSnowMat : ms.roofMat, photoFacades ? ms.photoWallMat : ms.wallMat];
     }
     for (const rc of roofCaps) {
         const ms = rc.userData.matSet;
@@ -866,6 +867,21 @@ function toggleWinter() {
     document.getElementById('btnWinter').textContent = `Winter: ${winterMode ? 'ON' : 'OFF'}`;
     document.getElementById('btnWinter').classList.toggle('active', winterMode);
     applyEnvironmentStyle();
+}
+
+function togglePhotoFacades() {
+    photoFacades = !photoFacades;
+    document.getElementById('btnPhotoFacades').textContent = `Photo Facades: ${photoFacades ? 'ON' : 'OFF'}`;
+    document.getElementById('btnPhotoFacades').classList.toggle('active', photoFacades);
+    applyEnvironmentStyle();
+}
+
+function openGoogle3DTiles() {
+    if (!osmData || !osmData.origin) return;
+    const { lat: oLat, lon: oLon, mPerLat = 111320, mPerLon = 74150 } = osmData.origin;
+    const curLat = oLat - pz / mPerLat;
+    const curLon = oLon + px / mPerLon;
+    window.open(`./google-3d.html?lat=${curLat.toFixed(6)}&lon=${curLon.toFixed(6)}`, '_blank', 'noopener');
 }
 
 function toggleTeleport() {
@@ -1080,6 +1096,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyG') toggleStreetView();
     if (e.code === 'KeyL') toggleStreetLabels();
     if (e.code === 'KeyN') toggleWinter();
+    if (e.code === 'KeyP') togglePhotoFacades();
     if (e.code === 'KeyT') toggleTeleport();
     if (e.code === 'KeyB') playBikeBell();
     if (e.code === 'KeyR') resetCamera();
@@ -1095,6 +1112,8 @@ document.getElementById('btnFpv').addEventListener('click', toggleFpv);
 document.getElementById('btnStreetView').addEventListener('click', toggleStreetView);
 document.getElementById('btnLabels').addEventListener('click', toggleStreetLabels);
 document.getElementById('btnWinter').addEventListener('click', toggleWinter);
+document.getElementById('btnPhotoFacades').addEventListener('click', togglePhotoFacades);
+document.getElementById('btnGoogle3D').addEventListener('click', openGoogle3DTiles);
 document.getElementById('btnTeleport').addEventListener('click', toggleTeleport);
 document.getElementById('btnResetCam').addEventListener('click', resetCamera);
 document.getElementById('btnAddrGo').addEventListener('click', () => {

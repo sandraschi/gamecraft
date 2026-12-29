@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vienna Photorealistic 3D Tiles (Google Maps Platform)</title>
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.124/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <style>
+        html, body, #cesiumContainer { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; background: #111; font-family: "Segoe UI", system-ui, sans-serif; }
+        .bar {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            z-index: 100;
+            background: rgba(18, 22, 30, 0.9);
+            border: 1px solid rgba(240, 190, 89, 0.45);
+            border-radius: 10px;
+            padding: 8px 12px;
+            color: #f6f0e6;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .bar a, .bar button {
+            background: rgba(240, 190, 89, 0.16);
+            border: 1px solid rgba(240, 190, 89, 0.4);
+            color: #f6f0e6;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .bar button:hover, .bar a:hover { background: #f0be59; color: #1a1714; font-weight: 700; }
+        #msg { font-size: 0.8rem; color: #f0be59; }
+    </style>
+</head>
+<body>
+    <div class="bar">
+        <a href="./index.html">&larr; Back to OSM 3D</a>
+        <button id="btnKey">Set Google API Key</button>
+        <span id="msg">Loading Google Photorealistic 3D Tiles...</span>
+    </div>
+    <div id="cesiumContainer"></div>
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const lat = parseFloat(params.get('lat')) || 48.21535;
+        const lon = parseFloat(params.get('lon')) || 16.35865;
+        const msgEl = document.getElementById('msg');
+
+        async function boot() {
+            let apiKey = localStorage.getItem('gmaps_3d_tiles_key') || '';
+            if (!apiKey) {
+                apiKey = prompt(
+                    'Paste your free-tier Google Maps Platform API key (with "Map Tiles API" enabled).\n' +
+                    'Stored only in your browser localStorage (never uploaded or committed).\n' +
+                    'Get one at: https://console.cloud.google.com/google/maps-apis/api-list'
+                ) || '';
+                apiKey = apiKey.trim();
+                if (apiKey) localStorage.setItem('gmaps_3d_tiles_key', apiKey);
+            }
+            if (!apiKey) {
+                msgEl.textContent = 'No API key set. Click "Set Google API Key" after enabling Map Tiles API in Google Cloud Console.';
+                return;
+            }
+
+            Cesium.GoogleMaps.defaultApiKey = apiKey;
+            const viewer = new Cesium.Viewer('cesiumContainer', {
+                imageryProvider: false,
+                baseLayerPicker: false,
+                geocoder: false,
+                timeline: false,
+                animation: false,
+                globe: false,
+                requestRenderMode: false,
+            });
+            try {
+                const tileset = await Cesium.createGooglePhotorealistic3DTileset();
+                viewer.scene.primitives.add(tileset);
+                viewer.camera.setView({
+                    destination: Cesium.Cartesian3.fromDegrees(lon, lat - 0.0022, 165),
+                    orientation: {
+                        heading: Cesium.Math.toRadians(0),
+                        pitch: Cesium.Math.toRadians(-32),
+                        roll: 0,
+                    },
+                });
+                msgEl.textContent = `Google Photorealistic 3D Tiles LIVE (${lat.toFixed(4)} N, ${lon.toFixed(4)} E) - Drag to orbit, Ctrl+Drag to tilt`;
+            } catch (err) {
+                msgEl.textContent = `Tile load failed: ${err.message}. Check that "Map Tiles API" is enabled on your key.`;
+            }
+        }
+
+        document.getElementById('btnKey').addEventListener('click', () => {
+            const cur = localStorage.getItem('gmaps_3d_tiles_key') || '';
+            const next = prompt('Enter Google Maps Platform API key (Map Tiles API enabled):', cur);
+            if (next !== null) {
+                localStorage.setItem('gmaps_3d_tiles_key', next.trim());
+                window.location.reload();
+            }
+        });
+
+        boot();
+    </script>
+</body>
+</html>

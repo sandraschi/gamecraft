@@ -204,6 +204,7 @@ function makeRoofTexture(colorHex) {
 }
 
 export function createBuildingMaterials() {
+    const loader = new THREE.TextureLoader();
     return FACADE_PALETTES.map((pal, idx) => {
         const { map, bump } = makeFacadeTextures(pal, 1090 + idx * 77);
         const roofMap = makeRoofTexture(pal.roof);
@@ -214,12 +215,23 @@ export function createBuildingMaterials() {
             roughness: 0.78,
             metalness: 0.04,
         });
+        const photoTex = loader.load(`./textures/facade-${(idx % 5) + 1}.jpg`);
+        photoTex.wrapS = THREE.RepeatWrapping;
+        photoTex.wrapT = THREE.RepeatWrapping;
+        photoTex.colorSpace = THREE.SRGBColorSpace;
+        const photoWallMat = new THREE.MeshStandardMaterial({
+            map: photoTex,
+            bumpMap: bump,
+            bumpScale: 0.18,
+            roughness: 0.76,
+            metalness: 0.05,
+        });
         const roofMat = new THREE.MeshStandardMaterial({
             map: roofMap,
             roughness: 0.85,
             metalness: 0.08,
         });
-        return { wallMat, roofMat, pal };
+        return { wallMat, photoWallMat, roofMat, pal };
     });
 }
 
