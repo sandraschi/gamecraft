@@ -1,8 +1,8 @@
 {
   "slug": "hometown-explorer",
   "title": "Hometown Explorer: Vienna Center & Alsergrund",
-  "date": "2026-12-29T20:16:04.843Z",
-  "boot_ms": 2216,
+  "date": "2026-12-29T20:19:28.458Z",
+  "boot_ms": 1848,
   "self_test": {
     "pass": true,
     "checks": [
@@ -25,8 +25,8 @@
     ],
     "summary": "4/4 hometown-explorer checks passed"
   },
-  "steps": 1203,
-  "sim_seconds": 20.1,
+  "steps": 1265,
+  "sim_seconds": 21.1,
   "checkpoints": [
     {
       "name": "start",
@@ -40,62 +40,62 @@
     },
     {
       "name": "staatsoper",
-      "step": 115,
+      "step": 116,
       "visited": 2
     },
     {
       "name": "museumsquartier",
-      "step": 251,
+      "step": 254,
       "visited": 3
     },
     {
       "name": "hofburg",
-      "step": 352,
+      "step": 340,
       "visited": 4
     },
     {
       "name": "parlament",
-      "step": 427,
+      "step": 399,
       "visited": 5
     },
     {
       "name": "rathaus",
-      "step": 511,
+      "step": 479,
       "visited": 6
     },
     {
       "name": "votivkirche",
-      "step": 603,
+      "step": 598,
       "visited": 7
     },
     {
       "name": "berggasse19",
-      "step": 684,
+      "step": 679,
       "visited": 8
     },
     {
       "name": "strudlhofstiege",
-      "step": 778,
+      "step": 773,
       "visited": 9
     },
     {
       "name": "julius-tandler-platz",
-      "step": 867,
+      "step": 860,
       "visited": 10
     },
     {
       "name": "friedensbruecke",
-      "step": 933,
+      "step": 913,
       "visited": 11
     },
     {
       "name": "donaukanal",
-      "step": 1203,
+      "step": 1265,
       "visited": 12
     },
     {
       "name": "win",
-      "step": 1203,
+      "step": 1265,
       "visited": 12
     }
   ],
@@ -117,7 +117,7 @@
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 6397,
+  "wall_ms": 6378,
   "console_errors": [],
   "console_warnings": [
     "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."

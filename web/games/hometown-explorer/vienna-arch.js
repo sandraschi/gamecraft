@@ -733,10 +733,10 @@ export function buildMuseumsQuartier() {
     return g;
 }
 
-// Friedensbruecke: exact OSM length & bearing spanning across the Donaukanal
-export function buildFriedensbruecke(meta = { ang: 2.187, len: 82.5 }) {
+// Friedensbruecke: strictly OSM length & bearing spanning across the Donaukanal
+export function buildFriedensbruecke(meta) {
     const g = new THREE.Group();
-    const len = meta?.len || 82.5;
+    const len = meta.len;
     const stone = new THREE.MeshStandardMaterial({ color: '#c8bfb0', roughness: 0.85 });
     const deckMat = new THREE.MeshStandardMaterial({ color: '#5c5a57', roughness: 0.9 });
     const iron = new THREE.MeshStandardMaterial({ color: '#2b5946', roughness: 0.45, metalness: 0.4 });
@@ -765,7 +765,7 @@ export function buildFriedensbruecke(meta = { ang: 2.187, len: 82.5 }) {
             g.add(post, globe);
         }
     }
-    g.rotation.y = meta?.ang ?? 2.187;
+    g.rotation.y = meta.ang;
     return g;
 }
 
