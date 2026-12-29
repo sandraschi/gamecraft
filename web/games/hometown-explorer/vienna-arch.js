@@ -293,35 +293,219 @@ export function buildParkTree() {
     return g;
 }
 
-// Hero landmark sculptures for Alsergrund
+function makeVotivRoofTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    // Famous Viennese glazed diamond roof tiles (green, gold, cream, terracotta)
+    ctx.fillStyle = '#3b5748';
+    ctx.fillRect(0, 0, 256, 256);
+    const cols = ['#4a6e59', '#c8a34e', '#e3d8bf', '#8f4634'];
+    const step = 32;
+    for (let y = -step; y < 256 + step; y += step) {
+        for (let x = -step; x < 256 + step; x += step) {
+            ctx.fillStyle = cols[((x + y) / step + 16) % cols.length];
+            ctx.beginPath();
+            ctx.moveTo(x, y - 12);
+            ctx.lineTo(x + 12, y);
+            ctx.lineTo(x, y + 12);
+            ctx.lineTo(x - 12, y);
+            ctx.closePath();
+            ctx.fill();
+        }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4, 6);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+function makeGothicWallTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#e7dfd0';
+    ctx.fillRect(0, 0, 256, 256);
+    // Subtle limestone ashlar courses
+    ctx.strokeStyle = 'rgba(110, 100, 88, 0.22)';
+    ctx.lineWidth = 1.5;
+    for (let y = 0; y < 256; y += 16) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+    }
+    // Pointed Gothic stained-glass lancet windows
+    for (let col = 0; col < 4; col++) {
+        const cx = col * 64 + 32;
+        ctx.fillStyle = '#2d3c52';
+        ctx.beginPath();
+        ctx.moveTo(cx - 14, 210);
+        ctx.lineTo(cx - 14, 95);
+        ctx.quadraticCurveTo(cx - 14, 52, cx, 36);
+        ctx.quadraticCurveTo(cx + 14, 52, cx + 14, 95);
+        ctx.lineTo(cx + 14, 210);
+        ctx.closePath();
+        ctx.fill();
+        // Tracery mullion + warm stained-glass glow
+        ctx.fillStyle = 'rgba(218, 168, 92, 0.35)';
+        ctx.fillRect(cx - 10, 96, 20, 105);
+        ctx.strokeStyle = '#dcd3c2';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx, 54); ctx.lineTo(cx, 210);
+        ctx.stroke();
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(3, 1);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+// Neo-Gothic Votivkirche (Heinrich von Ferstel, 1879): cruciform nave, transept, apse,
+// glazed diamond roof, flying buttresses, rose window, and twin openwork spires.
 export function buildVotivkirche() {
     const g = new THREE.Group();
     const stone = new THREE.MeshStandardMaterial({ color: '#e8e0cf', roughness: 0.78 });
-    const roof = new THREE.MeshStandardMaterial({ color: '#4c5e56', roughness: 0.75 });
-    const rose = new THREE.MeshStandardMaterial({ color: '#3b4e6b', emissive: '#6e8bb5', emissiveIntensity: 0.4 });
+    const stoneDark = new THREE.MeshStandardMaterial({ color: '#cfc5b2', roughness: 0.84 });
+    const wallMat = new THREE.MeshStandardMaterial({ map: makeGothicWallTexture(), roughness: 0.8 });
+    const roofMat = new THREE.MeshStandardMaterial({ map: makeVotivRoofTexture(), roughness: 0.65 });
+    const copperMat = new THREE.MeshStandardMaterial({ color: '#4c7c68', roughness: 0.5, metalness: 0.25 });
+    const goldMat = new THREE.MeshStandardMaterial({ color: '#f2c85b', metalness: 0.6, roughness: 0.3 });
+    const roseMat = new THREE.MeshStandardMaterial({
+        color: '#344c72',
+        emissive: '#8faee0',
+        emissiveIntensity: 0.55,
+        roughness: 0.3,
+    });
 
-    const nave = new THREE.Mesh(new THREE.BoxGeometry(20, 22, 42), stone);
-    nave.position.set(0, 11, 0);
+    // Stepped granite plinth
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(36, 1.4, 56), stoneDark);
+    plinth.position.set(0, 0.7, 0);
+    plinth.receiveShadow = true;
+    g.add(plinth);
+
+    // Main nave + lower side aisles
+    const nave = new THREE.Mesh(new THREE.BoxGeometry(15, 22, 46), wallMat);
+    nave.position.set(0, 12, 0);
     nave.castShadow = true;
-    const pitchedRoof = new THREE.Mesh(new THREE.ConeGeometry(16, 11, 4), roof);
-    pitchedRoof.rotation.y = Math.PI / 4;
-    pitchedRoof.scale.set(1, 1, 2.0);
-    pitchedRoof.position.set(0, 27, 0);
+    g.add(nave);
 
-    const roseWin = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 0.8, 18), rose);
-    roseWin.rotation.x = Math.PI / 2;
-    roseWin.position.set(0, 15, 21.1);
+    for (const sx of [-10.5, 10.5]) {
+        const aisle = new THREE.Mesh(new THREE.BoxGeometry(6.5, 12, 42), wallMat);
+        aisle.position.set(sx, 7, 1);
+        aisle.castShadow = true;
+        g.add(aisle);
+    }
 
-    g.add(nave, pitchedRoof, roseWin);
+    // Pitched diamond-tile nave roof (triangular prism via 3-sided cylinder)
+    const naveRoof = new THREE.Mesh(new THREE.CylinderGeometry(0, 10.5, 46, 3), roofMat);
+    naveRoof.rotation.x = Math.PI / 2;
+    naveRoof.rotation.y = Math.PI / 6;
+    naveRoof.scale.set(1.0, 1.0, 0.85);
+    naveRoof.position.set(0, 26.2, 0);
+    g.add(naveRoof);
 
-    for (const dx of [-7.5, 7.5]) {
-        const base = new THREE.Mesh(new THREE.BoxGeometry(6.2, 34, 6.2), stone);
-        base.position.set(dx, 17, 18);
-        base.castShadow = true;
-        const spire = new THREE.Mesh(new THREE.ConeGeometry(3.4, 38, 8), stone);
-        spire.position.set(dx, 53, 18);
+    // Transept (cross arm) + pitched roof
+    const transept = new THREE.Mesh(new THREE.BoxGeometry(34, 21, 13), wallMat);
+    transept.position.set(0, 11.5, -5);
+    transept.castShadow = true;
+    g.add(transept);
+
+    const trRoof = new THREE.Mesh(new THREE.CylinderGeometry(0, 9.2, 34, 3), roofMat);
+    trRoof.rotation.z = Math.PI / 2;
+    trRoof.rotation.x = Math.PI / 6;
+    trRoof.position.set(0, 25.0, -5);
+    g.add(trRoof);
+
+    // Semi-octagonal apse (choir) at north end
+    const apse = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.6, 19, 8), wallMat);
+    apse.position.set(0, 10.5, -23.5);
+    const apseRoof = new THREE.Mesh(new THREE.ConeGeometry(8.5, 8.5, 8), roofMat);
+    apseRoof.position.set(0, 24.2, -23.5);
+    g.add(apse, apseRoof);
+
+    // Copper crossing fleche (Dachreiter)
+    const fleche = new THREE.Mesh(new THREE.ConeGeometry(1.4, 15, 8), copperMat);
+    fleche.position.set(0, 35.5, -5);
+    g.add(fleche);
+
+    // Flying buttresses & pinnacles along both nave flanks
+    for (const sx of [-1, 1]) {
+        for (let z = -16; z <= 14; z += 7.5) {
+            if (Math.abs(z + 5) < 5) continue;
+            const pier = new THREE.Mesh(new THREE.BoxGeometry(1.8, 17, 1.8), stone);
+            pier.position.set(sx * 13.8, 9.5, z);
+            const pinnacle = new THREE.Mesh(new THREE.ConeGeometry(1.1, 4.5, 4), stone);
+            pinnacle.position.set(sx * 13.8, 20.2, z);
+            const flyer = new THREE.Mesh(new THREE.BoxGeometry(6.5, 1.2, 0.9), stone);
+            flyer.position.set(sx * 10.4, 15.8, z);
+            flyer.rotation.z = sx * 0.42;
+            g.add(pier, pinnacle, flyer);
+        }
+    }
+
+    // Grand entrance facade (south): 3 wimperg gables + stained-glass rose window with tracery
+    for (const px of [-6.8, 0, 6.8]) {
+        const portal = new THREE.Mesh(new THREE.BoxGeometry(px === 0 ? 5.6 : 4.2, 8.5, 2.2), stoneDark);
+        portal.position.set(px, 5.2, 23.6);
+        const wimperg = new THREE.Mesh(new THREE.ConeGeometry(px === 0 ? 4.2 : 3.1, 6.2, 4), stone);
+        wimperg.rotation.y = Math.PI / 4;
+        wimperg.position.set(px, 12.2, 23.8);
+        g.add(portal, wimperg);
+    }
+
+    const roseFrame = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.55, 8, 24), stone);
+    roseFrame.position.set(0, 17.8, 23.4);
+    const roseGlass = new THREE.Mesh(new THREE.CylinderGeometry(4.0, 4.0, 0.5, 24), roseMat);
+    roseGlass.rotation.x = Math.PI / 2;
+    roseGlass.position.set(0, 17.8, 23.2);
+    g.add(roseFrame, roseGlass);
+    for (let s = 0; s < 6; s++) {
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.24, 7.8, 0.4), stone);
+        spoke.rotation.z = (s * Math.PI) / 6;
+        spoke.position.set(0, 17.8, 23.5);
+        g.add(spoke);
+    }
+
+    // Iconic Twin Openwork Neo-Gothic Spires (99m-proportioned twin towers)
+    for (const dx of [-8.8, 8.8]) {
+        const tBase = new THREE.Mesh(new THREE.BoxGeometry(7.6, 26, 7.6), wallMat);
+        tBase.position.set(dx, 14, 20.2);
+        tBase.castShadow = true;
+
+        const belfry = new THREE.Mesh(new THREE.BoxGeometry(6.4, 14, 6.4), stone);
+        belfry.position.set(dx, 34, 20.2);
+        belfry.castShadow = true;
+
+        const octDrum = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 10, 8), stone);
+        octDrum.position.set(dx, 46, 20.2);
+        octDrum.castShadow = true;
+
+        // Openwork needle spire (faceted stone + subtle darker lancet ribs)
+        const spire = new THREE.Mesh(new THREE.ConeGeometry(3.2, 32, 8), stone);
+        spire.position.set(dx, 67, 20.2);
         spire.castShadow = true;
-        g.add(base, spire);
+
+        const finial = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.6, 0.45), goldMat);
+        finial.position.set(dx, 84.5, 20.2);
+        const crossBar = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.45, 0.45), goldMat);
+        crossBar.position.set(dx, 85.2, 20.2);
+
+        g.add(tBase, belfry, octDrum, spire, finial, crossBar);
+
+        // 4 corner pinnacles around each tower transition
+        for (const cx of [-3.3, 3.3]) {
+            for (const cz of [-3.3, 3.3]) {
+                const pin = new THREE.Mesh(new THREE.ConeGeometry(0.85, 7.5, 4), stone);
+                pin.position.set(dx + cx, 44.5, 20.2 + cz);
+                g.add(pin);
+            }
+        }
     }
     return g;
 }

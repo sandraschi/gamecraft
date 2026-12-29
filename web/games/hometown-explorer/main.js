@@ -238,8 +238,11 @@ function buildCity(data) {
     tramPath = longestTram.length >= 2 ? longestTram : [[-240, 260], [-210, -240]];
 
     // 4. Real OSM Buildings with procedural Viennese Gruenderzeit facades, beveled cornices & tiled roofs
+    const votivLm = data.landmarks.find((l) => l.id === 'votivkirche');
     data.buildings.forEach((b, idx) => {
         if (b.p.length < 3) return;
+        // Skip raw OSM footprint directly under our sculpted Votivkirche cathedral
+        if (votivLm && Math.hypot(b.p[0][0] - votivLm.pos[0], b.p[0][1] - votivLm.pos[1]) < 36) return;
         const shape = new THREE.Shape();
         b.p.forEach(([x, z], i) => {
             if (i === 0) shape.moveTo(x, -z);
