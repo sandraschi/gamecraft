@@ -149,6 +149,12 @@ export function startServer(port: number = DEFAULT_PORT) {
       // Pixel family: the same arcade serves the pixelcore tree under /pixel (engine modules are ES imports,
       // so the games cannot be opened from file://). Verify with pixel/scripts/verify.mjs, not this server.
       if (pathname.startsWith("/pixel/")) return file(safeJoin(REPO, pathname.slice(1)));
+      // Claymation family: vendored fournarin/claymation + local three.js under /clay/.
+      if (pathname.startsWith("/clay/")) {
+        let rel = pathname.slice(1);
+        if (rel.endsWith("/")) rel += "index.html";
+        return file(safeJoin(REPO, rel));
+      }
       if (pathname.startsWith("/games/")) {
         let rel = pathname.slice("/games/".length);
         if (rel.endsWith("/")) rel += "index.html";

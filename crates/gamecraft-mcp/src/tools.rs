@@ -500,6 +500,45 @@ pub fn tool_export_scene(args: &Value) -> ToolOutcome {
     ))
 }
 
+/// The clay track's gate, opt-in like the web and pixel gates: it launches node and headless Chrome.
+fn clay_gate(root: &std::path::Path, game: &catalog::GameEntry, timeout: u64) -> ToolOutcome {
+    if std::env::var("GAMECRAFT_MCP_ALLOW_CLAY").ok().as_deref() != Some("1") {
+        return Err(fail(
+            "clay_gate_disabled",
+            "Running the clay gate is turned off on this server.",
+            "It launches node and headless Chrome, so it is opt-in. Restart the server with GAMECRAFT_MCP_ALLOW_CLAY=1, or read the last result instead.",
+            format!("game_report {{\"slug\": \"{}\", \"kind\": \"clay\"}}", game.slug),
+        ));
+    }
+    let run = catalog::clay_verify(root, game.slug.as_str(), timeout).map_err(|reason| {
+        fail(
+            "clay_gate_failed_to_run",
+            reason,
+            "Check that node 22+ and Chrome are installed (CHROME=/path/to/chrome overrides the search).",
+            "game_report for the previous result",
+        )
+    })?;
+    let pass = run
+        .pointer("/verify/pass")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let failed = run
+        .pointer("/verify/failed")
+        .and_then(Value::as_str)
+        .unwrap_or("");
+    let summary = if pass {
+        format!("{} passes its gate.", game.title)
+    } else {
+        format!("{} FAILS its gate: {failed}.", game.title)
+    };
+    let mut data = run;
+    if let Some(map) = data.as_object_mut() {
+        map.insert("pass".to_string(), Value::Bool(pass));
+        map.insert("kind".to_string(), json!("clay"));
+    }
+    Ok((summary, data))
+}
+
 /// The pixel track's gate, opt-in like the web and Bevy gates: it launches node and headless Chrome.
 fn pixel_gate(root: &std::path::Path, game: &catalog::GameEntry, timeout: u64) -> ToolOutcome {
     if std::env::var("GAMECRAFT_MCP_ALLOW_PIXEL").ok().as_deref() != Some("1") {
@@ -566,6 +605,7 @@ pub fn tool_game_verify(args: &Value) -> ToolOutcome {
             Ok((summary, data))
         }
         GameKind::Pixel => pixel_gate(root.as_path(), &game, timeout),
+        GameKind::Clay => clay_gate(root.as_path(), &game, timeout),
         GameKind::Bevy => {
             if std::env::var("GAMECRAFT_MCP_ALLOW_BEVY").ok().as_deref() != Some("1") {
                 return Err(fail("bevy_gate_disabled", "Running the Bevy gate is turned off on this server.", "It runs cargo (a cold optimised build takes about 15 minutes) and opens a game window, so it is opt-in. Restart the server with GAMECRAFT_MCP_ALLOW_BEVY=1, or read the last result instead.", format!("game_report {{\"slug\": \"{}\", \"kind\": \"bevy\"}}", game.slug)));

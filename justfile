@@ -107,6 +107,10 @@ pixel-serve:
 pixel-verify:
     Set-Location pixel; node scripts/verify.mjs
 
+# claymation family gate: headless boot + self-play win + screenshots + selfTest (Node 22+, vendored claymation)
+clay-verify:
+    Set-Location clay; node scripts/verify.mjs
+
 # PWA gate: manifests + icons, service worker precache, every game boots offline
 web-pwa:
     $env:Path = "$env:USERPROFILE\\.bun\\bin;$env:Path"; Set-Location web; node scripts/pwa-check.ts

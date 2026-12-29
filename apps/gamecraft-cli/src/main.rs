@@ -926,6 +926,7 @@ fn cmd_verify(slug: &str, timeout: u64, json: bool) {
         }
         GameKind::Bevy => catalog::bevy_verify(root.as_path(), game.slug.as_str(), timeout),
         GameKind::Pixel => catalog::pixel_verify(root.as_path(), game.slug.as_str(), timeout),
+        GameKind::Clay => catalog::clay_verify(root.as_path(), game.slug.as_str(), timeout),
     };
     match run {
         Ok(value) => {

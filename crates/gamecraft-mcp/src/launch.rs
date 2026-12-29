@@ -187,6 +187,17 @@ pub fn pixel_url(slug: &str, mode: Mode) -> String {
     format!("http://127.0.0.1:{WEB_PORT}/pixel/games/{slug}/{suffix}")
 }
 
+/// URL of a claymation-track game on the local arcade (the same server, one `/clay` prefix).
+#[must_use]
+pub fn clay_url(slug: &str, mode: Mode) -> String {
+    let suffix = if mode == Mode::Demo {
+        "?autoplay=1"
+    } else {
+        ""
+    };
+    format!("http://127.0.0.1:{WEB_PORT}/clay/games/{slug}/{suffix}")
+}
+
 /// True when whatever listens on the arcade port is the `GameCraft` arcade: it must
 /// answer `/api/games` with the game list. A bare connect is not enough, since any
 /// process holding the port would otherwise get a browser opened at it.
@@ -343,19 +354,23 @@ pub fn launch(
 ) -> Result<Launched, String> {
     catalog::playable(game)?;
     match game.kind {
-        GameKind::Web | GameKind::Pixel => {
-            let pixel = game.kind == GameKind::Pixel;
+        GameKind::Web | GameKind::Pixel | GameKind::Clay => {
             let server_started = ensure_web_server(root)?;
             if let Some(pid) = server_started {
                 let mut table = read_table(root);
                 table.server = Some(pid);
                 write_table(root, &table)?;
             }
-            serves_checkout(WEB_PORT, game, if pixel { "/pixel" } else { "" })?;
-            let url = if pixel {
-                pixel_url(game.slug.as_str(), mode)
-            } else {
-                web_url(game.slug.as_str(), mode)
+            let prefix = match game.kind {
+                GameKind::Pixel => "/pixel",
+                GameKind::Clay => "/clay",
+                _ => "",
+            };
+            serves_checkout(WEB_PORT, game, prefix)?;
+            let url = match game.kind {
+                GameKind::Pixel => pixel_url(game.slug.as_str(), mode),
+                GameKind::Clay => clay_url(game.slug.as_str(), mode),
+                _ => web_url(game.slug.as_str(), mode),
             };
             let opened = if open {
                 open_browser(url.as_str())?;

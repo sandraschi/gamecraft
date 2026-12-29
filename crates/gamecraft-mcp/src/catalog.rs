@@ -23,10 +23,12 @@ pub enum GameKind {
     Bevy,
     /// pixelcore page under `pixel/games/` (WebGL2 pixel art, zero npm dependencies).
     Pixel,
+    /// claymation page under `clay/games/` (12fps stop-motion clay on Three.js).
+    Clay,
 }
 
 impl GameKind {
-    /// Lowercase name used in JSON and filters (`godot`, `web`).
+    /// Lowercase name used in JSON and filters (`godot`, `web`, `bevy`, `pixel`, `clay`).
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
@@ -34,11 +36,12 @@ impl GameKind {
             Self::Web => "web",
             Self::Bevy => "bevy",
             Self::Pixel => "pixel",
+            Self::Clay => "clay",
         }
     }
 
     /// Every runtime, in sidebar order.
-    pub const ALL: [Self; 4] = [Self::Godot, Self::Web, Self::Bevy, Self::Pixel];
+    pub const ALL: [Self; 5] = [Self::Godot, Self::Web, Self::Bevy, Self::Pixel, Self::Clay];
 
     /// Heading used in the sidebar, the grid and the CLI table.
     #[must_use]
@@ -48,6 +51,7 @@ impl GameKind {
             Self::Web => "three.js",
             Self::Bevy => "Bevy",
             Self::Pixel => "pixelcore",
+            Self::Clay => "claymation",
         }
     }
 
@@ -59,6 +63,7 @@ impl GameKind {
             Self::Web => &WEB_GROUPS,
             Self::Bevy => &BEVY_GROUPS,
             Self::Pixel => &PIXEL_GROUPS,
+            Self::Clay => &CLAY_GROUPS,
         }
     }
 
@@ -91,6 +96,9 @@ pub const BEVY_GROUPS: [&str; 2] = ["Puzzles", "Worlds and sims"];
 
 /// Sidebar groups for pixelcore games, in display order (from `category` in `game.json`).
 pub const PIXEL_GROUPS: [&str; 1] = ["Pixel art"];
+
+/// Sidebar groups for claymation games, in display order (from `category` in `game.json`).
+pub const CLAY_GROUPS: [&str; 1] = ["Claymation"];
 
 /// Last verification result, as recorded on disk by the gates.
 #[derive(Debug, Clone, Serialize, PartialEq)]
@@ -337,6 +345,7 @@ fn collect(root: &Path, kind: GameKind, out: &mut Vec<GameEntry>) {
         GameKind::Web => (root.join("web").join("games"), "game.json"),
         GameKind::Bevy => (root.join("bevy").join("games"), "game.json"),
         GameKind::Pixel => (root.join("pixel").join("games"), "game.json"),
+        GameKind::Clay => (root.join("clay").join("games"), "game.json"),
     };
     let Ok(entries) = std::fs::read_dir(base) else {
         return;
@@ -365,11 +374,12 @@ fn collect(root: &Path, kind: GameKind, out: &mut Vec<GameEntry>) {
                 slug,
                 dir,
             },
-            GameKind::Web | GameKind::Bevy | GameKind::Pixel => {
+            GameKind::Web | GameKind::Bevy | GameKind::Pixel | GameKind::Clay => {
                 let meta = read_json(dir.join("game.json").as_path()).unwrap_or(Value::Null);
                 let (fallback_group, verify) = match kind {
                     GameKind::Web => ("More three.js", web_verify_summary(dir.as_path())),
                     GameKind::Pixel => ("More pixel", pixel_verify_summary(dir.as_path())),
+                    GameKind::Clay => ("Claymation", pixel_verify_summary(dir.as_path())),
                     _ => ("More Bevy", bevy_verify_summary(dir.as_path())),
                 };
                 GameEntry {
@@ -406,6 +416,7 @@ pub fn discover_all(root: &Path) -> Vec<GameEntry> {
     collect(root, GameKind::Web, &mut games);
     collect(root, GameKind::Bevy, &mut games);
     collect(root, GameKind::Pixel, &mut games);
+    collect(root, GameKind::Clay, &mut games);
     games.sort_by_key(|g| g.title.to_lowercase());
     games
 }
@@ -471,7 +482,7 @@ pub fn suggest(games: &[GameEntry], slug: &str) -> Vec<String> {
 pub fn report(game: &GameEntry) -> Value {
     let text = |name: &str| std::fs::read_to_string(game.dir.join(name)).ok();
     let gate_record = match game.kind {
-        GameKind::Web | GameKind::Bevy | GameKind::Pixel => {
+        GameKind::Web | GameKind::Bevy | GameKind::Pixel | GameKind::Clay => {
             read_json(game.dir.join("verify.json").as_path())
         }
         GameKind::Godot => Some(json!({
@@ -757,6 +768,41 @@ pub fn pixel_verify(root: &Path, slug: &str, timeout_s: u64) -> Result<Value, St
     )
 }
 
+/// Run `clay/scripts/verify.mjs <slug>` and return the written `verify.json`.
+///
+/// # Errors
+///
+/// Returns a reason when node cannot be launched, the run times out, or no `verify.json` appears.
+pub fn clay_verify(root: &Path, slug: &str, timeout_s: u64) -> Result<Value, String> {
+    let clay = root.join("clay");
+    let mut command = std::process::Command::new(if cfg!(windows) { "node.exe" } else { "node" });
+    command
+        .current_dir(&clay)
+        .arg("--no-deprecation")
+        .arg("scripts/verify.mjs")
+        .arg(slug);
+    let output = crate::proc_guard::run_with_timeout(
+        &mut command,
+        std::time::Duration::from_secs(timeout_s),
+    )
+    .map_err(|err| format!("cannot launch node: {err}"))?;
+    if output.timed_out {
+        return Err(format!(
+            "the clay gate for {slug} did not finish within {timeout_s} s"
+        ));
+    }
+    let verify = read_json(clay.join("games").join(slug).join("verify.json").as_path())
+        .ok_or_else(|| {
+            format!(
+                "no verify.json after the run; gate output: {}",
+                output.stdout.lines().last().unwrap_or("")
+            )
+        })?;
+    Ok(
+        json!({ "slug": slug, "elapsed_ms": output.elapsed.as_millis(), "verify": verify, "gate_output": output.stdout.lines().rfind(|l| !l.trim().is_empty()) }),
+    )
+}
+
 /// Can this entry be started? A web entry needs its `entry` page (default `index.html`):
 /// some catalog entries are case files or data with a `game.json` and no code.
 ///
@@ -765,7 +811,7 @@ pub fn pixel_verify(root: &Path, slug: &str, timeout_s: u64) -> Result<Value, St
 /// Returns the reason the entry cannot be started.
 pub fn playable(game: &GameEntry) -> Result<(), String> {
     match game.kind {
-        GameKind::Web | GameKind::Pixel => {
+        GameKind::Web | GameKind::Pixel | GameKind::Clay => {
             let meta = read_json(game.dir.join("game.json").as_path()).unwrap_or(Value::Null);
             let page = str_field(&meta, "entry").unwrap_or_else(|| "index.html".to_string());
             if game.dir.join(page.as_str()).is_file() {
@@ -1049,7 +1095,10 @@ mod tests {
         assert_eq!(GameKind::parse("pixel"), Some(GameKind::Pixel));
         assert_eq!(GameKind::Pixel.label(), "pixelcore");
         assert_eq!(GameKind::Pixel.groups(), &["Pixel art"]);
-        assert_eq!(GameKind::ALL.len(), 4);
+        assert_eq!(GameKind::parse("clay"), Some(GameKind::Clay));
+        assert_eq!(GameKind::Clay.label(), "claymation");
+        assert_eq!(GameKind::Clay.groups(), &["Claymation"]);
+        assert_eq!(GameKind::ALL.len(), 5);
         let missing = flock.map(|g| bevy_launch(g, root.as_path()));
         assert!(missing.is_some_and(|r| r.err().is_some_and(|hint| hint
             .contains("--profile play")

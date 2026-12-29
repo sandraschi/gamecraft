@@ -1158,6 +1158,9 @@ impl DesktopState {
                 GameKind::Pixel => {
                     gamecraft_mcp::catalog::pixel_verify(root.as_path(), game.slug.as_str(), 300)
                 }
+                GameKind::Clay => {
+                    gamecraft_mcp::catalog::clay_verify(root.as_path(), game.slug.as_str(), 300)
+                }
             };
             let _ = tx.send(result);
         });
