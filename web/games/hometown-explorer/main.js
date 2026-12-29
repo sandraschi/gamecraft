@@ -66,6 +66,7 @@ const buildingMeshes = [];
 const roofCaps = [];
 const foliageMeshes = [];
 const parkMeshes = [];
+let treeCanopyInst = null;
 const streetLabelsGroup = new THREE.Group();
 scene.add(streetLabelsGroup);
 const landmarkNodes = [];
@@ -74,6 +75,29 @@ let addressPin = null;
 let addrIndex = []; // { norm, label, pos }
 let tramPath = [];
 let osmData = null;
+
+// FPV Bicycle Handlebars + brass bell (attached to camera in Bike + FPV mode!)
+const bikeHandlebars = new THREE.Group();
+const barMat = new THREE.MeshStandardMaterial({ color: '#2b2d30', roughness: 0.4, metalness: 0.65 });
+const gripMat = new THREE.MeshStandardMaterial({ color: '#5c3c28', roughness: 0.85 });
+const bellMat = new THREE.MeshStandardMaterial({ color: '#e6b84c', roughness: 0.25, metalness: 0.85 });
+const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.35, 8), barMat);
+stem.position.set(0, -0.58, -0.95);
+const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.92, 8), barMat);
+bar.rotation.z = Math.PI / 2;
+bar.position.set(0, -0.46, -0.95);
+for (const sx of [-0.42, 0.42]) {
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.22, 8), gripMat);
+    grip.rotation.z = Math.PI / 2;
+    grip.position.set(sx, -0.46, -0.95);
+    bikeHandlebars.add(grip);
+}
+const bellDome = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), bellMat);
+bellDome.position.set(0.2, -0.42, -0.95);
+bikeHandlebars.add(stem, bar, bellDome);
+bikeHandlebars.visible = false;
+camera.add(bikeHandlebars);
+scene.add(camera);
 
 // Shared street-lamp materials (automatically glow at dusk/night)
 const lampBulbMat = new THREE.MeshStandardMaterial({
@@ -181,6 +205,30 @@ function recordCheckpoint(name) {
     checkpoints.push({ name, step: steps, visited: visited.size });
 }
 
+function playBikeBell() {
+    if (VERIFY) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+        const ac = new AC();
+        const now = ac.currentTime;
+        [0, 0.14].forEach((off) => {
+            [1760, 2637].forEach((f, j) => {
+                const osc = ac.createOscillator();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(f, now + off);
+                const g = ac.createGain();
+                g.gain.setValueAtTime(0.001, now + off);
+                g.gain.linearRampToValueAtTime(j === 0 ? 0.14 : 0.07, now + off + 0.008);
+                g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.35);
+                osc.connect(g).connect(ac.destination);
+                osc.start(now + off);
+                osc.stop(now + off + 0.38);
+            });
+        });
+    } catch { /* ignore */ }
+}
+
 function playBell() {
     if (VERIFY) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -275,43 +323,77 @@ function buildCity(data) {
         return best;
     }
 
-    // 1. Real OSM Parks + lush multi-branch Viennese trees strictly inside park polygons (never in water)
+    // 1. Real OSM Parks (ground turf) + GPU-instanced 8,553 real Stadt Wien Baumkataster street & park trees!
     const parkMat = new THREE.MeshStandardMaterial({ color: '#7ea862', roughness: 0.9 });
     for (const pk of data.parks) {
         if (pk.p.length < 3) continue;
         const shape = new THREE.Shape();
-        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
         pk.p.forEach(([x, z], i) => {
             if (i === 0) shape.moveTo(x, -z);
             else shape.lineTo(x, -z);
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (z < minZ) minZ = z;
-            if (z > maxZ) maxZ = z;
         });
-        const geom = new THREE.ShapeGeometry(shape);
-        const mesh = new THREE.Mesh(geom, parkMat);
+        const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), parkMat);
         mesh.rotation.x = -Math.PI / 2;
         mesh.position.y = 0.08;
         mesh.receiveShadow = true;
         scene.add(mesh);
         parkMeshes.push(mesh);
+    }
 
-        // Place trees on a deterministic grid strictly inside the park polygon and >= 30m from river centerline
-        let placed = 0;
-        const stepX = Math.max(14, (maxX - minX) / 4);
-        const stepZ = Math.max(14, (maxZ - minZ) / 4);
-        for (let tx = minX + 6; tx <= maxX - 6 && placed < 6; tx += stepX) {
-            for (let tz = minZ + 6; tz <= maxZ - 6 && placed < 6; tz += stepZ) {
-                if (pointInPoly(tx, tz, pk.p) && minDistToWater(tx, tz) > 30) {
-                    const tree = buildParkTree(foliageMeshes);
-                    tree.position.set(tx, 0, tz);
-                    tree.scale.setScalar(0.82 + (placed % 3) * 0.16);
-                    scene.add(tree);
-                    placed++;
-                }
-            }
+    // GPU-instanced real Baumkataster trees (all 8,553 real Vienna trees in just 2 draw calls!)
+    const realTrees = data.ogdTrees || [];
+    if (realTrees.length > 0) {
+        const trunkGeom = new THREE.CylinderGeometry(0.18, 0.3, 1.0, 6);
+        trunkGeom.translate(0, 0.5, 0);
+        const canopyGeom = new THREE.DodecahedronGeometry(1.0, 1);
+        const trunkMat = new THREE.MeshStandardMaterial({ color: '#543c2c', roughness: 0.94 });
+        const canopyMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.86 });
+        const trunkInst = new THREE.InstancedMesh(trunkGeom, trunkMat, realTrees.length);
+        treeCanopyInst = new THREE.InstancedMesh(canopyGeom, canopyMat, realTrees.length);
+
+        const dummy = new THREE.Object3D();
+        const col = new THREE.Color();
+        const shades = ['#3b6b35', '#497e3f', '#578f49', '#3f7339', '#61964d'];
+        for (let i = 0; i < realTrees.length; i++) {
+            const [tx, tz, h, r] = realTrees[i];
+            const trunkH = h * 0.44;
+            dummy.position.set(tx, 0, tz);
+            dummy.scale.set(1, trunkH, 1);
+            dummy.rotation.set(0, (i * 1.618) % 6.28, 0);
+            dummy.updateMatrix();
+            trunkInst.setMatrixAt(i, dummy.matrix);
+
+            const cr = Math.max(1.8, r * 0.85);
+            dummy.position.set(tx, trunkH + cr * 0.72, tz);
+            dummy.scale.set(cr, cr * 0.88, cr);
+            dummy.updateMatrix();
+            treeCanopyInst.setMatrixAt(i, dummy.matrix);
+            col.set(shades[i % shades.length]);
+            treeCanopyInst.setColorAt(i, col);
         }
+        trunkInst.instanceMatrix.needsUpdate = true;
+        treeCanopyInst.instanceMatrix.needsUpdate = true;
+        if (treeCanopyInst.instanceColor) treeCanopyInst.instanceColor.needsUpdate = true;
+        scene.add(trunkInst, treeCanopyInst);
+    }
+
+    // GPU-instanced real WienMobil Rad bike-share docks (1 draw call)
+    const docks = data.bikeDocks || [];
+    if (docks.length > 0) {
+        const dockGeom = new THREE.BoxGeometry(4.6, 1.4, 1.4);
+        dockGeom.translate(0, 0.7, 0);
+        const dockMat = new THREE.MeshStandardMaterial({ color: '#d63031', roughness: 0.5, metalness: 0.25 });
+        const dockInst = new THREE.InstancedMesh(dockGeom, dockMat, docks.length);
+        const dummy = new THREE.Object3D();
+        docks.forEach((dk, i) => {
+            dummy.position.set(dk.p[0], 0.12, dk.p[1]);
+            dummy.rotation.set(0, 0, 0);
+            dummy.scale.set(1, 1, 1);
+            dummy.updateMatrix();
+            dockInst.setMatrixAt(i, dummy.matrix);
+        });
+        dockInst.instanceMatrix.needsUpdate = true;
+        scene.add(dockInst);
     }
 
     // 2. Real OSM Roads (seamless world-Y aligned segments + rounded corner joints + street names + street lamps)
@@ -462,6 +544,33 @@ function buildCity(data) {
         scene.add(mesh);
         buildingMeshes.push(mesh);
     });
+
+    // 4b. Real OSM 3D building:part sub-parts (towers, domes, stepped roofs with real OSM heights & colors)
+    const clearedHeroPositions = ['votivkirche', 'stephansdom', 'rathaus', 'parlament', 'museumsquartier']
+        .map((id) => data.landmarks.find((l) => l.id === id)?.pos)
+        .filter(Boolean);
+    for (const bp of data.buildingParts || []) {
+        if (bp.p.length < 3) continue;
+        const bx = bp.p[0][0], bz = bp.p[0][1];
+        if (clearedHeroPositions.some((hp) => Math.hypot(bx - hp[0], bz - hp[1]) < 52)) continue;
+        const depth = Math.max(1.5, bp.h - (bp.mh || 0));
+        const shape = new THREE.Shape();
+        bp.p.forEach(([x, z], i) => {
+            if (i === 0) shape.moveTo(x, -z);
+            else shape.lineTo(x, -z);
+        });
+        const geom = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false, UVGenerator: VIENNA_UV_GENERATOR });
+        geom.rotateX(-Math.PI / 2);
+        const wallCol = bp.c && bp.c.startsWith('#') ? bp.c : '#e8dec8';
+        const roofCol = bp.rc && bp.rc.startsWith('#') ? bp.rc : '#6f4a3c';
+        const mesh = new THREE.Mesh(geom, [
+            new THREE.MeshStandardMaterial({ color: roofCol, roughness: 0.82 }),
+            new THREE.MeshStandardMaterial({ color: wallCol, roughness: 0.78 }),
+        ]);
+        mesh.position.y = bp.mh || 0;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+    }
 
     // 5. Real Alsergrund Landmarks with architectural hero models + translucent beacons
     for (const lm of data.landmarks) {
@@ -724,6 +833,9 @@ function applyEnvironmentStyle() {
     for (const fm of foliageMeshes) {
         fm.material.color.set(winterMode ? fm.userData.winterColor : fm.userData.summerColor);
     }
+    if (treeCanopyInst) {
+        treeCanopyInst.material.color.set(winterMode ? '#dce8f2' : '#ffffff');
+    }
 
     for (const b of buildingMeshes) {
         const ms = b.userData.matSet;
@@ -872,8 +984,9 @@ function stepOne(dt) {
         snowPoints.position.set(px, 0, pz);
     }
 
-    // Update avatar + camera
+    // Update avatar + camera + FPV bike handlebars
     playerGroup.visible = !fpvMode && mode !== 'tram';
+    bikeHandlebars.visible = fpvMode && mode === 'bike' && !streetViewMode;
     playerGroup.position.set(px, 0, pz);
     playerGroup.rotation.y = yaw;
 
@@ -968,6 +1081,7 @@ window.addEventListener('keydown', (e) => {
     if (e.code === 'KeyL') toggleStreetLabels();
     if (e.code === 'KeyN') toggleWinter();
     if (e.code === 'KeyT') toggleTeleport();
+    if (e.code === 'KeyB') playBikeBell();
     if (e.code === 'KeyR') resetCamera();
     if (e.code === 'Digit1') setMode('walk');
     if (e.code === 'Digit2') setMode('bike');
