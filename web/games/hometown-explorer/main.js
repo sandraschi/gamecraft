@@ -105,6 +105,7 @@ scene.add(playerGroup);
 let ready = false;
 let mode = 'walk'; // walk | bike | tram
 let clayLook = false;
+let fpvMode = false;
 let px = -140;
 let pz = 420;
 let yaw = 0;
@@ -113,9 +114,10 @@ let steps = 0;
 let won = false;
 let autoplayOn = false;
 let waypointTarget = null;
-// Free camera orbit / pan / zoom offsets
+// Free camera orbit / pan / zoom / FPV look offsets
 let camYawOffset = 0;
-let camPitch = 0.62; // radians above horizon
+let camPitch = 0.62; // radians above horizon (3rd-person)
+let fpvPitch = 0.04; // radians above horizon (1st-person)
 let camDist = 66;
 let panX = 0;
 let panZ = 0;
@@ -354,6 +356,18 @@ function setMode(nextMode) {
     }
 }
 
+function toggleFpv() {
+    fpvMode = !fpvMode;
+    document.getElementById('btnFpv').textContent = `FPV: ${fpvMode ? 'ON' : 'OFF'}`;
+    document.getElementById('btnFpv').classList.toggle('active', fpvMode);
+    if (fpvMode) {
+        camYawOffset = 0;
+        fpvPitch = 0.04;
+        panX = 0;
+        panZ = 0;
+    }
+}
+
 function toggleClayLook() {
     clayLook = !clayLook;
     document.getElementById('btnClay').textContent = `Clay Look: ${clayLook ? 'ON (12fps)' : 'OFF'}`;
@@ -461,8 +475,8 @@ function stepOne(dt) {
         }
     }
 
-    // Update avatar + chase camera (+ 12fps stop-motion clay boil & squash when Clay Look is ON)
-    playerGroup.visible = mode !== 'tram';
+    // Update avatar + camera (+ 12fps stop-motion clay boil & squash when Clay Look is ON)
+    playerGroup.visible = !fpvMode && mode !== 'tram';
     playerGroup.position.set(px, 0, pz);
     playerGroup.rotation.y = yaw;
 
@@ -480,22 +494,38 @@ function stepOne(dt) {
         tramGroup.scale.setScalar(1.0);
     }
 
-    const totalYaw = yaw + camYawOffset;
-    const targetX = px + panX;
-    const targetZ = pz + panZ;
-    const horiz = Math.cos(camPitch) * camDist;
-    const vert = Math.sin(camPitch) * camDist;
-    camera.position.set(
-        targetX + Math.sin(totalYaw) * horiz,
-        Math.max(4, vert),
-        targetZ + Math.cos(totalYaw) * horiz
-    );
-    camera.lookAt(targetX, 6, targetZ);
+    if (fpvMode) {
+        const lookYaw = yaw + camYawOffset;
+        const eyeY = mode === 'tram' ? 2.8 : mode === 'bike' ? 2.2 : 1.9;
+        const fwdOffset = mode === 'tram' ? 7.6 : 0;
+        const cx = px + Math.sin(yaw) * fwdOffset;
+        const cz = pz + Math.cos(yaw) * fwdOffset;
+        // Forward direction in Walk/Bike is (-sin(yaw), -cos(yaw)); in Tram is (+sin(yaw), +cos(yaw))
+        const dirSign = mode === 'tram' ? 1 : -1;
+        const fx = dirSign * Math.sin(lookYaw) * Math.cos(fpvPitch);
+        const fy = Math.sin(fpvPitch);
+        const fz = dirSign * Math.cos(lookYaw) * Math.cos(fpvPitch);
+        camera.position.set(cx, eyeY, cz);
+        camera.lookAt(cx + fx * 30, eyeY + fy * 30, cz + fz * 30);
+    } else {
+        const totalYaw = yaw + camYawOffset;
+        const targetX = px + panX;
+        const targetZ = pz + panZ;
+        const horiz = Math.cos(camPitch) * camDist;
+        const vert = Math.sin(camPitch) * camDist;
+        camera.position.set(
+            targetX + Math.sin(totalYaw) * horiz,
+            Math.max(4, vert),
+            targetZ + Math.cos(totalYaw) * horiz
+        );
+        camera.lookAt(targetX, 6, targetZ);
+    }
 }
 
 function resetCamera() {
     camYawOffset = 0;
     camPitch = 0.62;
+    fpvPitch = 0.04;
     camDist = 66;
     panX = 0;
     panZ = 0;
@@ -520,8 +550,12 @@ window.addEventListener('pointermove', (e) => {
     dragY = e.clientY;
     if (dragMode === 'orbit') {
         camYawOffset -= dx * 0.007;
-        camPitch = Math.max(0.16, Math.min(1.42, camPitch + dy * 0.006));
-    } else if (dragMode === 'pan') {
+        if (fpvMode) {
+            fpvPitch = Math.max(-0.55, Math.min(0.95, fpvPitch - dy * 0.005));
+        } else {
+            camPitch = Math.max(0.16, Math.min(1.42, camPitch + dy * 0.006));
+        }
+    } else if (dragMode === 'pan' && !fpvMode) {
         const totalYaw = yaw + camYawOffset;
         const panScale = camDist * 0.0022;
         const rightX = Math.cos(totalYaw);
@@ -542,6 +576,7 @@ canvas.addEventListener('wheel', (e) => {
 window.addEventListener('keydown', (e) => {
     keys.add(e.code);
     if (e.code === 'KeyC') toggleClayLook();
+    if (e.code === 'KeyV') toggleFpv();
     if (e.code === 'KeyR') resetCamera();
     if (e.code === 'Digit1') setMode('walk');
     if (e.code === 'Digit2') setMode('bike');
@@ -552,6 +587,7 @@ document.querySelectorAll('.mode-btn[data-mode]').forEach((b) => {
     b.addEventListener('click', () => setMode(b.dataset.mode));
 });
 document.getElementById('btnClay').addEventListener('click', toggleClayLook);
+document.getElementById('btnFpv').addEventListener('click', toggleFpv);
 document.getElementById('btnResetCam').addEventListener('click', resetCamera);
 
 function resize() {
