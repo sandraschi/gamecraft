@@ -1,8 +1,8 @@
 {
   "slug": "hometown-explorer",
-  "title": "Hometown Explorer: Vienna Alsergrund",
-  "date": "2026-12-29T19:39:11.920Z",
-  "boot_ms": 2424,
+  "title": "Hometown Explorer: Vienna Center & Alsergrund",
+  "date": "2026-12-29T19:46:44.125Z",
+  "boot_ms": 2563,
   "self_test": {
     "pass": true,
     "checks": [
@@ -15,14 +15,14 @@
         "ok": true
       },
       {
-        "name": "six-alsergrund-landmarks",
+        "name": "ten-vienna-landmarks",
         "ok": true
       }
     ],
     "summary": "3/3 hometown-explorer checks passed"
   },
-  "steps": 792,
-  "sim_seconds": 13.2,
+  "steps": 867,
+  "sim_seconds": 14.4,
   "checkpoints": [
     {
       "name": "start",
@@ -30,54 +30,78 @@
       "visited": 0
     },
     {
-      "name": "votivkirche",
-      "step": 11,
+      "name": "stephansdom",
+      "step": 7,
       "visited": 1
     },
     {
-      "name": "berggasse19",
-      "step": 175,
+      "name": "staatsoper",
+      "step": 115,
       "visited": 2
     },
     {
-      "name": "strudlhofstiege",
-      "step": 368,
+      "name": "museumsquartier",
+      "step": 251,
       "visited": 3
     },
     {
-      "name": "liechtensteinpark",
-      "step": 438,
+      "name": "hofburg",
+      "step": 352,
       "visited": 4
     },
     {
-      "name": "waehringer-tram",
-      "step": 554,
+      "name": "parlament",
+      "step": 427,
       "visited": 5
     },
     {
-      "name": "julius-tandler-platz",
-      "step": 792,
+      "name": "rathaus",
+      "step": 511,
       "visited": 6
     },
     {
+      "name": "votivkirche",
+      "step": 603,
+      "visited": 7
+    },
+    {
+      "name": "berggasse19",
+      "step": 684,
+      "visited": 8
+    },
+    {
+      "name": "strudlhofstiege",
+      "step": 778,
+      "visited": 9
+    },
+    {
+      "name": "julius-tandler-platz",
+      "step": 867,
+      "visited": 10
+    },
+    {
       "name": "win",
-      "step": 792,
-      "visited": 6
+      "step": 867,
+      "visited": 10
     }
   ],
   "shots": [
     "shots/01-start.png",
-    "shots/02-votivkirche.png",
-    "shots/03-berggasse19.png",
-    "shots/04-strudlhofstiege.png",
-    "shots/05-liechtensteinpark.png",
-    "shots/06-waehringer-tram.png",
-    "shots/07-julius-tandler-platz.png",
-    "shots/08-win.png"
+    "shots/02-stephansdom.png",
+    "shots/03-staatsoper.png",
+    "shots/04-museumsquartier.png",
+    "shots/05-hofburg.png",
+    "shots/06-parlament.png",
+    "shots/07-rathaus.png",
+    "shots/08-votivkirche.png",
+    "shots/09-berggasse19.png",
+    "shots/10-strudlhofstiege.png",
+    "shots/11-julius-tandler-platz.png",
+    "shots/12-win.png"
   ],
   "won": true,
   "failed": null,
-  "wall_ms": 5280,
+  "wall_ms": 7019,
   "console_errors": [],
   "console_warnings": [
     "THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead."

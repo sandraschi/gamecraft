@@ -9,6 +9,10 @@ import {
     buildStreetLamp,
     makeStreetLabelMesh,
     buildVotivkirche,
+    buildStephansdom,
+    buildRathaus,
+    buildParlament,
+    buildMuseumsQuartier,
     buildStrudlhofstiege,
 } from './vienna-arch.js';
 
@@ -30,9 +34,9 @@ renderer.toneMappingExposure = 1.08;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#c8dff0');
-scene.fog = new THREE.Fog('#c8dff0', 180, 620);
+scene.fog = new THREE.Fog('#c8dff0', 240, 1050);
 
-const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.5, 900);
+const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.5, 1600);
 
 // Warm Viennese afternoon sunlight
 const hemi = new THREE.HemisphereLight('#fff8eb', '#6d7569', 0.85);
@@ -47,9 +51,9 @@ sun.shadow.camera.top = 260;
 sun.shadow.camera.bottom = -260;
 scene.add(sun);
 
-// Ground plane (warm Viennese stone pavement)
+// Ground plane (warm Viennese stone pavement covering Innere Stadt, Ringstrasse, MQ & Alsergrund)
 const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(1600, 1600),
+    new THREE.PlaneGeometry(4600, 4600),
     new THREE.MeshStandardMaterial({ color: '#cfc7b9', roughness: 0.94 })
 );
 ground.rotation.x = -Math.PI / 2;
@@ -340,32 +344,34 @@ function buildCity(data) {
         const matSet = buildingMatSets[idx % buildingMatSets.length];
         // Material index 0 = top/bottom caps (tiled roof), index 1 = extruded side walls (facade)
         const mesh = new THREE.Mesh(geom, [matSet.roofMat, matSet.wallMat]);
-        mesh.castShadow = idx % 2 === 0;
+        mesh.castShadow = idx % 6 === 0;
         mesh.receiveShadow = true;
         mesh.userData.matSet = matSet;
         scene.add(mesh);
         buildingMeshes.push(mesh);
 
-        // Add subtle pitched Mansard roof cap only on compact/near-rectangular buildings
-        const box = new THREE.Box3().setFromObject(mesh);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
-        const minSide = Math.min(size.x, size.z);
-        const maxSide = Math.max(size.x, size.z);
-        if (minSide > 8 && maxSide < 34 && maxSide / minSide < 1.8) {
-            const roofH = Math.min(4.2, Math.max(1.8, minSide * 0.2));
-            const roofMesh = new THREE.Mesh(
-                new THREE.CylinderGeometry(minSide * 0.26, minSide * 0.44, roofH, 4),
-                matSet.roofMat
-            );
-            roofMesh.rotation.y = Math.PI / 4;
-            roofMesh.scale.set(size.x / minSide, 1, size.z / minSide);
-            roofMesh.position.set(center.x, b.h + roofH * 0.45, center.z);
-            roofMesh.userData.matSet = matSet;
-            scene.add(roofMesh);
-            roofCaps.push(roofMesh);
+        // Add subtle pitched Mansard roof cap on prominent near-rectangular buildings
+        if (idx < 320) {
+            const box = new THREE.Box3().setFromObject(mesh);
+            const size = new THREE.Vector3();
+            const center = new THREE.Vector3();
+            box.getSize(size);
+            box.getCenter(center);
+            const minSide = Math.min(size.x, size.z);
+            const maxSide = Math.max(size.x, size.z);
+            if (minSide > 9 && maxSide < 34 && maxSide / minSide < 1.8) {
+                const roofH = Math.min(4.2, Math.max(1.8, minSide * 0.2));
+                const roofMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(minSide * 0.26, minSide * 0.44, roofH, 4),
+                    matSet.roofMat
+                );
+                roofMesh.rotation.y = Math.PI / 4;
+                roofMesh.scale.set(size.x / minSide, 1, size.z / minSide);
+                roofMesh.position.set(center.x, b.h + roofH * 0.45, center.z);
+                roofMesh.userData.matSet = matSet;
+                scene.add(roofMesh);
+                roofCaps.push(roofMesh);
+            }
         }
     });
 
@@ -390,6 +396,14 @@ function buildCity(data) {
 
         if (lm.id === 'votivkirche') {
             g.add(buildVotivkirche());
+        } else if (lm.id === 'stephansdom') {
+            g.add(buildStephansdom());
+        } else if (lm.id === 'rathaus') {
+            g.add(buildRathaus());
+        } else if (lm.id === 'parlament') {
+            g.add(buildParlament());
+        } else if (lm.id === 'museumsquartier') {
+            g.add(buildMuseumsQuartier());
         } else if (lm.id === 'strudlhofstiege') {
             g.add(buildStrudlhofstiege());
         }
@@ -398,16 +412,16 @@ function buildCity(data) {
         landmarkNodes.push({ ...lm, x, z, group: g, beaconMat });
     }
 
-    // Start on Rooseveltplatz facing Votivkirche's south entrance
+    // Start at Stephansplatz facing Stephansdom (click any landmark to warp/walk across Vienna!)
     const startLm = data.landmarks[0];
-    px = startLm.pos[0] + 6;
-    pz = startLm.pos[1] + 54;
+    px = startLm.pos[0] + 10;
+    pz = startLm.pos[1] + 58;
     yaw = 0;
 
     renderLandmarkList();
     applyEnvironmentStyle();
     ready = true;
-    statusEl.textContent = `Alsergrund loaded (${data.buildings.length} OSM buildings). Explore ${landmarkNodes.length} landmarks!`;
+    statusEl.textContent = `Vienna loaded (${data.buildings.length} OSM buildings). Explore ${landmarkNodes.length} landmarks!`;
 }
 
 function renderLandmarkList() {
@@ -603,7 +617,7 @@ function stepOne(dt) {
         if (autoplayOn) {
             target = landmarkNodes.find((l) => !visited.has(l.id)) || null;
         }
-        const speed = autoplayOn ? 165 : (mode === 'bike' ? 56 : 26);
+        const speed = autoplayOn ? 340 : (mode === 'bike' ? 75 : 34);
 
         if (target) {
             const dx = target.x - px;
@@ -629,9 +643,9 @@ function stepOne(dt) {
         }
     }
 
-    // Clamp to expanded Alsergrund neighborhood bounds (Votivkirche to Julius-Tandler-Platz)
-    px = Math.max(-520, Math.min(520, px));
-    pz = Math.max(-820, Math.min(820, pz));
+    // Clamp to full Vienna Center + Ringstrasse + MQ + Alsergrund bounds
+    px = Math.max(-1150, Math.min(1250, px));
+    pz = Math.max(-1950, Math.min(1450, pz));
 
     // Check landmark discovery
     for (const lm of landmarkNodes) {
@@ -839,7 +853,7 @@ window.__gamecraft = {
         const checks = [
             { name: 'osm-buildings-loaded', ok: Boolean(osmData && osmData.buildings.length >= 200) },
             { name: 'osm-tram-tracks-loaded', ok: Boolean(osmData && osmData.trams.length >= 10) },
-            { name: 'six-alsergrund-landmarks', ok: landmarkNodes.length === 6 },
+            { name: 'ten-vienna-landmarks', ok: landmarkNodes.length === 10 },
         ];
         return {
             pass: checks.every((c) => c.ok),

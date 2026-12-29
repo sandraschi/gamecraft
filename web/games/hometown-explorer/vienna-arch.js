@@ -592,6 +592,168 @@ export function buildVotivkirche() {
     return g;
 }
 
+// Stephansdom (St. Stephen's Cathedral): iconic 136m Steffl south tower, copper-domed north tower, chevron roof
+export function buildStephansdom() {
+    const g = new THREE.Group();
+    const stone = new THREE.MeshStandardMaterial({ color: '#ddd5c5', roughness: 0.8 });
+    const wallMat = new THREE.MeshStandardMaterial({ map: makeGothicWallTexture(), roughness: 0.82 });
+    const roofMat = new THREE.MeshStandardMaterial({ map: makeVotivRoofTexture(), roughness: 0.65 });
+    const copper = new THREE.MeshStandardMaterial({ color: '#4d7f6a', roughness: 0.45, metalness: 0.25 });
+    const gold = new THREE.MeshStandardMaterial({ color: '#f2c85b', metalness: 0.6, roughness: 0.3 });
+    const boxWalls = [wallMat, wallMat, stone, stone, wallMat, wallMat];
+
+    // Nave (oriented E-W)
+    const nave = new THREE.Mesh(new THREE.BoxGeometry(58, 22, 26), boxWalls);
+    nave.position.set(0, 11, 0);
+    nave.castShadow = true;
+    g.add(nave);
+
+    // Steep iconic glazed roof
+    const s = new THREE.Shape();
+    s.moveTo(-14, 0);
+    s.lineTo(14, 0);
+    s.lineTo(0, 18);
+    s.closePath();
+    const rGeom = new THREE.ExtrudeGeometry(s, { depth: 59, bevelEnabled: false });
+    rGeom.rotateY(Math.PI / 2);
+    rGeom.translate(-29.5, 22, 0);
+    const roof = new THREE.Mesh(rGeom, roofMat);
+    g.add(roof);
+
+    // Steffl (tall Gothic south tower)
+    const sBase = new THREE.Mesh(new THREE.BoxGeometry(11, 46, 11), boxWalls);
+    sBase.position.set(6, 23, 15);
+    sBase.castShadow = true;
+    const sOct = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5.2, 18, 8), stone);
+    sOct.position.set(6, 55, 15);
+    const sSpire = new THREE.Mesh(new THREE.ConeGeometry(4.6, 46, 8), stone);
+    sSpire.position.set(6, 87, 15);
+    sSpire.castShadow = true;
+    const cross = new THREE.Mesh(new THREE.BoxGeometry(0.6, 4.5, 0.6), gold);
+    cross.position.set(6, 111.5, 15);
+    g.add(sBase, sOct, sSpire, cross);
+
+    // North tower (shorter, Renaissance copper dome)
+    const nBase = new THREE.Mesh(new THREE.BoxGeometry(10, 38, 10), boxWalls);
+    nBase.position.set(6, 19, -15);
+    const nDome = new THREE.Mesh(new THREE.SphereGeometry(5.2, 14, 10), copper);
+    nDome.scale.set(1, 1.25, 1);
+    nDome.position.set(6, 41, -15);
+    g.add(nBase, nDome);
+    return g;
+}
+
+// Wiener Rathaus (Neo-Gothic City Hall with central spire + 4 flanking turrets)
+export function buildRathaus() {
+    const g = new THREE.Group();
+    const stone = new THREE.MeshStandardMaterial({ color: '#e3dac8', roughness: 0.8 });
+    const roof = new THREE.MeshStandardMaterial({ color: '#4c545c', roughness: 0.75 });
+    const gold = new THREE.MeshStandardMaterial({ color: '#f2c85b', metalness: 0.6, roughness: 0.3 });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(58, 22, 46), stone);
+    body.position.set(0, 11, 0);
+    body.castShadow = true;
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(60, 4, 48), roof);
+    cap.position.set(0, 24, 0);
+    g.add(body, cap);
+
+    // Central clock tower + Rathausmann spire
+    const tower = new THREE.Mesh(new THREE.BoxGeometry(10, 44, 10), stone);
+    tower.position.set(22, 34, 0);
+    tower.castShadow = true;
+    const spire = new THREE.Mesh(new THREE.ConeGeometry(4.6, 30, 8), stone);
+    spire.position.set(22, 71, 0);
+    const finial = new THREE.Mesh(new THREE.SphereGeometry(1.1, 8, 8), gold);
+    finial.position.set(22, 87, 0);
+    g.add(tower, spire, finial);
+
+    // 4 flanking neo-Gothic turrets
+    for (const dz of [-18, -9, 9, 18]) {
+        const t = new THREE.Mesh(new THREE.BoxGeometry(5, 32, 5), stone);
+        t.position.set(24, 24, dz);
+        const ts = new THREE.Mesh(new THREE.ConeGeometry(2.6, 15, 6), stone);
+        ts.position.set(24, 47.5, dz);
+        g.add(t, ts);
+    }
+    return g;
+}
+
+// Austrian Parliament (Greek-Revival colonnade + triangular pediment + golden Pallas Athena)
+export function buildParlament() {
+    const g = new THREE.Group();
+    const marble = new THREE.MeshStandardMaterial({ color: '#f2ede2', roughness: 0.68 });
+    const copper = new THREE.MeshStandardMaterial({ color: '#4d7f6a', roughness: 0.5 });
+    const gold = new THREE.MeshStandardMaterial({ color: '#f2c85b', metalness: 0.65, roughness: 0.25 });
+
+    const base = new THREE.Mesh(new THREE.BoxGeometry(54, 18, 44), marble);
+    base.position.set(0, 9, 0);
+    base.castShadow = true;
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(50, 3, 40), copper);
+    roof.position.set(0, 19.5, 0);
+    g.add(base, roof);
+
+    // Portico columns + Greek pediment facing the Ringstrasse (+X)
+    for (let i = -3; i <= 3; i++) {
+        const col = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 13, 10), marble);
+        col.position.set(28.5, 10.5, i * 3.6);
+        g.add(col);
+    }
+    const ped = new THREE.Mesh(new THREE.ConeGeometry(16, 7.5, 4), marble);
+    ped.rotation.y = Math.PI / 4;
+    ped.scale.set(0.35, 1, 1.0);
+    ped.position.set(28.5, 20.5, 0);
+    g.add(ped);
+
+    // Pallas Athena fountain out front
+    const fBase = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 5.0, 2.2, 12), marble);
+    fBase.position.set(38, 1.1, 0);
+    const athena = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.1, 8.5, 8), gold);
+    athena.position.set(38, 6.2, 0);
+    g.add(fBase, athena);
+    return g;
+}
+
+// MuseumsQuartier (MQ): Baroque yellow stables + white Leopold Museum + dark basalt MUMOK + colorful Enzi benches
+export function buildMuseumsQuartier() {
+    const g = new THREE.Group();
+    const baroque = new THREE.MeshStandardMaterial({ color: '#f0dfad', roughness: 0.78 });
+    const tileRoof = new THREE.MeshStandardMaterial({ color: '#8f4634', roughness: 0.82 });
+    const leopoldMat = new THREE.MeshStandardMaterial({ color: '#f6f3ec', roughness: 0.65 });
+    const mumokMat = new THREE.MeshStandardMaterial({ color: '#3b3d42', roughness: 0.72 });
+
+    // Front Baroque Imperial Stables wing
+    const front = new THREE.Mesh(new THREE.BoxGeometry(10, 14, 72), baroque);
+    front.position.set(26, 7, 0);
+    front.castShadow = true;
+    const fRoof = new THREE.Mesh(new THREE.BoxGeometry(11, 3.2, 73), tileRoof);
+    fRoof.position.set(26, 15.6, 0);
+    g.add(front, fRoof);
+
+    // Leopold Museum (iconic bright white limestone cube)
+    const leopold = new THREE.Mesh(new THREE.BoxGeometry(28, 20, 24), leopoldMat);
+    leopold.position.set(-4, 10, 16);
+    leopold.castShadow = true;
+    g.add(leopold);
+
+    // MUMOK (iconic dark basalt cube)
+    const mumok = new THREE.Mesh(new THREE.BoxGeometry(26, 22, 22), mumokMat);
+    mumok.position.set(-4, 11, -16);
+    mumok.castShadow = true;
+    g.add(mumok);
+
+    // Iconic colorful MQ Enzi courtyard loungers
+    const enziColors = ['#e05378', '#42b883', '#f2b84b', '#4d9de0'];
+    enziColors.forEach((col, i) => {
+        const bench = new THREE.Mesh(
+            new THREE.BoxGeometry(3.2, 0.9, 1.8),
+            new THREE.MeshStandardMaterial({ color: col, roughness: 0.45 })
+        );
+        bench.position.set(11, 0.45, -12 + i * 8);
+        g.add(bench);
+    });
+    return g;
+}
+
 export function buildStrudlhofstiege() {
     const g = new THREE.Group();
     const stone = new THREE.MeshStandardMaterial({ color: '#d8ceb8', roughness: 0.85 });
